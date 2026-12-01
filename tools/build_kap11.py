@@ -72,7 +72,7 @@ TRUSS = r'''
 
 # ---------------------------------------------------------------- 11.1 Pendelstütze
 W.append(dict(file='11-1-pendelstuetze.html', title='Pendelstütze: Stabkraft S als Zug positiv',
-  sub='Ein Stab eines idealen Fachwerks ist gelenkig angeschlossen, gewichtslos und nur an den Enden belastet. Gleichgewicht am Stab verlangt, dass beide Endkräfte auf der Stabachse liegen und entgegengesetzt gleich sind: S′ = −S. Eine Zahl S genügt; S > 0 heisst Zug, S < 0 Druck (Buch Gl. 11.1).',
+  sub='Ein Stab eines idealen Fachwerks ist gelenkig angeschlossen, gewichtslos und nur an den Enden belastet. Gleichgewicht am Stab verlangt, dass beide Endkräfte auf der Stabachse liegen und entgegengesetzt gleich sind: ~S′ = −~S. Eine Zahl S genügt; S > 0 heisst Zug, S < 0 Druck (Buch Gl. 11.1).',
   hint='Stabenden A und A′ ziehen, S einstellen, Querlast zuschalten.', legend=[('--c2', 'Zug (S > 0)'), ('--c1', 'Druck (S < 0)'), ('--c5', 'Kräfte auf die Knoten'), ('--c4', 'Querlast F')], js=TRUSS + r'''
   let A = [-1.6, -0.4], Cp = [1.5, 0.6], S = 1, quer = false;
   const view = MW.View2D(cv, { xmin: -3.4, xmax: 3.4, ymin: -1.9, ymax: 1.9 }, v => {
@@ -91,7 +91,7 @@ W.append(dict(file='11-1-pendelstuetze.html', title='Pendelstütze: Stabkraft S 
       v.line(A, V.add(A, V.mul(e, -1.2)), C.muted, 1, [4, 4]); v.line(Cp, V.add(Cp, V.mul(e, 1.2)), C.muted, 1, [4, 4]); }
     const rows = quer ? [['Querlast F in der Mitte', 'Querkomponenten F/2 an jedem Ende'], ['Endkräfte', 'nicht mehr auf der Stabachse']] :
       [['Stabkraft S', fmt(S, 2) + ' F'], ['Beanspruchung', Math.abs(S) < 1e-9 ? 'Nullstab' : S > 0 ? 'Zug (Pfeile zeigen vom Stab weg)' : 'Druck (Pfeile zeigen zum Stab hin)'], ['Stablänge', fmt(L, 2)]];
-    MW.info(infoEl, quer ? 'Keine Pendelstütze: Querlast zwischen den Knoten' : 'Pendelstütze: S = S e_N, S′ = −S', rows,
+    MW.info(infoEl, quer ? 'Keine Pendelstütze: Querlast zwischen den Knoten' : 'Pendelstütze: ~S = S ~e_N, ~S′ = −~S', rows,
       quer ? 'Mit einer Last zwischen den Enden braucht das Momentengleichgewicht Querkräfte an den Enden (Übungsheft Abb. 6.3). Beim Zerlegen müssen dann Kräfte quer zum Stab eingeführt werden.'
         : 'Die Knoten spüren die Gegenkräfte. Bei Zug ziehen die Stäbe an den Knoten, bei Druck drücken sie. Im Knotengleichgewicht führt man deshalb jede Stabkraft als Zug ein (Pfeil vom Knoten weg in den Stab).', quer);
   });
@@ -266,7 +266,7 @@ W.append(dict(file='11-4-pdvl.html', title='PdvL: Stab entfernen, Mechanismus be
     const vmax = Math.max(...keys.map(n => V.norm(vel[n])));
     const [ra, rb] = m0.bars[rem], e = V.unit(V.sub(m0.N[rb], m0.N[ra]));
     let Pl = 0; const terms = [];
-    Object.entries(m0.loads).forEach(([n, f]) => { const p = V.dot(f, vel[n]); Pl += p; terms.push([m0.lbl[n] + ' in ' + n + ':  F·v_' + n, cx(p, 'FωL')]); });
+    Object.entries(m0.loads).forEach(([n, f]) => { const p = V.dot(f, vel[n]); Pl += p; terms.push([m0.lbl[n] + ' in ' + n + ':  ~F·~v_' + n, cx(p, 'FωL')]); });
     const cS = V.dot(e, V.sub(vel[ra], vel[rb])), S = -Pl / cS;
     // ausgelenkte Lage
     const Nd = {}; keys.forEach(n => Nd[n] = V.add(m0.N[n], V.mul(vel[n], eps * 0.4 / vmax)));
@@ -278,10 +278,10 @@ W.append(dict(file='11-4-pdvl.html', title='PdvL: Stab entfernen, Mechanismus be
     v.arrow(m0.N[ra], V.mul(e, 0.35), C.c3, 3.2, 10); v.arrow(m0.N[rb], V.mul(e, -0.35), C.c3, 3.2, 10);
     v.text(V.add(m0.N[ra], V.mul(e, 0.35)), 'S', C.c3, 4, -4, 14); v.text(V.add(m0.N[rb], V.mul(e, -0.35)), '−S', C.c3, 4, -4, 14);
     const sol = solveTruss(m0);
-    MW.info(infoEl, 'Stab ' + barName(m0, rem) + ' entfernt: P = Σ F·v + S·e·(v_' + ra + ' − v_' + rb + ') = 0', [...terms,
-      ['Stabkraft:  S·e·(v_' + ra + ' − v_' + rb + ')', cx(cS, 'S·ωL')], [sName(m0, rem) + ' = −(Σ F·v) / (' + cx(cS, 'ωL') + ')', niceF(S) + (Math.abs(S) < 1e-7 ? ' (Nullstab)' : S > 0 ? ' (Zug)' : ' (Druck)')],
+    MW.info(infoEl, 'Stab ' + barName(m0, rem) + ' entfernt: P = Σ ~F·~v + S ~e·(~v_' + ra + ' − ~v_' + rb + ') = 0', [...terms,
+      ['Stabkraft:  S ~e·(~v_' + ra + ' − ~v_' + rb + ')', cx(cS, 'S·ωL')], [sName(m0, rem) + ' = −(Σ ~F·~v) / (' + cx(cS, 'ωL') + ')', niceF(S) + (Math.abs(S) < 1e-7 ? ' (Nullstab)' : S > 0 ? ' (Zug)' : ' (Druck)')],
       ['Kontrolle Knotengleichgewicht', niceF(sol.S[rem])]],
-      'Normierung: ' + omTxt + ' mit Rotationsschnelligkeit ω, Geschwindigkeiten in ωL; ω kürzt sich heraus. Feste Lager haben v = 0, ihre Lagerkräfte leisten also nichts. Kontrolle: Geschwindigkeiten an jedem verbleibenden Stab erfüllen den Satz der projizierten Geschwindigkeiten.');
+      'Normierung: ' + omTxt + ' mit Rotationsschnelligkeit ω, Geschwindigkeiten in ωL; ω kürzt sich heraus. Feste Lager haben ~v = ~0, ihre Lagerkräfte leisten also nichts. Kontrolle: Geschwindigkeiten an jedem verbleibenden Stab erfüllen den Satz der projizierten Geschwindigkeiten.');
   });
   const opts = m => m.bars.map((_, i) => [i, 'Stab ' + barName(m, i)]);
   const msel = MW.select(ctl, 'Fachwerk', [['buch', MODELS.buch.name], ['ueb1', MODELS.ueb1.name]], x => { mk = x; rem = x === 'buch' ? 7 : 17; rebuild(); view.redraw(); });

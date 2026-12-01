@@ -12,7 +12,7 @@
   <p class="sub">OA und O'A' sind gleich lang und drehen um O bzw. O'. Der Koppelstab AA' bleibt parallel zu OO': kreisförmige Translation, alle seine Punkte haben dieselbe Geschwindigkeit. Mach O'A' länger und vergleiche.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>Geschwindigkeiten auf AA'</div><div><span class="sw" style="background:var(--c2)"></span>Bahn der Mitte von AA'</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span>Geschwindigkeiten auf AA'</span></div><div><span class="sw" style="background:var(--c2)"></span><span>Bahn der Mitte von AA'</span></div></div>
     <div class="hint">Abspielen, Länge von O'A' ändern.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -47,7 +47,7 @@
     [[A, vA], [Mid, vMid], [A2, vA2]].forEach(([p, w]) => v.arrow(p, V.mul(w, 0.8), C.c1, 2.6));
     [A, A2].forEach(p => v.dot(p, C.bg, 4.5, true)); v.text(A, 'A', C.fg, -14, -8); v.text(A2, "A'", C.fg, 6, -8); v.dot(Mid, C.fg, 3);
     const ang = Math.atan2(A2[1] - A[1], A2[0] - A[0]) / MW.deg, tr2 = Math.abs(r2 - r1) < 1e-9;
-    MW.info(infoEl, tr2 ? "Kreisförmige Translation: AA' bleibt horizontal." : "Keine Translation: AA' dreht sich.", [['|v_A|', fmt(V.norm(vA))], ["|v_A'|", fmt(V.norm(vA2))], ["Winkel von AA' zu OO'", fmt(ang, 1) + '°']],
+    MW.info(infoEl, tr2 ? "Kreisförmige Translation: AA' bleibt horizontal." : "Keine Translation: AA' dreht sich.", [['|~v_A|', fmt(V.norm(vA))], ["|~v_A'|", fmt(V.norm(vA2))], ["Winkel von AA' zu OO'", fmt(ang, 1) + '°']],
       tr2 ? "Alle Punkte von AA' laufen auf gleich grossen Kreisen, deren Mittelpunkte auf OO' liegen (Buch S. 41)." : "Die Geschwindigkeiten auf AA' sind verschieden, die Bahn der Mitte ist kein Kreis mehr.", !tr2);
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 6, value: phi, label: 'φ', fmt: x => fmt(x / MW.deg, 0) + '°', onTime: x => { phi = x; view.redraw(); } });

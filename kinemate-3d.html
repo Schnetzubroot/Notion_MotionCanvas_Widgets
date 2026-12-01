@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kinemate und Zentralachse</title>
 <style>
+  u { text-underline-offset: 2px; text-decoration-thickness: 1px; }
   :root {
     --bg: #ffffff; --fg: #1f2328; --muted: #6b7280; --panel: #f6f7f9; --line: #d9dde3;
     --grid: #e6e9ee; --vB: #d1453b; --om: #2f6fdb; --axis: #d89a00; --field: #8a94a3;
@@ -54,16 +55,16 @@
 <body>
 <div class="wrap">
   <h1>Kinemate, Invarianten und Zentralachse</h1>
-  <p class="sub">Wähle die Kinemate {v<sub>B</sub>, ω} im Bezugspunkt B. Jeder Punkt M des Körpers bewegt sich mit v<sub>M</sub> = v<sub>B</sub> + ω × BM.</p>
+  <p class="sub">Wähle die Kinemate {<u>v</u><sub>B</sub>, <u>ω</u>} im Bezugspunkt B. Jeder Punkt M des Körpers bewegt sich mit <u>v</u><sub>M</sub> = <u>v</u><sub>B</sub> + <u>ω</u> × <u>BM</u>.</p>
 
   <div class="stage">
     <canvas id="cv" aria-label="3D-Ansicht des Geschwindigkeitsfeldes"></canvas>
     <div class="legend">
-      <div><span class="sw" style="background:var(--vB)"></span>v<sub>B</sub></div>
-      <div><span class="sw" style="background:var(--om)"></span>ω</div>
-      <div><span class="sw" style="background:var(--field)"></span>v<sub>M</sub> (Feld)</div>
+      <div><span class="sw" style="background:var(--vB)"></span><span><u>v</u><sub>B</sub></span></div>
+      <div><span class="sw" style="background:var(--om)"></span><span><u>ω</u></span></div>
+      <div><span class="sw" style="background:var(--field)"></span><span><u>v</u><sub>M</sub> (Feld)</span></div>
       <div><span class="sw" style="background:var(--axis)"></span>Zentralachse ζ</div>
-      <div><span class="sw" style="background:var(--vom)"></span>v<sub>ω</sub> (2. Invariante)</div>
+      <div><span class="sw" style="background:var(--vom)"></span><span><u>v</u><sub>ω</sub> (2. Invariante)</span></div>
     </div>
     <div class="hint">Ziehen zum Drehen · Mausrad oder zwei Finger zum Zoomen</div>
   </div>
@@ -86,8 +87,8 @@
 
   <div class="controls">
     <fieldset><legend>Bezugspunkt B</legend><div id="gB"></div></fieldset>
-    <fieldset><legend style="color:var(--vB)">Geschwindigkeit v<sub>B</sub></legend><div id="gV"></div></fieldset>
-    <fieldset><legend style="color:var(--om)">Rotationsgeschwindigkeit ω</legend><div id="gW"></div></fieldset>
+    <fieldset><legend style="color:var(--vB)">Geschwindigkeit <u>v</u><sub>B</sub></legend><div id="gV"></div></fieldset>
+    <fieldset><legend style="color:var(--om)">Rotationsgeschwindigkeit <u>ω</u></legend><div id="gW"></div></fieldset>
   </div>
 
   <div class="info" id="info"></div>
@@ -147,7 +148,7 @@
     const res = { I2: dot(vB, w), w2 };
     if (w2 < EPS) {
       res.type = 'Translation';
-      res.text = 'ω = 0: Alle Punkte haben dieselbe Geschwindigkeit v_B. Es gibt keine Zentralachse (sie „wandert ins Unendliche“).';
+      res.text = '~ω = ~0: Alle Punkte haben dieselbe Geschwindigkeit ~v_B. Es gibt keine Zentralachse (sie „wandert ins Unendliche“).';
       return res;
     }
     res.vw = mul(w, res.I2 / w2);                 // 2. Invariante als Vektor
@@ -157,10 +158,10 @@
     res.vperp = sub(vB, res.vw);
     if (Math.abs(res.I2) < 1e-9) {
       res.type = 'Rotation (momentan)';
-      res.text = 'v_B · ω = 0: Die 2. Invariante verschwindet. Die Zentralachse ist die momentane Rotationsachse; ihre Punkte sind in Ruhe.';
+      res.text = '~v_B · ~ω = 0: Die 2. Invariante verschwindet. Die Zentralachse ist die momentane Rotationsachse; ihre Punkte sind in Ruhe.';
     } else {
       res.type = 'Schraubung';
-      res.text = 'v_B · ω ≠ 0: Momentane Schraubung um die Zentralachse. Punkte auf ζ bewegen sich nur mit v_ω entlang der Achse – das ist die kleinste Geschwindigkeit im Körper.';
+      res.text = '~v_B · ~ω ≠ 0: Momentane Schraubung um die Zentralachse. Punkte auf ζ bewegen sich nur mit ~v_ω entlang der Achse – das ist die kleinste Geschwindigkeit im Körper.';
     }
     return res;
   }
@@ -207,10 +208,21 @@
     ctx.lineTo(q.x - ux * h + uy * h * 0.45, q.y - uy * h - ux * h * 0.45);
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
+  // Vektoren wie im Skript: "~v_B" = v unterstrichen mit Index B (gleiche Schreibweise wie lib/core.js)
+  const rich = (t, idx) => { t = String(t ?? '');
+    t = t.replace(/~(?:\{([^}]*)\}|(.\p{M}*))(?:_(?:\{([^}]*)\}|([\p{L}\p{N}\p{M}′']+)))?/gu,
+      (m, a, b, c, d) => `<u>${a ?? b}</u>` + ((c ?? d) ? `<sub>${c ?? d}</sub>` : ''));
+    if (idx) t = t.replace(/(?<=[\p{L}\p{N}\p{M}′')])_(?:\{([^}]*)\}|([\p{L}\p{N}\p{M}′']+))/gu, (m, a, b) => `<sub>${a ?? b}</sub>`);
+    return t; };
   function label3(p3, text, color, dx = 6, dy = -6, bold = false) {
-    const p = proj(p3);
-    ctx.save(); ctx.fillStyle = color; ctx.font = `${bold ? '600 ' : ''}13px -apple-system, Segoe UI, Roboto, sans-serif`;
-    ctx.fillText(text, p.x + dx, p.y + dy); ctx.restore();
+    const p = proj(p3), font = s => `${bold ? '600 ' : ''}${s}px -apple-system, Segoe UI, Roboto, sans-serif`;
+    ctx.save(); ctx.fillStyle = color; ctx.font = font(13);
+    const m = /^~(.)(?:_(.+))?$/u.exec(text);
+    if (!m) { ctx.fillText(text, p.x + dx, p.y + dy); ctx.restore(); return; }
+    const x = p.x + dx, y = p.y + dy, w = ctx.measureText(m[1]).width;
+    ctx.fillText(m[1], x, y); ctx.fillRect(x + 0.5, y + 2.6, w - 1, 1.1);
+    if (m[2]) { ctx.font = font(10); ctx.fillText(m[2], x + w, y + 4); }
+    ctx.restore();
   }
   function dot3(p3, color, r = 4) {
     const p = proj(p3); ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
@@ -267,32 +279,32 @@
     dot3(state.B, C.fg, 4.5);
     label3(state.B, 'B', C.fg, -16, -6, true);
     arrow3(state.B, mul(state.w, 1.1), C.om, 3, 11);
-    if (res.w2 > EPS) label3(add(state.B, mul(state.w, 1.1)), 'ω', C.om, 6, -4, true);
+    if (res.w2 > EPS) label3(add(state.B, mul(state.w, 1.1)), '~ω', C.om, 6, -4, true);
     arrow3(state.B, mul(state.vB, k), C.vB, 3, 11);
-    if (norm(state.vB) > EPS) label3(add(state.B, mul(state.vB, k)), 'v_B', C.vB, 6, 12, true);
+    if (norm(state.vB) > EPS) label3(add(state.B, mul(state.vB, k)), '~v_B', C.vB, 6, 12, true);
 
     renderInfo(res);
   }
 
   function renderInfo(res) {
     const rows = [
-      ['ω (1. Invariante)', fv(state.w)],
-      ['v_B', fv(state.vB)],
-      ['I₂ = v_B · ω', fmt(res.I2)],
-      ['|ω|', fmt(Math.sqrt(res.w2))],
+      ['~ω (1. Invariante)', fv(state.w)],
+      ['~v_B', fv(state.vB)],
+      ['I₂ = ~v_B · ~ω', fmt(res.I2)],
+      ['|~ω|', fmt(Math.sqrt(res.w2))],
     ];
     if (res.Z) {
-      rows.push(['v_ω = (v_B·ω / |ω|²) ω', fv(res.vw)]);
-      rows.push(['(v_B)⊥ = v_B − v_ω', fv(res.vperp)]);
-      rows.push(['BZ = ω × v_B / |ω|²', fv(res.rBZ)]);
-      rows.push(['Z = B + BZ', fv(res.Z)]);
-      rows.push(['Abstand d_Z = |(v_B)⊥| / |ω|', fmt(res.dZ)]);
-      rows.push(['kleinste Geschwindigkeit |v_ω|', fmt(norm(res.vw))]);
+      rows.push(['~v_ω = (~v_B·~ω / |~ω|²) ~ω', fv(res.vw)]);
+      rows.push(['(~v_B)<sub>⊥</sub> = ~v_B − ~v_ω', fv(res.vperp)]);
+      rows.push(['~{BZ} = ~ω × ~v_B / |~ω|²', fv(res.rBZ)]);
+      rows.push(['Z = B + ~{BZ}', fv(res.Z)]);
+      rows.push(['Abstand d_Z = |(~v_B)<sub>⊥</sub>| / |~ω|', fmt(res.dZ)]);
+      rows.push(['kleinste Geschwindigkeit |~v_ω|', fmt(norm(res.vw))]);
     }
     document.getElementById('info').innerHTML =
       `<div class="type">Bewegungszustand: ${res.type}</div>` +
-      rows.map(([k, v]) => `<div><span class="k">${k}:</span> <span class="v">${v}</span></div>`).join('') +
-      `<div class="note">${res.text}</div>`;
+      rows.map(([k, v]) => `<div><span class="k">${rich(k, true)}:</span> <span class="v">${v}</span></div>`).join('') +
+      `<div class="note">${rich(res.text)}</div>`;
     window.widgetState = { ...state, ...res };
   }
 

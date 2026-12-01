@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Pendelstütze: Stabkraft S als Zug positiv</h1>
-  <p class="sub">Ein Stab eines idealen Fachwerks ist gelenkig angeschlossen, gewichtslos und nur an den Enden belastet. Gleichgewicht am Stab verlangt, dass beide Endkräfte auf der Stabachse liegen und entgegengesetzt gleich sind: S′ = −S. Eine Zahl S genügt; S > 0 heisst Zug, S < 0 Druck (Buch Gl. 11.1).</p>
+  <p class="sub">Ein Stab eines idealen Fachwerks ist gelenkig angeschlossen, gewichtslos und nur an den Enden belastet. Gleichgewicht am Stab verlangt, dass beide Endkräfte auf der Stabachse liegen und entgegengesetzt gleich sind: <u>S</u>′ = −<u>S</u>. Eine Zahl S genügt; S > 0 heisst Zug, S < 0 Druck (Buch Gl. 11.1).</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span>Zug (S > 0)</div><div><span class="sw" style="background:var(--c1)"></span>Druck (S < 0)</div><div><span class="sw" style="background:var(--c5)"></span>Kräfte auf die Knoten</div><div><span class="sw" style="background:var(--c4)"></span>Querlast F</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span><span>Zug (S > 0)</span></div><div><span class="sw" style="background:var(--c1)"></span><span>Druck (S < 0)</span></div><div><span class="sw" style="background:var(--c5)"></span><span>Kräfte auf die Knoten</span></div><div><span class="sw" style="background:var(--c4)"></span><span>Querlast F</span></div></div>
     <div class="hint">Stabenden A und A′ ziehen, S einstellen, Querlast zuschalten.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -101,7 +101,7 @@
       v.line(A, V.add(A, V.mul(e, -1.2)), C.muted, 1, [4, 4]); v.line(Cp, V.add(Cp, V.mul(e, 1.2)), C.muted, 1, [4, 4]); }
     const rows = quer ? [['Querlast F in der Mitte', 'Querkomponenten F/2 an jedem Ende'], ['Endkräfte', 'nicht mehr auf der Stabachse']] :
       [['Stabkraft S', fmt(S, 2) + ' F'], ['Beanspruchung', Math.abs(S) < 1e-9 ? 'Nullstab' : S > 0 ? 'Zug (Pfeile zeigen vom Stab weg)' : 'Druck (Pfeile zeigen zum Stab hin)'], ['Stablänge', fmt(L, 2)]];
-    MW.info(infoEl, quer ? 'Keine Pendelstütze: Querlast zwischen den Knoten' : 'Pendelstütze: S = S e_N, S′ = −S', rows,
+    MW.info(infoEl, quer ? 'Keine Pendelstütze: Querlast zwischen den Knoten' : 'Pendelstütze: ~S = S ~e_N, ~S′ = −~S', rows,
       quer ? 'Mit einer Last zwischen den Enden braucht das Momentengleichgewicht Querkräfte an den Enden (Übungsheft Abb. 6.3). Beim Zerlegen müssen dann Kräfte quer zum Stab eingeführt werden.'
         : 'Die Knoten spüren die Gegenkräfte. Bei Zug ziehen die Stäbe an den Knoten, bei Druck drücken sie. Im Knotengleichgewicht führt man deshalb jede Stabkraft als Zug ein (Pfeil vom Knoten weg in den Stab).', quer);
   });

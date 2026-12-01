@@ -47,6 +47,10 @@ Jedes Widget zeigt genau eine Situation. Die HTML-Dateien in `kap1/`, `kap2/`, `
 
 In allen Widgets mit `lib/core.js` lässt sich die Legende mit der Maus (oder dem Finger) verschieben. Beim Loslassen rastet sie an der nächsten Ecke oder Kantenmitte ein; die Lage wird pro Seite im Browser gespeichert, Doppelklick setzt sie zurück. Ohne gespeicherte Lage wählt sie die Ecke, in der sie am wenigsten von der Zeichnung verdeckt (`MW.legends`, `lib/core.js`).
 
+## Vektoren unterstrichen
+
+Wie im Skript werden Vektoren unterstrichen, Skalare (Beträge, Komponenten, Stabkräfte) nicht. In den Build-Skripten schreibt man dafür dieselbe Markierung wie in MechSkizze: `~v_B` ergibt v unterstrichen mit Index B, `~{AB}` unterstreicht mehrere Zeichen, `_x` bzw. `_{A,x}` setzt einen Index. Das gilt für Titel, Untertitel, Hinweis und Legende (`tools/template.py`, `vec`), für Info-Kasten und Regler (`MW.rich`) und für Beschriftungen im Canvas (`sText` in `lib/core.js`).
+
 ## MechSkizze
 
 MechSkizze ist eine Textsprache für Mechanik-Skizzen (Sprache: `mechskizze/REFERENZ.md`). Eine Skizze ist eine `.mech`-Datei in `skizzen/`.

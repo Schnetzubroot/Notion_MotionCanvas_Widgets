@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Translation: kongruente Bahnkurven, gleiche Geschwindigkeiten</h1>
-  <p class="sub">Bei einer Translation bleibt jeder Verbindungsvektor a = MN in Betrag und Richtung konstant. Alle Punkte haben denselben Translationsvektor R und dieselbe Geschwindigkeit: v<sub>M</sub> = v<sub>N</sub>, ω = 0.</p>
+  <p class="sub">Bei einer Translation bleibt jeder Verbindungsvektor <u>a</u> = <u>MN</u> in Betrag und Richtung konstant. Alle Punkte haben denselben Translationsvektor <u>R</u> und dieselbe Geschwindigkeit: <u>v</u><sub>M</sub> = <u>v</u><sub>N</sub>, <u>ω</u> = <u>0</u>.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span>Bahnkurven</div><div><span class="sw" style="background:var(--c1)"></span>v (überall gleich)</div><div><span class="sw" style="background:var(--c4)"></span>Translationsvektor R</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span><span>Bahnkurven</span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u> (überall gleich)</span></div><div><span class="sw" style="background:var(--c4)"></span><span>Translationsvektor <u>R</u></span></div></div>
     <div class="hint">Abspielen, Bahn wählen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -37,9 +37,9 @@
     v.poly(shape.map(q => V.add(o0, q)), C.line, 1.2, [3, 3], true);
     v.poly(shape.map(q => V.add(o, q)), C.fg, 2, null, true, C.fill);
     pts.forEach((q, i) => { const a = V.add(o0, q), b = V.add(o, q); v.arrow(a, V.sub(b, a), C.c4, 1.6, 8); v.arrow(b, vel, C.c1, 2.8); v.dot(b, C.fg, 4); v.text(b, names[i], C.fg, -14, -6, 13); });
-    MW.info(infoEl, 'Translation: R_M = R_N = R_P, v_M = v_N = v_P', [['R', fv(V.sub(o, o0))], ['v', fv(V.mul(P.d(t), 1))], ['ω', '0']],
+    MW.info(infoEl, 'Translation: ~R_M = ~R_N = ~R_P, ~v_M = ~v_N = ~v_P', [['~R', fv(V.sub(o, o0))], ['~v', fv(V.mul(P.d(t), 1))], ['~ω', '~0']],
       kind === 'kreis' ? 'Kreisförmige Translation: Alle Punkte laufen auf gleich grossen Kreisen, der Körper dreht sich dabei nicht (wie eine Gondel am Riesenrad).' :
-      kind === 'krumm' ? 'Krummlinige Translation: Die Bahnen sind gekrümmt, aber kongruent (verschobene Kopien). v ändert sich mit der Zeit, ist aber zu jedem Zeitpunkt überall gleich.' :
+      kind === 'krumm' ? 'Krummlinige Translation: Die Bahnen sind gekrümmt, aber kongruent (verschobene Kopien). ~v ändert sich mit der Zeit, ist aber zu jedem Zeitpunkt überall gleich.' :
       'Geradlinige Translation: Alle Bahnen sind parallele Geraden.');
   });
   MW.select(ctl, 'Bahn', [['krumm', 'krummlinig'], ['gerade', 'geradlinig'], ['kreis', 'kreisförmig']], k => { kind = k; view.redraw(); }).set('krumm');

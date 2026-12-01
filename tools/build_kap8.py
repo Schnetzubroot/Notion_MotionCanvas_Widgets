@@ -28,7 +28,7 @@ W.append(dict(file='8-2-quader-pdvl.html', title='Quader auf schiefer Ebene: dre
     const s = 0.45, w = 0.5;
     let pts = [], rows, eq;
     if (mode === 'par') { const t = V.mul(d, -s); pts = [S, A, Np].map(p => [p, t]);
-      rows = [['Ł(G) = G·ṽ', fmt(G * Math.sin(r) * -1, 3) + ' ṽ'], ['Ł(F) = F·ṽ', fmt(F * Math.cos(r), 3) + ' ṽ'], ['Ł(N)', '0 (N ⊥ ṽ)']];
+      rows = [['Ł(G) = ~G·~ṽ', fmt(G * Math.sin(r) * -1, 3) + ' ṽ'], ['Ł(F) = ~F·~ṽ', fmt(F * Math.cos(r), 3) + ' ṽ'], ['Ł(N)', '0 (~N ⊥ ~ṽ)']];
       eq = 'Translation parallel zur Ebene (zulässig): ṽ G sin α − ṽ F cos α = 0 ⇒ F = G tan α = ' + fmt(F, 3) + ' G'; }
     else if (mode === 'nor') { const t = V.mul(n, s); pts = [S, A, Np].map(p => [p, t]);
       rows = [['Ł(G)', fmt(-G * Math.cos(r), 3) + ' ṽ′'], ['Ł(F)', fmt(-F * Math.sin(r), 3) + ' ṽ′'], ['Ł(N)', fmt(N, 3) + ' ṽ′']];
@@ -42,7 +42,7 @@ W.append(dict(file='8-2-quader-pdvl.html', title='Quader auf schiefer Ebene: dre
     const ok = Math.abs(x) <= a / 2 + 1e-9;
     rows.push(['F', fmt(F, 3) + ' G'], ['N', fmt(N, 3) + ' G'], ['x', fmt(x, 3) + ' a  (Standfläche: |x| ≤ a/2)']);
     MW.info(infoEl, ok ? eq : 'x > a/2: die Normalkraft läge ausserhalb der Standfläche, der Quader kippt', rows,
-      'Der Hauptsatz (ΣF = 0, ΣM = 0) liefert dieselben drei Gleichungen: Jede virtuelle Starrkörperbewegung „pickt“ eine Komponente von R oder M heraus (Buch 8.4). Kippgrenze siehe 9.1.', !ok);
+      'Der Hauptsatz (Σ~F = ~0, Σ~M = ~0) liefert dieselben drei Gleichungen: Jede virtuelle Starrkörperbewegung „pickt“ eine Komponente von ~R oder ~M heraus (Buch 8.4). Kippgrenze siehe 9.1.', !ok);
   });
   MW.slider(ctl, { label: 'α', min: 0, max: 60, step: 1, value: al, unit: '°', onInput: x => { al = x; view.redraw(); } });
   MW.select(ctl, 'virtuelle Bewegung', [['par', 'Translation ∥ Ebene'], ['nor', 'Translation ⊥ Ebene'], ['rot', 'Rotation um S']], x => { mode = x; view.redraw(); });

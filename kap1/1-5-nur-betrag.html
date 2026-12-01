@@ -8,11 +8,11 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Nur der Betrag von r ändert sich: geradlinige Bewegung</h1>
-  <p class="sub">Richtung von r konstant, |r| veränderlich: Die Bahnkurve liegt auf einer Geraden durch den Ursprung O.</p>
+  <h1>Nur der Betrag von <u>r</u> ändert sich: geradlinige Bewegung</h1>
+  <p class="sub">Richtung von <u>r</u> konstant, |<u>r</u>| veränderlich: Die Bahnkurve liegt auf einer Geraden durch den Ursprung O.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>r(t)</div><div><span class="sw" style="background:var(--line)"></span>Bahnkurve</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span><u>r</u>(t)</span></div><div><span class="sw" style="background:var(--line)"></span><span>Bahnkurve</span></div></div>
     <div class="hint">Abspielen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -30,7 +30,7 @@
     const L = 2.8 * Math.sin(2 * Math.PI * t);
     v.line(V.mul(e, -3.2), V.mul(e, 3.2), C.line, 1.5, [5, 4]);
     v.arrow([0, 0], V.mul(e, L), C.c1, 3); v.dot(V.mul(e, L), C.fg, 6); v.text(V.mul(e, L), 'M', C.fg, 6, -8);
-    MW.info(infoEl, '|r| = ' + fmt(Math.abs(L)), [['Richtung', 'konstant (±)']], 'Die Spitze von r läuft nur entlang einer Geraden durch O.');
+    MW.info(infoEl, '|~r| = ' + fmt(Math.abs(L)), [['Richtung', 'konstant (±)']], 'Die Spitze von ~r läuft nur entlang einer Geraden durch O.');
   });
   MW.player(ctl, { t0: 0, t1: 1, duration: 4, value: 0.15, onTime: x => { t = x; view.redraw(); } });
 

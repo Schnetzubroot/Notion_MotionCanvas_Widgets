@@ -53,8 +53,8 @@ W.append(dict(file='1-1-starrer-koerper.html', title='Starrer Körper: Abstände
 '''))
 
 W.append(dict(file='1-1-rechtssystem.html', title='Rechtssystem Oxyz',
-  sub='Die positiven Achsen Ox, Oy, Oz bilden ein Rechtssystem: e<sub>x</sub> × e<sub>y</sub> = e<sub>z</sub> (rechte Hand: Daumen x, Zeigefinger y, Mittelfinger z).',
-  hint='Ziehen zum Drehen.', legend=[('--c1', 'e_x'), ('--c3', 'e_y'), ('--c2', 'e_z'), ('--c5', 'e_x × e_y')], js=r'''
+  sub='Die positiven Achsen Ox, Oy, Oz bilden ein Rechtssystem: ~e_x × ~e_y = ~e_z (rechte Hand: Daumen x, Zeigefinger y, Mittelfinger z).',
+  hint='Ziehen zum Drehen.', legend=[('--c1', '~e_x'), ('--c3', '~e_y'), ('--c2', '~e_z'), ('--c5', '~e_x × ~e_y')], js=r'''
   let flip = false;
   const view = MW.View3D(cv, { extent: 1.8, yaw: 35, pitch: 20 }, v => {
     const C = v.C, ex = [1, 0, 0], ey = flip ? [0, -1, 0] : [0, 1, 0], ez = [0, 0, 1];
@@ -62,10 +62,10 @@ W.append(dict(file='1-1-rechtssystem.html', title='Rechtssystem Oxyz',
     v.arrow([0, 0, 0], ey, C.c3, 3); v.text(ey, 'y', C.c3, 4, 4);
     v.arrow([0, 0, 0], ez, C.c2, 3); v.text(ez, 'z', C.c2, 4, 4);
     const c = V.cross(ex, ey);
-    v.arrow([0, 0, 0], V.mul(c, 1.3), C.c5, 1.8); v.text(V.mul(c, 1.3), 'e_x × e_y', C.c5, 6, 0, 12);
+    v.arrow([0, 0, 0], V.mul(c, 1.3), C.c5, 1.8); v.text(V.mul(c, 1.3), '~e_x × ~e_y', C.c5, 6, 0, 12);
     const ok = V.dot(c, ez) > 0;
-    MW.info(infoEl, ok ? 'Rechtssystem' : 'Linkssystem (nicht erlaubt)', [['e_x × e_y', fv(c, 0)], ['e_z', fv(ez, 0)]],
-      ok ? 'e_x × e_y zeigt in Richtung e_z.' : 'Mit umgedrehter y-Achse zeigt e_x × e_y entgegen e_z. Alle Formeln mit Kreuzprodukten bekämen falsche Vorzeichen.', !ok);
+    MW.info(infoEl, ok ? 'Rechtssystem' : 'Linkssystem (nicht erlaubt)', [['~e_x × ~e_y', fv(c, 0)], ['~e_z', fv(ez, 0)]],
+      ok ? '~e_x × ~e_y zeigt in Richtung ~e_z.' : 'Mit umgedrehter y-Achse zeigt ~e_x × ~e_y entgegen ~e_z. Alle Formeln mit Kreuzprodukten bekämen falsche Vorzeichen.', !ok);
   });
   MW.check(ctl, 'y-Achse umdrehen', false, f => { flip = f; view.redraw(); });
   MW.button(ctl, 'Ansicht zurücksetzen', () => view.resetView());
@@ -303,7 +303,7 @@ W.append(dict(file='1-3-zp24-treffen.html', title='ZP1 2024 A1.2: Wann treffen s
 
 # ---------------------------------------------------------------- 1.4
 W.append(dict(file='1-4-sphaerisch-punkt.html', title='Sphärische Koordinaten (r, θ, ψ)',
-  sub='r = |OM|, θ = Winkel von der z-Achse zu OM (nicht von der xy-Ebene!), ψ = Winkel von Ox zu OM<sub>xy</sub> (wie φ).',
+  sub='r = |~{OM}|, θ = Winkel von der z-Achse zu ~{OM} (nicht von der xy-Ebene!), ψ = Winkel von Ox zu OM<sub>xy</sub> (wie φ).',
   hint='Ziehen zum Drehen.', legend=[('--c1', 'r'), ('--c4', 'θ (ab z-Achse)'), ('--c3', 'ψ')], js=r'''
   const s = { r: 2.5, th: 0.8, ps: 1.1 };
   const view = MW.View3D(cv, { extent: 3.2 }, v => {
@@ -405,8 +405,8 @@ W.append(dict(file='1-4-zp25-kugel.html', title='ZP1 2025 A1: Punkt auf der Kuge
     const P = M(t); v.dot(P, C.fg, 6); v.text(P, 'M', C.fg, 8, -6);
     const th = 2 * Math.PI / 3 * (1 - Math.cos(t));
     MW.info(infoEl, 't = ' + fmt(t) + (Math.abs(t - Math.PI / 3) < 0.01 ? ' = π/3: erstmals z = R/2' : Math.abs(t - Math.PI / 2) < 0.01 ? ' = π/2: Abstand zu x = 0 ist |x| = 0' : ''),
-      [['θ', fmt(th)], ['z = R cos θ', fmt(P[2])], ['|x| (Abstand zur Ebene x = 0)', fmt(Math.abs(P[0]))], ['|OM|', fmt(V.norm(P))]],
-      'z = R/2 ⇔ θ = π/3 ⇔ cos μt = 1/2 ⇔ t = π/(3μ). M bleibt immer auf der Kugel |OM| = R, erreicht also nie P = (R, R, R) mit |OP| = √3 R.');
+      [['θ', fmt(th)], ['z = R cos θ', fmt(P[2])], ['|x| (Abstand zur Ebene x = 0)', fmt(Math.abs(P[0]))], ['|~{OM}|', fmt(V.norm(P))]],
+      'z = R/2 ⇔ θ = π/3 ⇔ cos μt = 1/2 ⇔ t = π/(3μ). M bleibt immer auf der Kugel |~{OM}| = R, erreicht also nie P = (R, R, R) mit |~{OP}| = √3 R.');
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 10, value: Math.PI / 3, onTime: x => { t = x; view.redraw(); }, label: 'μt' });
   MW.button(ctl, 't = π/3', () => { t = Math.PI / 3; view.redraw(); });
@@ -415,47 +415,47 @@ W.append(dict(file='1-4-zp25-kugel.html', title='ZP1 2025 A1: Punkt auf der Kuge
 
 # ---------------------------------------------------------------- 1.5
 W.append(dict(file='1-5-zerlegung-basis.html', title='Zerlegung eines Vektors in einer Basis',
-  sub='r = r₁ b₁ + r₂ b₂ nach der Parallelogrammregel. Die Basisvektoren müssen weder senkrecht noch Einheitsvektoren sein (hier eben gezeichnet).',
-  hint='Ziehe die Spitzen von b₁, b₂ und r.', legend=[('--c1', 'r'), ('--c2', 'b₁, r₁ b₁'), ('--c3', 'b₂, r₂ b₂')], js=r'''
+  sub='~r = r₁ ~b₁ + r₂ ~b₂ nach der Parallelogrammregel. Die Basisvektoren müssen weder senkrecht noch Einheitsvektoren sein (hier eben gezeichnet).',
+  hint='Ziehe die Spitzen von ~b₁, ~b₂ und ~r.', legend=[('--c1', '~r'), ('--c2', '~b₁, r₁~b₁'), ('--c3', '~b₂, r₂~b₂')], js=r'''
   let b1 = [1.2, 0], b2 = [0.5, 1], r = [2.6, 1.8];
   const view = MW.View2D(cv, { xmin: -1, xmax: 4.2, ymin: -0.6, ymax: 2.8 }, v => {
     const C = v.C; v.grid(1, true, false);
     const det = b1[0] * b2[1] - b1[1] * b2[0];
-    if (Math.abs(det) < 1e-3) { MW.info(infoEl, 'b₁ und b₂ sind parallel: keine Basis', [], 'Basisvektoren dürfen nicht in einer Linie (in 3D: nicht in einer Ebene) liegen.', true); }
+    if (Math.abs(det) < 1e-3) { MW.info(infoEl, '~b₁ und ~b₂ sind parallel: keine Basis', [], 'Basisvektoren dürfen nicht in einer Linie (in 3D: nicht in einer Ebene) liegen.', true); }
     const r1 = (r[0] * b2[1] - r[1] * b2[0]) / det, r2 = (b1[0] * r[1] - b1[1] * r[0]) / det;
     const A = V.mul(b1, r1);
     if (Math.abs(det) >= 1e-3) { v.arrow([0, 0], A, C.c2, 1.8); v.arrow(A, V.mul(b2, r2), C.c3, 1.8); v.line(V.mul(b2, r2), r, C.line, 1, [4, 4]); v.line([0, 0], V.mul(b2, r2), C.line, 1, [4, 4]); }
-    v.arrow([0, 0], b1, C.c2, 3.5); v.text(b1, 'b₁', C.c2, 4, 16);
-    v.arrow([0, 0], b2, C.c3, 3.5); v.text(b2, 'b₂', C.c3, -18, -4);
-    v.arrow([0, 0], r, C.c1, 3); v.text(r, 'r', C.c1, 6, -6);
-    if (Math.abs(det) >= 1e-3) MW.info(infoEl, 'r = ' + fmt(r1) + ' b₁ + ' + fmt(r2) + ' b₂', [['skalare Komponenten', 'r₁ = ' + fmt(r1) + ', r₂ = ' + fmt(r2)], ['vektorielle Komponenten', 'r₁b₁, r₂b₂']],
-      'Die skalaren Komponenten hängen von der Basis ab. Der Pfeil r selbst bleibt derselbe.');
+    v.arrow([0, 0], b1, C.c2, 3.5); v.text(b1, '~b₁', C.c2, 4, 16);
+    v.arrow([0, 0], b2, C.c3, 3.5); v.text(b2, '~b₂', C.c3, -18, -4);
+    v.arrow([0, 0], r, C.c1, 3); v.text(r, '~r', C.c1, 6, -6);
+    if (Math.abs(det) >= 1e-3) MW.info(infoEl, '~r = ' + fmt(r1) + ' ~b₁ + ' + fmt(r2) + ' ~b₂', [['skalare Komponenten', 'r₁ = ' + fmt(r1) + ', r₂ = ' + fmt(r2)], ['vektorielle Komponenten', 'r₁~b₁, r₂~b₂']],
+      'Die skalaren Komponenten hängen von der Basis ab. Der Pfeil ~r selbst bleibt derselbe.');
   });
   const snap = p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10];
   view.handle(() => b1, p => { b1 = snap(p); }); view.handle(() => b2, p => { b2 = snap(p); }); view.handle(() => r, p => { r = snap(p); });
 '''))
 
 W.append(dict(file='1-5-basis-kartesisch.html', title='Kartesische Basis: konstante Einheitsvektoren',
-  sub='r = x e<sub>x</sub> + y e<sub>y</sub> + z e<sub>z</sub>. Egal wo M ist: e<sub>x</sub>, e<sub>y</sub>, e<sub>z</sub> zeigen immer gleich.',
-  hint='Abspielen: M bewegt sich, die Basis bleibt gleich. Ziehen dreht die Ansicht.', legend=[('--c1', 'e_x'), ('--c3', 'e_y'), ('--c2', 'e_z'), ('--fg', 'r')], js=r'''
+  sub='~r = x ~e_x + y ~e_y + z ~e_z. Egal wo M ist: ~e_x, ~e_y, ~e_z zeigen immer gleich.',
+  hint='Abspielen: M bewegt sich, die Basis bleibt gleich. Ziehen dreht die Ansicht.', legend=[('--c1', '~e_x'), ('--c3', '~e_y'), ('--c2', '~e_z'), ('--fg', '~r')], js=r'''
   let t = 0.15;
   const M = tt => [2 * Math.cos(2 * Math.PI * tt), 1.6 * Math.sin(2 * Math.PI * tt), 1 + 0.6 * Math.sin(4 * Math.PI * tt)];
   const view = MW.View3D(cv, { extent: 3 }, v => {
     const C = v.C, P = M(t); v.floor(3); v.axes(3);
     const pts = []; for (let i = 0; i <= 100; i++) pts.push(M(i / 100)); v.poly(pts, C.line, 1, [4, 4]);
     v.line([0, 0, 0], [P[0], 0, 0], C.c1, 1.5, [3, 3]); v.line([P[0], 0, 0], [P[0], P[1], 0], C.c3, 1.5, [3, 3]); v.line([P[0], P[1], 0], P, C.c2, 1.5, [3, 3]);
-    v.arrow([0, 0, 0], P, C.fg, 2.5); v.text(V.mul(P, 0.5), 'r', C.fg, 6, -4);
+    v.arrow([0, 0, 0], P, C.fg, 2.5); v.text(V.mul(P, 0.5), '~r', C.fg, 6, -4);
     v.arrow(P, [0.8, 0, 0], C.c1, 3); v.arrow(P, [0, 0.8, 0], C.c3, 3); v.arrow(P, [0, 0, 0.8], C.c2, 3);
     v.dot(P, C.fg, 5); v.text(P, 'M', C.fg, -16, 14);
-    MW.info(infoEl, 'r = ' + fmt(P[0]) + ' e_x + ' + fmt(P[1]) + ' e_y + ' + fmt(P[2]) + ' e_z', [],
-      'Die kartesischen Einheitsvektoren haben festen Betrag und feste Richtung. Darum gilt beim Ableiten ė_x = ė_y = ė_z = 0.');
+    MW.info(infoEl, '~r = ' + fmt(P[0]) + ' ~e_x + ' + fmt(P[1]) + ' ~e_y + ' + fmt(P[2]) + ' ~e_z', [],
+      'Die kartesischen Einheitsvektoren haben festen Betrag und feste Richtung. Darum gilt beim Ableiten ~ė_x = ~ė_y = ~ė_z = ~0.');
   });
   MW.player(ctl, { t0: 0, t1: 1, duration: 8, value: 0.15, onTime: x => { t = x; view.redraw(); } });
 '''))
 
-W.append(dict(file='1-5-basis-zylindrisch.html', title='Zylindrische Basis: e<sub>ρ</sub> und e<sub>φ</sub> drehen mit φ',
-  sub='e<sub>ρ</sub> radial, e<sub>φ</sub> tangential zum Kreis, e<sub>z</sub> axial. r = ρ e<sub>ρ</sub> + z e<sub>z</sub>: φ steht nicht in der Formel, steckt aber in der Richtung von e<sub>ρ</sub>.',
-  hint='φ ändern: e_ρ und e_φ drehen mit, e_z nicht. Ziehen dreht die Ansicht.', legend=[('--c1', 'e_ρ'), ('--c3', 'e_φ'), ('--c2', 'e_z'), ('--fg', 'r = ρe_ρ + ze_z')], js=r'''
+W.append(dict(file='1-5-basis-zylindrisch.html', title='Zylindrische Basis: ~e_ρ und ~e_φ drehen mit φ',
+  sub='~e_ρ radial, ~e_φ tangential zum Kreis, ~e_z axial. ~r = ρ ~e_ρ + z ~e_z: φ steht nicht in der Formel, steckt aber in der Richtung von ~e_ρ.',
+  hint='φ ändern: ~e_ρ und ~e_φ drehen mit, ~e_z nicht. Ziehen dreht die Ansicht.', legend=[('--c1', '~e_ρ'), ('--c3', '~e_φ'), ('--c2', '~e_z'), ('--fg', '~r = ρ~e_ρ + z~e_z')], js=r'''
   const s = { rho: 2, phi: 1.1, z: 1.2 };
   const view = MW.View3D(cv, { extent: 2.3, pitch: 26 }, v => {
     const C = v.C, c = Math.cos(s.phi), sn = Math.sin(s.phi), er = [c, sn, 0], ep = [-sn, c, 0], M = [s.rho * c, s.rho * sn, s.z];
@@ -463,13 +463,13 @@ W.append(dict(file='1-5-basis-zylindrisch.html', title='Zylindrische Basis: e<su
     v.poly(v.circlePts([0, 0, s.z], [0, 0, 1], s.rho, 0, 2 * Math.PI, 90, [1, 0, 0]), C.line, 1, [4, 4]);
     v.line([0, 0, 0], V.mul(er, s.rho), C.c1, 1.5, [3, 3]); v.line(V.mul(er, s.rho), M, C.c2, 1.5, [3, 3]);
     v.arrow([0, 0, 0], M, C.fg, 2.5);
-    v.arrow(M, V.mul(er, 0.9), C.c1, 3); v.text(V.add(M, V.mul(er, 0.9)), 'e_ρ', C.c1, 4, 4, 12);
-    v.arrow(M, V.mul(ep, 0.9), C.c3, 3); v.text(V.add(M, V.mul(ep, 0.9)), 'e_φ', C.c3, 4, 4, 12);
-    v.arrow(M, [0, 0, 0.9], C.c2, 3); v.text(V.add(M, [0, 0, 0.9]), 'e_z', C.c2, 4, 4, 12);
+    v.arrow(M, V.mul(er, 0.9), C.c1, 3); v.text(V.add(M, V.mul(er, 0.9)), '~e_ρ', C.c1, 4, 4, 12);
+    v.arrow(M, V.mul(ep, 0.9), C.c3, 3); v.text(V.add(M, V.mul(ep, 0.9)), '~e_φ', C.c3, 4, 4, 12);
+    v.arrow(M, [0, 0, 0.9], C.c2, 3); v.text(V.add(M, [0, 0, 0.9]), '~e_z', C.c2, 4, 4, 12);
     v.dot(M, C.fg, 5); v.text(M, 'M', C.fg, -16, 16);
-    MW.info(infoEl, 'r = ' + fmt(s.rho) + ' e_ρ + ' + fmt(s.z) + ' e_z',
-      [['e_ρ = (cos φ, sin φ, 0)', fv(er)], ['e_φ = (−sin φ, cos φ, 0)', fv(ep)], ['e_z', '(0, 0, 1)']],
-      'e_ρ und e_φ hängen vom Winkel φ ab und sind darum keine konstanten Vektoren. Das erzeugt in Kapitel 2 den Zusatzterm ρφ̇ e_φ in der Geschwindigkeit.');
+    MW.info(infoEl, '~r = ' + fmt(s.rho) + ' ~e_ρ + ' + fmt(s.z) + ' ~e_z',
+      [['~e_ρ = (cos φ, sin φ, 0)', fv(er)], ['~e_φ = (−sin φ, cos φ, 0)', fv(ep)], ['~e_z', '(0, 0, 1)']],
+      '~e_ρ und ~e_φ hängen vom Winkel φ ab und sind darum keine konstanten Vektoren. Das erzeugt in Kapitel 2 den Zusatzterm ρφ̇ ~e_φ in der Geschwindigkeit.');
   });
   MW.slider(ctl, { label: 'φ', min: 0, max: 6.28, step: 0.01, value: s.phi, onInput: x => { s.phi = x; view.redraw(); } });
   MW.slider(ctl, { label: 'ρ', min: 0.5, max: 2.6, step: 0.05, value: s.rho, onInput: x => { s.rho = x; view.redraw(); } });
@@ -477,8 +477,8 @@ W.append(dict(file='1-5-basis-zylindrisch.html', title='Zylindrische Basis: e<su
 '''))
 
 W.append(dict(file='1-5-basis-sphaerisch.html', title='Sphärische Basis: alle drei Vektoren drehen',
-  sub='e<sub>r</sub> radial (von O nach M), e<sub>θ</sub> entlang des Meridians (θ wächst), e<sub>ψ</sub> entlang des Parallelkreises. r = r e<sub>r</sub>.',
-  hint='θ und ψ ändern. Ziehen dreht die Ansicht.', legend=[('--c1', 'e_r'), ('--c4', 'e_θ'), ('--c3', 'e_ψ')], js=r'''
+  sub='~e_r radial (von O nach M), ~e_θ entlang des Meridians (θ wächst), ~e_ψ entlang des Parallelkreises. ~r = r ~e_r.',
+  hint='θ und ψ ändern. Ziehen dreht die Ansicht.', legend=[('--c1', '~e_r'), ('--c4', '~e_θ'), ('--c3', '~e_ψ')], js=r'''
   const s = { r: 2, th: 1.0, ps: 1.1 };
   const view = MW.View3D(cv, { extent: 2.3, pitch: 26 }, v => {
     const C = v.C, st = Math.sin(s.th), ct = Math.cos(s.th), cp = Math.cos(s.ps), sp = Math.sin(s.ps);
@@ -486,36 +486,36 @@ W.append(dict(file='1-5-basis-sphaerisch.html', title='Sphärische Basis: alle d
     v.axes(3);
     v.poly(v.circlePts([0, 0, 0], [0, 0, 1], s.r, 0, 2 * Math.PI, 90, [1, 0, 0]), C.line, 1, [3, 3]);
     v.poly(v.circlePts([0, 0, 0], V.cross([0, 0, 1], [cp, sp, 0]), s.r, 0, Math.PI, 90, [0, 0, 1]), C.line, 1, [3, 3]);
-    v.arrow([0, 0, 0], M, C.fg, 2.5); v.text(V.mul(M, 0.5), 'r', C.fg, -14, -4, 12);
-    v.arrow(M, V.mul(er, 1.1), C.c1, 3); v.text(V.add(M, V.mul(er, 1.1)), 'e_r', C.c1, 4, 4, 12);
-    v.arrow(M, V.mul(et, 1.1), C.c4, 3); v.text(V.add(M, V.mul(et, 1.1)), 'e_θ', C.c4, 4, 4, 12);
-    v.arrow(M, V.mul(eps, 1.1), C.c3, 3); v.text(V.add(M, V.mul(eps, 1.1)), 'e_ψ', C.c3, 4, 4, 12);
+    v.arrow([0, 0, 0], M, C.fg, 2.5); v.text(V.mul(M, 0.5), '~r', C.fg, -14, -4, 12);
+    v.arrow(M, V.mul(er, 1.1), C.c1, 3); v.text(V.add(M, V.mul(er, 1.1)), '~e_r', C.c1, 4, 4, 12);
+    v.arrow(M, V.mul(et, 1.1), C.c4, 3); v.text(V.add(M, V.mul(et, 1.1)), '~e_θ', C.c4, 4, 4, 12);
+    v.arrow(M, V.mul(eps, 1.1), C.c3, 3); v.text(V.add(M, V.mul(eps, 1.1)), '~e_ψ', C.c3, 4, 4, 12);
     v.dot(M, C.fg, 5);
-    MW.info(infoEl, 'r = ' + fmt(s.r) + ' e_r', [['e_r', fv(er)], ['e_θ', fv(et)], ['e_ψ', fv(eps)]],
-      'Nur eine skalare Komponente (r). θ und ψ stecken in der Richtung von e_r (ZP1 2024 A1.4 b, ZP1 2025 A1.4 d).');
+    MW.info(infoEl, '~r = ' + fmt(s.r) + ' ~e_r', [['~e_r', fv(er)], ['~e_θ', fv(et)], ['~e_ψ', fv(eps)]],
+      'Nur eine skalare Komponente (r). θ und ψ stecken in der Richtung von ~e_r (ZP1 2024 A1.4 b, ZP1 2025 A1.4 d).');
   });
   MW.slider(ctl, { label: 'θ', min: 0.05, max: 3.09, step: 0.01, value: s.th, onInput: x => { s.th = x; view.redraw(); } });
   MW.slider(ctl, { label: 'ψ', min: 0, max: 6.28, step: 0.01, value: s.ps, onInput: x => { s.ps = x; view.redraw(); } });
   MW.slider(ctl, { label: 'r', min: 0.6, max: 2.6, step: 0.05, value: s.r, onInput: x => { s.r = x; view.redraw(); } });
 '''))
 
-W.append(dict(file='1-5-nur-betrag.html', title='Nur der Betrag von r ändert sich: geradlinige Bewegung',
-  sub='Richtung von r konstant, |r| veränderlich: Die Bahnkurve liegt auf einer Geraden durch den Ursprung O.',
-  hint='Abspielen.', legend=[('--c1', 'r(t)'), ('--line', 'Bahnkurve')], js=r'''
+W.append(dict(file='1-5-nur-betrag.html', title='Nur der Betrag von ~r ändert sich: geradlinige Bewegung',
+  sub='Richtung von ~r konstant, |~r| veränderlich: Die Bahnkurve liegt auf einer Geraden durch den Ursprung O.',
+  hint='Abspielen.', legend=[('--c1', '~r(t)'), ('--line', 'Bahnkurve')], js=r'''
   let t = 0.15; const e = V.unit([2, 1]);
   const view = MW.View2D(cv, { xmin: -3.2, xmax: 3.2, ymin: -1.8, ymax: 1.8 }, v => {
     const C = v.C; v.grid(1);
     const L = 2.8 * Math.sin(2 * Math.PI * t);
     v.line(V.mul(e, -3.2), V.mul(e, 3.2), C.line, 1.5, [5, 4]);
     v.arrow([0, 0], V.mul(e, L), C.c1, 3); v.dot(V.mul(e, L), C.fg, 6); v.text(V.mul(e, L), 'M', C.fg, 6, -8);
-    MW.info(infoEl, '|r| = ' + fmt(Math.abs(L)), [['Richtung', 'konstant (±)']], 'Die Spitze von r läuft nur entlang einer Geraden durch O.');
+    MW.info(infoEl, '|~r| = ' + fmt(Math.abs(L)), [['Richtung', 'konstant (±)']], 'Die Spitze von ~r läuft nur entlang einer Geraden durch O.');
   });
   MW.player(ctl, { t0: 0, t1: 1, duration: 4, value: 0.15, onTime: x => { t = x; view.redraw(); } });
 '''))
 
-W.append(dict(file='1-5-nur-richtung.html', title='Nur die Richtung von r ändert sich: Bahn auf einer Kugel',
-  sub='|r| konstant, Richtung veränderlich: Die Bahnkurve liegt auf einer Kugel |r| = konst. um O.',
-  hint='Abspielen. Ziehen dreht die Ansicht.', legend=[('--c1', 'r(t)'), ('--c3', 'Bahnkurve')], js=r'''
+W.append(dict(file='1-5-nur-richtung.html', title='Nur die Richtung von ~r ändert sich: Bahn auf einer Kugel',
+  sub='|~r| konstant, Richtung veränderlich: Die Bahnkurve liegt auf einer Kugel |~r| = konst. um O.',
+  hint='Abspielen. Ziehen dreht die Ansicht.', legend=[('--c1', '~r(t)'), ('--c3', 'Bahnkurve')], js=r'''
   let t = 0.2; const R = 2;
   const M = tt => { const th = 1.1 + 0.5 * Math.sin(6 * Math.PI * tt), ps = 2 * Math.PI * tt; return [R * Math.sin(th) * Math.cos(ps), R * Math.sin(th) * Math.sin(ps), R * Math.cos(th)]; };
   const view = MW.View3D(cv, { extent: 2.3 }, v => {
@@ -523,7 +523,7 @@ W.append(dict(file='1-5-nur-richtung.html', title='Nur die Richtung von r änder
     for (let k = 1; k < 6; k++) { const th = k * Math.PI / 6; v.poly(v.circlePts([0, 0, R * Math.cos(th)], [0, 0, 1], R * Math.sin(th), 0, 2 * Math.PI, 72, [1, 0, 0]), C.line, 1); }
     const pts = []; for (let i = 0; i <= 200; i++) pts.push(M(t * i / 200)); v.poly(pts, C.c3, 2.5);
     const P = M(t); v.arrow([0, 0, 0], P, C.c1, 3); v.dot(P, C.fg, 6); v.text(P, 'M', C.fg, 8, -6);
-    MW.info(infoEl, '|r| = ' + fmt(V.norm(P)) + ' (konstant)', [], 'Die Spitze von r kann sich nur auf der Kugelfläche bewegen.');
+    MW.info(infoEl, '|~r| = ' + fmt(V.norm(P)) + ' (konstant)', [], 'Die Spitze von ~r kann sich nur auf der Kugelfläche bewegen.');
   });
   MW.player(ctl, { t0: 0, t1: 1, duration: 8, value: 0.2, onTime: x => { t = x; view.redraw(); } });
 '''))

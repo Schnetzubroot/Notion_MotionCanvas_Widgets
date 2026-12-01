@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentanzentrum finden</title>
 <style>
+  u { text-underline-offset: 2px; text-decoration-thickness: 1px; }
   :root {
     --bg: #ffffff; --fg: #1f2328; --muted: #6b7280; --panel: #f6f7f9; --line: #d9dde3; --grid: #eef0f3;
     --plate: rgba(47, 111, 219, 0.10); --plateEdge: rgba(47, 111, 219, 0.45);
@@ -45,11 +46,11 @@
 <body>
 <div class="wrap">
   <h1>Momentanzentrum einer ebenen Bewegung</h1>
-  <p class="sub">Von Punkt P ist die ganze Geschwindigkeit bekannt, von Punkt Q nur die Richtung. Das Widget bestimmt v<sub>Q</sub> mit dem Satz der projizierten Geschwindigkeiten, dann ω und das Momentanzentrum Z.</p>
+  <p class="sub">Von Punkt P ist die ganze Geschwindigkeit bekannt, von Punkt Q nur die Richtung. Das Widget bestimmt <u>v</u><sub>Q</sub> mit dem Satz der projizierten Geschwindigkeiten, dann ω und das Momentanzentrum Z.</p>
 
   <div class="stage">
     <canvas id="cv" aria-label="Ebene Ansicht mit ziehbaren Punkten"></canvas>
-    <div class="hint">Ziehe die Punkte P und Q, die Pfeilspitze von v<sub>P</sub> und den Richtungsgriff ○ von Q.</div>
+    <div class="hint">Ziehe die Punkte P und Q, die Pfeilspitze von <u>v</u><sub>P</sub> und den Richtungsgriff ○ von Q.</div>
   </div>
 
   <div class="row">
@@ -68,9 +69,9 @@
 
   <div class="info" id="info"></div>
   <ol class="steps">
-    <li><b>SPG:</b> Die Komponenten von v<sub>P</sub> und v<sub>Q</sub> entlang PQ sind gleich (grüne Pfeile). Das liefert den Betrag von v<sub>Q</sub>.</li>
-    <li><b>Lote:</b> Z liegt auf der Senkrechten zu v<sub>P</sub> durch P und auf der Senkrechten zur Richtung von Q durch Q.</li>
-    <li><b>ω:</b> |v<sub>P</sub>| = |ω| · |ZP|. Jeder Punkt M hat v<sub>M</sub> ⊥ ZM und |v<sub>M</sub>| = |ω| · |ZM|.</li>
+    <li><b>SPG:</b> Die Komponenten von <u>v</u><sub>P</sub> und <u>v</u><sub>Q</sub> entlang PQ sind gleich (grüne Pfeile). Das liefert den Betrag von <u>v</u><sub>Q</sub>.</li>
+    <li><b>Lote:</b> Z liegt auf der Senkrechten zu <u>v</u><sub>P</sub> durch P und auf der Senkrechten zur Richtung von Q durch Q.</li>
+    <li><b>ω:</b> |<u>v</u><sub>P</sub>| = |ω| · |ZP|. Jeder Punkt M hat <u>v</u><sub>M</sub> ⊥ ZM und |<u>v</u><sub>M</sub>| = |ω| · |ZM|.</li>
   </ol>
 </div>
 
@@ -117,9 +118,9 @@
     if (Math.abs(den) < 1e-6) {
       res.status = 'bad';
       if (Math.abs(pP) < 1e-6) { res.type = 'Nicht bestimmbar';
-        res.text = 'Die Richtung von Q steht senkrecht auf PQ, und v_P hat keine Komponente entlang PQ. Der SPG liefert dann keine Information über |v_Q|.'; }
+        res.text = 'Die Richtung von Q steht senkrecht auf PQ, und ~v_P hat keine Komponente entlang PQ. Der SPG liefert dann keine Information über |~v_Q|.'; }
       else { res.type = 'Für einen starren Körper unmöglich';
-        res.text = 'Die Richtung von Q steht senkrecht auf PQ, aber v_P hat eine Komponente entlang PQ. Der Abstand PQ würde sich ändern.'; }
+        res.text = 'Die Richtung von Q steht senkrecht auf PQ, aber ~v_P hat eine Komponente entlang PQ. Der Abstand PQ würde sich ändern.'; }
       return res;
     }
     const s = pP / den; res.vQ = mul(st.eQ, s);
@@ -165,9 +166,21 @@
     if (hollow) { ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.fillStyle = css('--bg'); ctx.fill(); ctx.stroke(); }
     else { ctx.fillStyle = color; ctx.fill(); } ctx.restore();
   }
+  // Vektoren wie im Skript: "~v_B" = v unterstrichen mit Index B (gleiche Schreibweise wie lib/core.js)
+  const rich = (t, idx) => { t = String(t ?? '');
+    t = t.replace(/~(?:\{([^}]*)\}|(.\p{M}*))(?:_(?:\{([^}]*)\}|([\p{L}\p{N}\p{M}′']+)))?/gu,
+      (m, a, b, c, d) => `<u>${a ?? b}</u>` + ((c ?? d) ? `<sub>${c ?? d}</sub>` : ''));
+    if (idx) t = t.replace(/(?<=[\p{L}\p{N}\p{M}′')])_(?:\{([^}]*)\}|([\p{L}\p{N}\p{M}′']+))/gu, (m, a, b) => `<sub>${a ?? b}</sub>`);
+    return t; };
   function text(p, t, color, dx = 8, dy = -8, bold = true) {
-    const s = toS(p); ctx.save(); ctx.fillStyle = color; ctx.font = `${bold ? '600 ' : ''}13px -apple-system, Segoe UI, Roboto, sans-serif`;
-    ctx.fillText(t, s[0] + dx, s[1] + dy); ctx.restore();
+    const s = toS(p), font = z => `${bold ? '600 ' : ''}${z}px -apple-system, Segoe UI, Roboto, sans-serif`;
+    ctx.save(); ctx.fillStyle = color; ctx.font = font(13);
+    const m = /^~(.)(?:_(.+))?$/u.exec(t);
+    if (!m) { ctx.fillText(t, s[0] + dx, s[1] + dy); ctx.restore(); return; }
+    const x = s[0] + dx, y = s[1] + dy, w = ctx.measureText(m[1]).width;
+    ctx.fillText(m[1], x, y); ctx.fillRect(x + 0.5, y + 2.6, w - 1, 1.1);
+    if (m[2]) { ctx.font = font(10); ctx.fillText(m[2], x + w, y + 4); }
+    ctx.restore();
   }
 
   const handles = {};
@@ -244,11 +257,11 @@
     handles.DQ = add(st.Q, mul(st.eQ, 1.3));
     seg(st.Q, handles.DQ, C.vQ, 1.2, [3, 3]);
     disc(handles.DQ, C.vQ, 6, true);
-    if (res.vQ) { arrow(st.Q, res.vQ, C.vQ, 3, 11); text(add(st.Q, res.vQ), 'v_Q', C.vQ, 6, 14); }
+    if (res.vQ) { arrow(st.Q, res.vQ, C.vQ, 3, 11); text(add(st.Q, res.vQ), '~v_Q', C.vQ, 6, 14); }
 
     // v_P
     handles.TP = add(st.P, st.vP);
-    arrow(st.P, st.vP, C.vP, 3, 11); disc(handles.TP, C.vP, 4, true); text(handles.TP, 'v_P', C.vP, 6, -6);
+    arrow(st.P, st.vP, C.vP, 3, 11); disc(handles.TP, C.vP, 4, true); text(handles.TP, '~v_P', C.vP, 6, -6);
 
     // points
     handles.P = st.P; handles.Q = st.Q;
@@ -259,20 +272,20 @@
   }
 
   function renderInfo(res) {
-    const rows = [['v_P', fv(st.vP)], ['Richtung von Q', fv(st.eQ)]];
-    if (res.e) rows.push(['SPG: v_P · e_PQ', fmt(res.pP)]);
-    if (res.vQ) rows.push(['⇒ v_Q', `${fv(res.vQ)}, |v_Q| = ${fmt(len(res.vQ))}`]);
+    const rows = [['~v_P', fv(st.vP)], ['Richtung von Q', fv(st.eQ)]];
+    if (res.e) rows.push(['SPG: ~v_P · ~e_PQ', fmt(res.pP)]);
+    if (res.vQ) rows.push(['⇒ ~v_Q', `${fv(res.vQ)}, |<u>v</u><sub>Q</sub>| = ${fmt(len(res.vQ))}`]);
     if (res.status === 'ok') {
       const ZP = len(sub(st.P, res.Z));
-      rows.push(['ω = ω e_z', `ω = ${fmt(res.w)}`]);
+      rows.push(['~ω = ω ~e_z', `ω = ${fmt(res.w)}`]);
       rows.push(['Momentanzentrum Z', fv(res.Z)]);
-      rows.push(['Kontrolle |v_P| = |ω|·|ZP|', `${fmt(len(st.vP))} = ${fmt(Math.abs(res.w))} · ${fmt(ZP)}`]);
-      rows.push(['|v_Q| = |ω|·|ZQ|', `${fmt(len(res.vQ))} = ${fmt(Math.abs(res.w))} · ${fmt(len(sub(st.Q, res.Z)))}`]);
+      rows.push(['Kontrolle |~v_P| = |ω|·|ZP|', `${fmt(len(st.vP))} = ${fmt(Math.abs(res.w))} · ${fmt(ZP)}`]);
+      rows.push(['|~v_Q| = |ω|·|ZQ|', `${fmt(len(res.vQ))} = ${fmt(Math.abs(res.w))} · ${fmt(len(sub(st.Q, res.Z)))}`]);
     }
     document.getElementById('info').innerHTML =
       `<div class="type ${res.status === 'bad' ? 'warn' : ''}">${res.type}</div>` +
-      rows.map(([k, v]) => `<div><span class="k">${k}:</span> <span class="v">${v}</span></div>`).join('') +
-      `<div class="note">${res.text}</div>`;
+      rows.map(([k, v]) => `<div><span class="k">${rich(k, true)}:</span> <span class="v">${v}</span></div>`).join('') +
+      `<div class="note">${rich(res.text)}</div>`;
     window.widgetState = { ...st, ...res };
   }
 

@@ -9,11 +9,11 @@
 <body>
 <div class="wrap">
   <h1>Rollen ohne Gleiten: momentane Rotation um den Berührungspunkt</h1>
-  <p class="sub">Beim Rollen ist der Berührungspunkt Z momentan in Ruhe. Die Geschwindigkeiten sind dann wie bei einer Rotation um Z verteilt: v = ω × ZM. Beim Gleiten hat der Berührungspunkt eine Geschwindigkeit ≠ 0.</p>
+  <p class="sub">Beim Rollen ist der Berührungspunkt Z momentan in Ruhe. Die Geschwindigkeiten sind dann wie bei einer Rotation um Z verteilt: <u>v</u> = <u>ω</u> × <u>ZM</u>. Beim Gleiten hat der Berührungspunkt eine Geschwindigkeit ≠ 0.</p>
   <div class="stage">
     <canvas id="cv" class="tall"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>Geschwindigkeiten</div><div><span class="sw" style="background:var(--c2)"></span>Bahn eines Randpunktes</div><div><span class="sw" style="background:var(--c5)"></span>Punkt in Ruhe</div></div>
-    <div class="hint">Abspielen, Verhältnis ωR / v_C ändern.</div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span>Geschwindigkeiten</span></div><div><span class="sw" style="background:var(--c2)"></span><span>Bahn eines Randpunktes</span></div><div><span class="sw" style="background:var(--c5)"></span><span>Punkt in Ruhe</span></div></div>
+    <div class="hint">Abspielen, Verhältnis ωR / v<sub>C</sub> ändern.</div>
   </div>
   <div class="ctl" id="ctl"></div>
   <div class="info" id="info"></div>
@@ -39,7 +39,7 @@
     const y0 = R - vC / w; if (isFinite(y0) && y0 > -0.8 && y0 < 2.7) { v.dot([xc, y0], C.c5, 5.5); v.text([xc, y0], 'Ruhe', C.c5, 8, 4, 12); }
     v.dot([xc, 0], C.fg, 4); v.text([xc, 0], 'Z', C.fg, -14, 16); v.dot(Cc, C.fg, 4); v.text(Cc, 'C', C.fg, -14, -4);
     const vZ = vC - w * R, roll = Math.abs(vZ) < 1e-9;
-    MW.info(infoEl, roll ? 'Rollen: v_Z = 0, momentane Rotation um Z' : 'Gleiten: v_Z = ' + fmt(vZ) + ' v_C ≠ 0', [['v_C', fmt(vC)], ['ω R', fmt(w * R)], ['v oben', fmt(vC + w * R)], ['v_Z (Berührungspunkt)', fmt(vZ)]],
+    MW.info(infoEl, roll ? 'Rollen: ~v_Z = ~0, momentane Rotation um Z' : 'Gleiten: ~v_Z = ' + fmt(vZ) + ' ~v_C ≠ ~0', [['v_C', fmt(vC)], ['ω R', fmt(w * R)], ['v oben', fmt(vC + w * R)], ['v_Z (Berührungspunkt)', fmt(vZ)]],
       roll ? 'Die Geschwindigkeit wächst linear mit der Höhe über Z, der oberste Punkt ist doppelt so schnell wie C. Ein Randpunkt läuft auf einer Zykloide und steht in Z kurz still.' :
       'Der momentan ruhende Punkt liegt nicht mehr im Berührungspunkt. Die Bahn eines Randpunktes ist keine gewöhnliche Zykloide mehr.', !roll);
   });

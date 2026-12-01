@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Gleichförmige Bewegung: konstante Schnelligkeit, aber veränderliche Geschwindigkeit</h1>
-  <p class="sub">Gleichförmig heisst ṡ = konst., also s = s₀ + ṡ t. Auf einer gekrümmten Bahn ändert sich trotzdem die Richtung von v. Erst auf einer Geraden ist die Bewegung geradlinig gleichförmig.</p>
+  <p class="sub">Gleichförmig heisst ṡ = konst., also s = s₀ + ṡ t. Auf einer gekrümmten Bahn ändert sich trotzdem die Richtung von <u>v</u>. Erst auf einer Geraden ist die Bewegung geradlinig gleichförmig.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>v jetzt</div><div><span class="sw" style="background:var(--field)"></span>v zu früheren Zeiten</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u> jetzt</span></div><div><span class="sw" style="background:var(--field)"></span><span><u>v</u> zu früheren Zeiten</span></div></div>
     <div class="hint">Abspielen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -42,7 +42,7 @@
     const sNow = (sd * t) % cur.total;
     for (let k = 1; k <= 6; k++) { const s = sNow - k * 1.2; if (s < 0) continue; const P = cur.at(s); v.arrow(P.p, V.mul(P.tau, sd * 0.5), C.field, 1.6, 7); v.dot(P.p, C.field, 3); }
     const P = cur.at(sNow); v.arrow(P.p, V.mul(P.tau, sd * 0.5), C.c1, 3); v.dot(P.p, C.fg, 6); v.text(P.p, 'M', C.fg, 6, -8);
-    MW.info(infoEl, 'Gleichförmig: |v| = ṡ = ' + fmt(sd) + ' bleibt konstant', [['Richtung von v', fv(P.tau)]],
+    MW.info(infoEl, 'Gleichförmig: |~v| = ṡ = ' + fmt(sd) + ' bleibt konstant', [['Richtung von ~v', fv(P.tau)]],
       'Alle Pfeile sind gleich lang, zeigen aber in verschiedene Richtungen. Konstante Schnelligkeit bedeutet nicht konstante Geschwindigkeit.');
   });
   MW.player(ctl, { t0: 0, t1: 9, duration: 9, value: 2.5, onTime: x => { t = x; view.redraw(); } });

@@ -12,7 +12,7 @@
   <p class="sub">Das Fachwerk besteht aus drei starren Teilen: dem Dreiecksbereich mit F (rotiert um F), dem Dreiecksbereich mit H (rotiert um H) und dem Parallelogramm DIJK. Die Stäbe DK und IJ haben gleiche Rotationsgeschwindigkeit, ebenso DI und KJ (Parallelogrammregel).</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>Körper um F</div><div><span class="sw" style="background:var(--c2)"></span>Körper um H</div><div><span class="sw" style="background:var(--c3)"></span>Parallelogramm D–I–J–K</div><div><span class="sw" style="background:var(--c4)"></span>Geschwindigkeiten</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span>Körper um F</span></div><div><span class="sw" style="background:var(--c2)"></span><span>Körper um H</span></div><div><span class="sw" style="background:var(--c3)"></span><span>Parallelogramm D–I–J–K</span></div><div><span class="sw" style="background:var(--c4)"></span><span>Geschwindigkeiten</span></div></div>
     <div class="hint">ω der Platte um F ändern.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -38,8 +38,8 @@
     Object.keys(N).forEach(k => { v.dot(N[k], C.fg, 4); v.text(N[k], k, C.fg, 5, -10, 12); });
     ['D', 'I', 'J', 'K', 'G', 'E'].forEach(k => v.arrow(N[k], V.mul(vel[k], 0.35), C.c4, 2.4));
     [N.F, N.H].forEach(p => { v.dot(p, C.c5, 6); }); v.text(N.F, 'F', C.c5, -2, 16, 13); v.text(N.H, 'H', C.c5, -2, 16, 13);
-    MW.info(infoEl, 'Platte um F: ω = (0, 0, −' + fmt(om) + ') · v_D = ωL(√3, −1)', [['v_D', fv(vel.D)], ['ω_DK (A2.2)', fmt(wDK / om, 0) + ' ω, also |ω_DK| = 4ω'], ['ω_H (Körper um H)', fmt(wH / om, 0) + ' ω'], ['|v_G| = ω_H · HG (A2.3)', fmt(V.norm(vel.G)) + '  (= 2ωL)'], ['Kontrolle v_K, v_I zweimal berechnet', fmt(res + res2, 6)]],
-      'Aus v_K = v_D + ω_DK × DK und v_K = ω_H × HK folgt ω_H = 2ω und ω_DK = −4ω. Die Parallelogrammregel liefert ω_DI = ω_KJ = ω_H.');
+    MW.info(infoEl, 'Platte um F: ~ω = (0, 0, −' + fmt(om) + ') · ~v_D = ωL(√3, −1)', [['~v_D', fv(vel.D)], ['ω_DK (A2.2)', fmt(wDK / om, 0) + ' ω, also |ω_DK| = 4ω'], ['ω_H (Körper um H)', fmt(wH / om, 0) + ' ω'], ['|~v_G| = ω_H · HG (A2.3)', fmt(V.norm(vel.G)) + '  (= 2ωL)'], ['Kontrolle ~v_K, ~v_I zweimal berechnet', fmt(res + res2, 6)]],
+      'Aus ~v_K = ~v_D + ~ω_DK × ~{DK} und ~v_K = ~ω_H × ~{HK} folgt ω_H = 2ω und ω_DK = −4ω. Die Parallelogrammregel liefert ω_DI = ω_KJ = ω_H.');
   });
   MW.slider(ctl, { label: 'ω', min: 0.25, max: 2, step: 0.25, value: om, onInput: x => { om = x; view.redraw(); } });
 

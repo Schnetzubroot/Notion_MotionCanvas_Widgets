@@ -8,11 +8,11 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Sehne und Bogen: dr/ds = τ</h1>
-  <p class="sub">Δs ist die Bogenlänge von M nach M', |Δr| die Länge der Sehne. Für Δs → 0 wird |Δr|/Δs → 1, und Δr/Δs wird zum Einheitsvektor τ.</p>
+  <h1>Sehne und Bogen: d<u>r</u>/ds = <u>τ</u></h1>
+  <p class="sub">Δs ist die Bogenlänge von M nach M', |Δ<u>r</u>| die Länge der Sehne. Für Δs → 0 wird |Δ<u>r</u>|/Δs → 1, und Δ<u>r</u>/Δs wird zum Einheitsvektor <u>τ</u>.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span>Bogen Δs</div><div><span class="sw" style="background:var(--c3)"></span>Sehne Δr</div><div><span class="sw" style="background:var(--c4)"></span>Δr / Δs</div><div><span class="sw" style="background:var(--c1)"></span>τ</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c2)"></span><span>Bogen Δs</span></div><div><span class="sw" style="background:var(--c3)"></span><span>Sehne Δ<u>r</u></span></div><div><span class="sw" style="background:var(--c4)"></span><span>Δ<u>r</u> / Δs</span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>τ</u></span></div></div>
     <div class="hint">Δs verkleinern.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -34,8 +34,8 @@
     v.arrow(M, dr, C.c3, 2.5);
     v.arrow(M, V.mul(dr, 1 / ds), C.c4, 3); v.arrow(M, tau, C.c1, 2, 9);
     v.dot(M, C.fg, 5); v.dot(M2, C.fg, 5); v.text(M, 'M', C.fg, 8, 6); v.text(M2, "M'", C.fg, 8, -4);
-    MW.info(infoEl, '|Δr| / Δs = ' + fmt(V.norm(dr) / ds, 4), [['Δs (Bogen)', fmt(ds, 3)], ['|Δr| (Sehne)', fmt(V.norm(dr), 3)], ['Winkel zwischen Δr/Δs und τ', fmt((ds / R / 2) * 180 / Math.PI, 1) + '°']],
-      'Die Sehne ist immer kürzer als der Bogen, aber für Δs → 0 werden beide gleich lang. Darum ist dr/ds ein Einheitsvektor: der Tangentenvektor τ.');
+    MW.info(infoEl, '|Δ~r| / Δs = ' + fmt(V.norm(dr) / ds, 4), [['Δs (Bogen)', fmt(ds, 3)], ['|Δ~r| (Sehne)', fmt(V.norm(dr), 3)], ['Winkel zwischen Δ~r/Δs und ~τ', fmt((ds / R / 2) * 180 / Math.PI, 1) + '°']],
+      'Die Sehne ist immer kürzer als der Bogen, aber für Δs → 0 werden beide gleich lang. Darum ist d~r/ds ein Einheitsvektor: der Tangentenvektor ~τ.');
   });
   MW.slider(ctl, { label: 'Δs', min: 0.05, max: 4, step: 0.01, value: ds, onInput: x => { ds = x; view.redraw(); } });
 

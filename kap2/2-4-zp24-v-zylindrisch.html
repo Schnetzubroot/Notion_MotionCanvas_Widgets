@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>ZP1 2024 A1.3: Geschwindigkeit in zylindrischer Basis</h1>
-  <p class="sub">M₁: ρ = R, φ = (2π/3) sin(μt), z = 2Rt/T − R/2. Dann v = ρφ̇ e<sub>φ</sub> + ż e<sub>z</sub> = (2πμR/3) cos(μt) e<sub>φ</sub> + (2R/T) e<sub>z</sub>. Hier R = T = 1, μ = 1.</p>
+  <p class="sub">M₁: ρ = R, φ = (2π/3) sin(μt), z = 2Rt/T − R/2. Dann <u>v</u> = ρφ̇ <u>e</u><sub>φ</sub> + ż <u>e</u><sub>z</sub> = (2πμR/3) cos(μt) <u>e</u><sub>φ</sub> + (2R/T) <u>e</u><sub>z</sub>. Hier R = T = 1, μ = 1.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c3)"></span>ρφ̇ e_φ</div><div><span class="sw" style="background:var(--c2)"></span>ż e_z</div><div><span class="sw" style="background:var(--c1)"></span>v</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c3)"></span><span>ρφ̇ <u>e</u><sub>φ</sub></span></div><div><span class="sw" style="background:var(--c2)"></span><span>ż <u>e</u><sub>z</sub></span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u></span></div></div>
     <div class="hint">t ziehen. Ziehen im Bild dreht die Ansicht.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,7 +35,7 @@
     v.arrow(M, V.mul(ep, vp * k), C.c3, 2.5); v.arrow(V.add(M, V.mul(ep, vp * k)), [0, 0, vz * k], C.c2, 2.5); v.arrow(M, V.add(V.mul(ep, vp * k), [0, 0, vz * k]), C.c1, 3);
     v.dot(M, C.fg, 6); v.text(M, 'M₁', C.fg, 8, 14);
     MW.info(infoEl, 't = ' + fmt(t), [['ρ̇', '0 (ρ = R konstant)'], ['φ̇ = (2π/3) μ cos(μt)', fmt(vp)], ['ρφ̇ = R φ̇', fmt(vp)], ['ż = 2R/T', fmt(vz)]],
-      'Bei t = 2: v = (2πμR/3) cos(2μ) e_φ + (2R/T) e_z (Lösung b). Typische Fehler: R vergessen, μ aus der Kettenregel vergessen, t zu früh einsetzen. (Pfeile mit 0,35 skaliert.)');
+      'Bei t = 2: ~v = (2πμR/3) cos(2μ) ~e_φ + (2R/T) ~e_z (Lösung b). Typische Fehler: R vergessen, μ aus der Kettenregel vergessen, t zu früh einsetzen. (Pfeile mit 0,35 skaliert.)');
   });
   MW.slider(ctl, { label: 't', min: 0, max: 2, step: 0.01, value: t, onInput: x => { t = x; view.redraw(); } });
 

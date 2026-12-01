@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Schraubung um die Zentralachse</h1>
-  <p class="sub">Die allgemeinste Bewegung ist momentan eine Schraubung um die Zentralachse ζ: Drehen mit ω um ζ und gleichzeitig Verschieben mit v<sub>ω</sub> entlang ζ. Jeder Punkt hat v = v<sub>ω</sub> + ω × ρ mit dem Abstand ρ zu ζ.</p>
+  <p class="sub">Die allgemeinste Bewegung ist momentan eine Schraubung um die Zentralachse ζ: Drehen mit <u>ω</u> um ζ und gleichzeitig Verschieben mit <u>v</u><sub>ω</sub> entlang ζ. Jeder Punkt hat <u>v</u> = <u>v</u><sub>ω</sub> + <u>ω</u> × <u>ρ</u> mit dem Abstandsvektor <u>ρ</u> von ζ.</p>
   <div class="stage">
     <canvas id="cv" class="tall"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span>Zentralachse ζ</div><div><span class="sw" style="background:var(--c1)"></span>ω × ρ (senkrecht zu ζ)</div><div><span class="sw" style="background:var(--c3)"></span>v_ω (entlang ζ, überall gleich)</div><div><span class="sw" style="background:var(--c4)"></span>v = v_ω + ω × ρ</div><div><span class="sw" style="background:var(--c2)"></span>Bahn von M (Schraubenlinie)</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span><span>Zentralachse ζ</span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>ω</u> × <u>ρ</u> (senkrecht zu ζ)</span></div><div><span class="sw" style="background:var(--c3)"></span><span><u>v</u><sub>ω</sub> (entlang ζ, überall gleich)</span></div><div><span class="sw" style="background:var(--c4)"></span><span><u>v</u> = <u>v</u><sub>ω</sub> + <u>ω</u> × <u>ρ</u></span></div><div><span class="sw" style="background:var(--c2)"></span><span>Bahn von M (Schraubenlinie)</span></div></div>
     <div class="hint">Abspielen, Steigung und Abstand ändern.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -41,9 +41,9 @@
     const vo = [0, 0, h], vp = V.cross(ez, V.sub(M, [0, 0, M[2]])), vt = V.add(vo, vp), D = [0, 0, M[2]], sc = 1.8;
     v.line(D, M, C.line, 1, [3, 3]); v.dot(D, C.c5, 3);
     v.arrow(M, V.mul(vp, sc), C.c1, 2.4); v.arrow(M, V.mul(vo, sc), C.c3, 3); v.arrow(M, V.mul(vt, sc), C.c4, 3.4); v.dot(M, C.fg, 5); v.text(M, 'M', C.fg, 8, -8);
-    v.arrow([0, 0, 0], [0, 0, 0.9], C.c5, 3); v.text([0, 0, 0.9], 'ω', C.c5, 8, 0);
-    MW.info(infoEl, 'ω = (0, 0, 1), v_ω = (0, 0, ' + fmt(h) + ')', [['Steigung v_ω / ω', fmt(h)], ['Ganghöhe 2π v_ω / ω', fmt(2 * Math.PI * h)], ['Abstand ρ von ζ', fmt(d)], ['|v_M| = √(v_ω² + (ωρ)²)', fmt(V.norm(vt))], ['kleinste Schnelligkeit (auf ζ)', fmt(Math.abs(h))]],
-      Math.abs(h) < 1e-9 ? 'Steigung 0: v_ω = 0, die Schraubung ist eine reine Rotation um ζ (2. Invariante ω · v = 0).' : 'Auf ζ ist die Schnelligkeit am kleinsten, nämlich |v_ω|. Mit dem Abstand zu ζ wächst nur der Anteil ω × ρ.');
+    v.arrow([0, 0, 0], [0, 0, 0.9], C.c5, 3); v.text([0, 0, 0.9], '~ω', C.c5, 8, 0);
+    MW.info(infoEl, '~ω = (0, 0, 1), ~v_ω = (0, 0, ' + fmt(h) + ')', [['Steigung v_ω / ω', fmt(h)], ['Ganghöhe 2π v_ω / ω', fmt(2 * Math.PI * h)], ['Abstand ρ von ζ', fmt(d)], ['|~v_M| = √(v_ω² + (ωρ)²)', fmt(V.norm(vt))], ['kleinste Schnelligkeit (auf ζ)', fmt(Math.abs(h))]],
+      Math.abs(h) < 1e-9 ? 'Steigung 0: ~v_ω = ~0, die Schraubung ist eine reine Rotation um ζ (2. Invariante ~ω · ~v = 0).' : 'Auf ζ ist die Schnelligkeit am kleinsten, nämlich |~v_ω|. Mit dem Abstand zu ζ wächst nur der Anteil ~ω × ~ρ.');
   });
   MW.player(ctl, { t0: 0, t1: 3 * Math.PI, duration: 9, value: t, label: 'Φ', fmt: x => fmt(x / MW.deg, 0) + '°', onTime: x => { t = x; view.redraw(); } });
   MW.slider(ctl, { label: 'v_ω / ω', min: -0.3, max: 0.3, step: 0.05, value: h, onInput: x => { h = x; view.redraw(); } });
