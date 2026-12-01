@@ -6,7 +6,7 @@ W = []
 # ---------------------------------------------------------------- 3.6 Momentanzentrum
 W.append(dict(file='3-6-momentanzentrum.html', title='Satz vom Momentanzentrum: v = ω r (Fig. 3.19)',
   sub='Bei einer ebenen Bewegung mit ω ≠ 0 gibt es einen einzigen ruhenden Punkt Z der Ebene. Jeder Punkt M bewegt sich senkrecht zu ZM mit der Schnelligkeit v = ω r, r = |ZM|.',
-  hint='Z und die Punkte ziehen, ω ändern.', legend=[('--c1', 'v = ω × ZM'), ('--c5', 'Momentanzentrum Z'), ('--c2', 'Kreise um Z')], js=r'''
+  hint='Z und die Punkte ziehen, ω ändern.', legend=[('--c1', '~v = ~ω × ~{ZM}'), ('--c5', 'Momentanzentrum Z'), ('--c2', 'Kreise um Z')], js=r'''
   let Z = [0.2, 0.1], om = 1.0; const pts = [[-2.4, 1.2], [0.9, 1.7], [2.5, -0.6], [-0.6, -1.4]];
   const view = MW.View2D(cv, { xmin: -4, xmax: 4, ymin: -2.7, ymax: 3 }, v => {
     const C = v.C, plate = [[-2.6, -1.9], [2.9, -1.7], [3.1, 2.4], [-2.4, 2.6]];
@@ -20,7 +20,7 @@ W.append(dict(file='3-6-momentanzentrum.html', title='Satz vom Momentanzentrum: 
       rows.push(['M' + (i + 1) + ': r = ' + fmt(r) + ', v = ω r', fmt(Math.abs(om) * r)]);
     });
     v.dot(Z, C.c5, 7); v.text(Z, 'Z', C.c5, 9, 14, 14);
-    MW.info(infoEl, 'v_Z = 0, v_M ⊥ ZM, |v_M| = |ω| r' + (om === 0 ? ' (ω = 0: Translation)' : ''), [['ω', fmt(om)], ...rows],
+    MW.info(infoEl, '~v_Z = ~0, ~v_M ⊥ ~{ZM}, |~v_M| = |ω| r' + (om === 0 ? ' (ω = 0: Translation)' : ''), [['ω', fmt(om)], ...rows],
       'Die Schnelligkeit wächst linear mit dem Abstand r zu Z, und die Pfeile stehen senkrecht auf ZM (tangential zu den gestrichelten Kreisen).');
   });
   view.handle(() => Z, p => { Z = p; }); pts.forEach((_, i) => view.handle(() => pts[i], p => { pts[i] = p; }));
@@ -30,7 +30,7 @@ W.append(dict(file='3-6-momentanzentrum.html', title='Satz vom Momentanzentrum: 
 # ---------------------------------------------------------------- 3.6 Polbahnen (Leiter)
 W.append(dict(file='3-6-polbahnen.html', title='Polbahnen einer an der Wand rutschenden Leiter (Fig. 3.22/3.23)',
   sub='Das Momentanzentrum Z liegt über B und neben A: Z = (L cos φ, L sin φ). Die feste Polbahn ist der Viertelkreis um O mit Radius L, die bewegliche Polbahn der Kreis um die Stabmitte M mit Radius L/2. Die Leiter bewegt sich, als rolle der kleine Kreis im grossen.',
-  hint='φ ändern oder abspielen.', legend=[('--c2', 'feste Polbahn (Radius L um O)'), ('--c3', 'bewegliche Polbahn (Radius L/2 um M)'), ('--c1', 'v_A, v_B'), ('--c5', 'Momentanzentrum Z')], js=r'''
+  hint='φ ändern oder abspielen.', legend=[('--c2', 'feste Polbahn (Radius L um O)'), ('--c3', 'bewegliche Polbahn (Radius L/2 um M)'), ('--c1', '~v_A, ~v_B'), ('--c5', 'Momentanzentrum Z')], js=r'''
   const L = 3; let phi = 50, trace = true, ghost = true;
   const view = MW.View2D(cv, { xmin: -0.8, xmax: 4.2, ymin: -0.6, ymax: 3.9 }, v => {
     const C = v.C, f = phi * MW.deg, A = [0, L * Math.sin(f)], B = [L * Math.cos(f), 0], M = V.mul(V.add(A, B), 0.5), Z = [B[0], A[1]];
@@ -56,7 +56,7 @@ W.append(dict(file='3-6-polbahnen.html', title='Polbahnen einer an der Wand ruts
 # ---------------------------------------------------------------- 3.6 Planetengetriebe
 W.append(dict(file='3-6-planetengetriebe.html', title='Planetengetriebe (Fig. 3.21)',
   sub='Das Planetenrad mit R<sub>3</sub> = (R<sub>2</sub> − R<sub>1</sub>)/2 rollt zwischen Sonnenrad (R<sub>1</sub>, ω<sub>1</sub>) und Hohlrad (R<sub>2</sub>, ω<sub>2</sub>). Die Kontaktpunkte P, Q haben die Geschwindigkeiten R<sub>1</sub>ω<sub>1</sub> und R<sub>2</sub>ω<sub>2</sub>, dazwischen ist die Verteilung linear.',
-  hint='Abspielen, Radien und Drehzahlen ändern.', legend=[('--c1', 'v_P, v_Q'), ('--c4', 'v_M (Mittelwert)'), ('--c5', 'Momentanzentrum des Planeten')], js=r'''
+  hint='Abspielen, Radien und Drehzahlen ändern.', legend=[('--c1', '~v_P, ~v_Q'), ('--c4', '~v_M (Mittelwert)'), ('--c5', 'Momentanzentrum des Planeten')], js=r'''
   let R1 = 1, R2 = 3, w1 = 1, w2 = 0, t = 1.0;
   const view = MW.View2D(cv, { xmin: -4.4, xmax: 4.4, ymin: -3.6, ymax: 3.6 }, v => {
     const C = v.C, R3 = (R2 - R1) / 2, Lm = (R1 + R2) / 2, wA = (R1 * w1 + R2 * w2) / (R1 + R2), w3 = R2 > R1 ? (R2 * w2 - R1 * w1) / (R2 - R1) : 0;
@@ -100,8 +100,8 @@ W.append(dict(file='3-6-fachwerk.html', title='Ebenes Fachwerk (ZP1 2023 A2): K�
     Object.keys(N).forEach(k => { v.dot(N[k], C.fg, 4); v.text(N[k], k, C.fg, 5, -10, 12); });
     ['D', 'I', 'J', 'K', 'G', 'E'].forEach(k => v.arrow(N[k], V.mul(vel[k], 0.35), C.c4, 2.4));
     [N.F, N.H].forEach(p => { v.dot(p, C.c5, 6); }); v.text(N.F, 'F', C.c5, -2, 16, 13); v.text(N.H, 'H', C.c5, -2, 16, 13);
-    MW.info(infoEl, 'Platte um F: ω = (0, 0, −' + fmt(om) + ') · v_D = ωL(√3, −1)', [['v_D', fv(vel.D)], ['ω_DK (A2.2)', fmt(wDK / om, 0) + ' ω, also |ω_DK| = 4ω'], ['ω_H (Körper um H)', fmt(wH / om, 0) + ' ω'], ['|v_G| = ω_H · HG (A2.3)', fmt(V.norm(vel.G)) + '  (= 2ωL)'], ['Kontrolle v_K, v_I zweimal berechnet', fmt(res + res2, 6)]],
-      'Aus v_K = v_D + ω_DK × DK und v_K = ω_H × HK folgt ω_H = 2ω und ω_DK = −4ω. Die Parallelogrammregel liefert ω_DI = ω_KJ = ω_H.');
+    MW.info(infoEl, 'Platte um F: ~ω = (0, 0, −' + fmt(om) + ') · ~v_D = ωL(√3, −1)', [['~v_D', fv(vel.D)], ['ω_DK (A2.2)', fmt(wDK / om, 0) + ' ω, also |ω_DK| = 4ω'], ['ω_H (Körper um H)', fmt(wH / om, 0) + ' ω'], ['|~v_G| = ω_H · HG (A2.3)', fmt(V.norm(vel.G)) + '  (= 2ωL)'], ['Kontrolle ~v_K, ~v_I zweimal berechnet', fmt(res + res2, 6)]],
+      'Aus ~v_K = ~v_D + ~ω_DK × ~{DK} und ~v_K = ~ω_H × ~{HK} folgt ω_H = 2ω und ω_DK = −4ω. Die Parallelogrammregel liefert ω_DI = ω_KJ = ω_H.');
   });
   MW.slider(ctl, { label: 'ω', min: 0.25, max: 2, step: 0.25, value: om, onInput: x => { om = x; view.redraw(); } });
 '''))

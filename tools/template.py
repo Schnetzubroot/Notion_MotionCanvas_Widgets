@@ -41,15 +41,32 @@ TPL = """<!doctype html>
 """
 
 
+# Vektoren wie im Skript: "~v_B" -> <u>v</u><sub>B</sub>, "~{AB}" -> <u>AB</u> (gleiche Schreibweise wie MechSkizze und lib/core.js).
+_GRP = r'(?:\{([^}]*)\}|(\w[\u0300-\u036f]*))'
+_IDX = r'(?:\{([^}]*)\}|([\w\u0300-\u036f\u2032\']+))'
+
+
+def vec(t, idx=False):
+    """~X und ~X_Y in HTML umsetzen; mit idx=True auch alleinstehende Indizes a_b -> a<sub>b</sub>."""
+    def rv(m):
+        base = m.group(1) if m.group(1) is not None else m.group(2)
+        sub = m.group(3) if m.group(3) is not None else m.group(4)
+        return f'<u>{base}</u>' + (f'<sub>{sub}</sub>' if sub else '')
+    t = re.sub('~' + _GRP + '(?:_' + _IDX + ')?', rv, t)
+    if idx:
+        t = re.sub(r'(?<=[\w\u0300-\u036f\u2032\')])_' + _IDX, lambda m: f'<sub>{m.group(1) if m.group(1) is not None else m.group(2)}</sub>', t)
+    return t
+
+
 def build(folder, widgets):
     out = ROOT / folder
     out.mkdir(exist_ok=True)
     for w in widgets:
         legend = ''
         if w.get('legend'):
-            items = ''.join(f'<div><span class="sw" style="background:var({c})"></span>{t}</div>' for c, t in w['legend'])
+            items = ''.join(f'<div><span class="sw" style="background:var({c})"></span><span>{vec(t, True)}</span></div>' for c, t in w['legend'])
             legend = f'\n    <div class="legend">{items}</div>'
-        page = TPL.format(title=w['title'], plain=html.escape(re.sub('<[^>]+>', '', w['title'])), sub=w['sub'], hint=w.get('hint', ''),
+        page = TPL.format(title=vec(w['title']), plain=html.escape(re.sub('<[^>]+>', '', vec(w['title']))), sub=vec(w['sub']), hint=vec(w.get('hint', ''), True),
                           cls=' class="tall"' if w.get('tall') else '', legend=legend, js=w['js'])
         (out / w['file']).write_text(page, encoding='utf-8')
     return [w['file'] for w in widgets]

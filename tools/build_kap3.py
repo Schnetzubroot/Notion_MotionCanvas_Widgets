@@ -11,8 +11,8 @@ ROT = r'''
 
 # ---------------------------------------------------------------- 3.1
 W.append(dict(file='3-1-spg.html', title='Satz der projizierten Geschwindigkeiten',
-  sub='Bei einem starren Körper haben die Geschwindigkeiten zweier Punkte M und N gleiche Projektionen auf die Verbindungsgerade MN: v<sub>M</sub> · MN = v<sub>N</sub> · MN. Sonst würde sich der Abstand MN ändern.',
-  hint='Pfeilspitzen und Punkte ziehen.', legend=[('--c1', 'v_M'), ('--c2', 'v_N'), ('--c3', "Projektionen v'_M, v'_N")], js=r'''
+  sub='Bei einem starren Körper haben die Geschwindigkeiten zweier Punkte M und N gleiche Projektionen auf die Verbindungsgerade MN: ~v_M · ~{MN} = ~v_N · ~{MN}. Sonst würde sich der Abstand MN ändern.',
+  hint='Pfeilspitzen und Punkte ziehen.', legend=[('--c1', '~v_M'), ('--c2', '~v_N'), ('--c3', "Projektionen v'_M, v'_N")], js=r'''
   let M = [-1.4, -0.3], N = [1.3, 0.5], vM = [0.7, 1.2], vN = [1.1, -0.7];
   const view = MW.View2D(cv, { xmin: -3, xmax: 3, ymin: -1.8, ymax: 2.2 }, v => {
     const C = v.C, e = V.unit(V.sub(N, M)), n = [-e[1], e[0]];
@@ -25,10 +25,10 @@ W.append(dict(file='3-1-spg.html', title='Satz der projizierten Geschwindigkeite
     v.arrow(M, V.mul(e, pM), C.c3, 4); v.arrow(N, V.mul(e, pN), C.c3, 4);
     v.arrow(M, vM, C.c1, 2.5); v.arrow(N, vN, C.c2, 2.5);
     v.dot(M, C.fg, 5); v.dot(N, C.fg, 5); v.text(M, 'M', C.fg, -16, 16); v.text(N, 'N', C.fg, 6, 16);
-    v.text(V.add(M, vM), 'v_M', C.c1, 4, -4); v.text(V.add(N, vN), 'v_N', C.c2, 4, -4);
+    v.text(V.add(M, vM), '~v_M', C.c1, 4, -4); v.text(V.add(N, vN), '~v_N', C.c2, 4, -4);
     const rate = pN - pM, ok = Math.abs(rate) < 0.02;
     MW.info(infoEl, ok ? 'Satz erfüllt: Der Abstand MN bleibt momentan gleich.' : (rate > 0 ? 'Verletzt: MN wird länger.' : 'Verletzt: MN wird kürzer.') + ' So kann sich kein starrer Körper bewegen.',
-      [["v'_M = v_M · e_MN", fmt(pM)], ["v'_N = v_N · e_MN", fmt(pN)], ['d|MN|/dt = v\'_N − v\'_M', fmt(rate)]],
+      [["v'_M = ~v_M · ~e_MN", fmt(pM)], ["v'_N = ~v_N · ~e_MN", fmt(pN)], ['d|MN|/dt = v\'_N − v\'_M', fmt(rate)]],
       'Die Komponenten senkrecht zu MN dürfen verschieden sein: Sie drehen die Strecke MN, ändern aber ihre Länge nicht.', !ok);
   });
   view.handle(() => V.add(M, vM), p => { vM = V.sub(p, M); }); view.handle(() => V.add(N, vN), p => { vN = V.sub(p, N); });
@@ -37,8 +37,8 @@ W.append(dict(file='3-1-spg.html', title='Satz der projizierten Geschwindigkeite
 '''))
 
 W.append(dict(file='3-1-leiter.html', title='Beispiel aus dem Buch: Stab AB zwischen zwei Führungen (Fig. 3.3)',
-  sub='A gleitet auf der x-Achse mit v<sub>A</sub> = v e<sub>x</sub>, B auf der y-Achse. Der Satz der projizierten Geschwindigkeiten liefert v<sub>B</sub> = v cot φ e<sub>y</sub>, ganz ohne Ableiten.',
-  hint='φ ändern.', legend=[('--c1', 'v_A'), ('--c2', 'v_B'), ('--c3', 'gleiche Projektionen auf AB')], js=r'''
+  sub='A gleitet auf der x-Achse mit ~v_A = v ~e_x, B auf der y-Achse. Der Satz der projizierten Geschwindigkeiten liefert ~v_B = v cot φ ~e_y, ganz ohne Ableiten.',
+  hint='φ ändern.', legend=[('--c1', '~v_A'), ('--c2', '~v_B'), ('--c3', 'gleiche Projektionen auf AB')], js=r'''
   const L = 2.4; let phi = 40;
   const view = MW.View2D(cv, { xmin: -2.8, xmax: 1.4, ymin: -0.6, ymax: 2.9 }, v => {
     const C = v.C, f = phi * MW.deg, A = [-L * Math.cos(f), 0], B = [0, L * Math.sin(f)], e = [Math.cos(f), Math.sin(f)];
@@ -59,8 +59,8 @@ W.append(dict(file='3-1-leiter.html', title='Beispiel aus dem Buch: Stab AB zwis
 
 # ---------------------------------------------------------------- 3.2
 W.append(dict(file='3-2-translation.html', title='Translation: kongruente Bahnkurven, gleiche Geschwindigkeiten',
-  sub='Bei einer Translation bleibt jeder Verbindungsvektor a = MN in Betrag und Richtung konstant. Alle Punkte haben denselben Translationsvektor R und dieselbe Geschwindigkeit: v<sub>M</sub> = v<sub>N</sub>, ω = 0.',
-  hint='Abspielen, Bahn wählen.', legend=[('--c2', 'Bahnkurven'), ('--c1', 'v (überall gleich)'), ('--c4', 'Translationsvektor R')], js=r'''
+  sub='Bei einer Translation bleibt jeder Verbindungsvektor ~a = ~{MN} in Betrag und Richtung konstant. Alle Punkte haben denselben Translationsvektor ~R und dieselbe Geschwindigkeit: ~v_M = ~v_N, ~ω = ~0.',
+  hint='Abspielen, Bahn wählen.', legend=[('--c2', 'Bahnkurven'), ('--c1', '~v (überall gleich)'), ('--c4', 'Translationsvektor ~R')], js=r'''
   const shape = [[0, 0], [0.9, -0.2], [1.2, 0.35], [0.6, 0.7], [-0.1, 0.5]], pts = [[0, 0], [1.2, 0.35], [0.6, 0.7]], names = ['M', 'N', 'P'];
   const paths = {
     gerade: { r: t => [-2.6 + 3.2 * t, -1 + 1.2 * t], d: t => [3.2, 1.2] },
@@ -74,9 +74,9 @@ W.append(dict(file='3-2-translation.html', title='Translation: kongruente Bahnku
     v.poly(shape.map(q => V.add(o0, q)), C.line, 1.2, [3, 3], true);
     v.poly(shape.map(q => V.add(o, q)), C.fg, 2, null, true, C.fill);
     pts.forEach((q, i) => { const a = V.add(o0, q), b = V.add(o, q); v.arrow(a, V.sub(b, a), C.c4, 1.6, 8); v.arrow(b, vel, C.c1, 2.8); v.dot(b, C.fg, 4); v.text(b, names[i], C.fg, -14, -6, 13); });
-    MW.info(infoEl, 'Translation: R_M = R_N = R_P, v_M = v_N = v_P', [['R', fv(V.sub(o, o0))], ['v', fv(V.mul(P.d(t), 1))], ['ω', '0']],
+    MW.info(infoEl, 'Translation: ~R_M = ~R_N = ~R_P, ~v_M = ~v_N = ~v_P', [['~R', fv(V.sub(o, o0))], ['~v', fv(V.mul(P.d(t), 1))], ['~ω', '~0']],
       kind === 'kreis' ? 'Kreisförmige Translation: Alle Punkte laufen auf gleich grossen Kreisen, der Körper dreht sich dabei nicht (wie eine Gondel am Riesenrad).' :
-      kind === 'krumm' ? 'Krummlinige Translation: Die Bahnen sind gekrümmt, aber kongruent (verschobene Kopien). v ändert sich mit der Zeit, ist aber zu jedem Zeitpunkt überall gleich.' :
+      kind === 'krumm' ? 'Krummlinige Translation: Die Bahnen sind gekrümmt, aber kongruent (verschobene Kopien). ~v ändert sich mit der Zeit, ist aber zu jedem Zeitpunkt überall gleich.' :
       'Geradlinige Translation: Alle Bahnen sind parallele Geraden.');
   });
   MW.select(ctl, 'Bahn', [['krumm', 'krummlinig'], ['gerade', 'geradlinig'], ['kreis', 'kreisförmig']], k => { kind = k; view.redraw(); }).set('krumm');
@@ -109,7 +109,7 @@ W.append(dict(file='3-2-viergelenk.html', title='Viergelenk: kreisförmige Trans
     [[A, vA], [Mid, vMid], [A2, vA2]].forEach(([p, w]) => v.arrow(p, V.mul(w, 0.8), C.c1, 2.6));
     [A, A2].forEach(p => v.dot(p, C.bg, 4.5, true)); v.text(A, 'A', C.fg, -14, -8); v.text(A2, "A'", C.fg, 6, -8); v.dot(Mid, C.fg, 3);
     const ang = Math.atan2(A2[1] - A[1], A2[0] - A[0]) / MW.deg, tr2 = Math.abs(r2 - r1) < 1e-9;
-    MW.info(infoEl, tr2 ? "Kreisförmige Translation: AA' bleibt horizontal." : "Keine Translation: AA' dreht sich.", [['|v_A|', fmt(V.norm(vA))], ["|v_A'|", fmt(V.norm(vA2))], ["Winkel von AA' zu OO'", fmt(ang, 1) + '°']],
+    MW.info(infoEl, tr2 ? "Kreisförmige Translation: AA' bleibt horizontal." : "Keine Translation: AA' dreht sich.", [['|~v_A|', fmt(V.norm(vA))], ["|~v_A'|", fmt(V.norm(vA2))], ["Winkel von AA' zu OO'", fmt(ang, 1) + '°']],
       tr2 ? "Alle Punkte von AA' laufen auf gleich grossen Kreisen, deren Mittelpunkte auf OO' liegen (Buch S. 41)." : "Die Geschwindigkeiten auf AA' sind verschieden, die Bahn der Mitte ist kein Kreis mehr.", !tr2);
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 6, value: phi, label: 'φ', fmt: x => fmt(x / MW.deg, 0) + '°', onTime: x => { phi = x; view.redraw(); } });
@@ -118,8 +118,8 @@ W.append(dict(file='3-2-viergelenk.html', title='Viergelenk: kreisförmige Trans
 
 # ---------------------------------------------------------------- 3.3
 W.append(dict(file='3-3-rotation-3d.html', title='Rotation um eine feste Achse μ', tall=True,
-  sub='Zwei Punkte A, B bleiben in Ruhe, damit die ganze Achse μ = AB. Jeder andere Punkt läuft auf einem Kreis senkrecht zu μ mit Mittelpunkt auf μ: v = ω × AM, |v| = ω · Abstand zur Achse.',
-  hint='Ziehen zum Drehen der Ansicht.', legend=[('--c5', 'Achse μ, ω'), ('--c1', 'v = ω × AM'), ('--c2', 'Kreisbahn von M'), ('--c4', 'AM')], js=ROT + r'''
+  sub='Zwei Punkte A, B bleiben in Ruhe, damit die ganze Achse μ = AB. Jeder andere Punkt läuft auf einem Kreis senkrecht zu μ mit Mittelpunkt auf μ: ~v = ~ω × ~{AM}, |~v| = ω · Abstand zur Achse.',
+  hint='Ziehen zum Drehen der Ansicht.', legend=[('--c5', 'Achse μ, ~ω'), ('--c1', '~v = ~ω × ~{AM}'), ('--c2', 'Kreisbahn von M'), ('--c4', '~{AM}')], js=ROT + r'''
   const AX = { z: [0, 0, 1], schraeg: V.unit([1, 1, 2]) };
   let ax = 'schraeg', Phi = 0, lam = 0, w = 1;
   const box = []; [-0.6, 0.6].forEach(x => [-0.4, 0.4].forEach(y => [-0.3, 1.1].forEach(z => box.push([x + 0.9, y + 0.2, z]))));
@@ -127,7 +127,7 @@ W.append(dict(file='3-3-rotation-3d.html', title='Rotation um eine feste Achse �
   const view = MW.View3D(cv, { extent: 2.2, yaw: 40, pitch: 18, center: [0.3, 0.2, 0.6] }, v => {
     const C = v.C, k = AX[ax], A = [0, 0, 0], B = V.mul(k, 1.6), om = V.mul(k, w);
     v.line(V.mul(k, -1.4), V.mul(k, 2.6), C.c5, 1.5, [8, 3, 2, 3]); v.text(V.mul(k, 2.6), 'μ', C.c5, 6, 0);
-    v.arrow(B, V.mul(om, 0.7), C.c5, 3); v.text(V.add(B, V.mul(om, 0.7)), 'ω', C.c5, 6, 0);
+    v.arrow(B, V.mul(om, 0.7), C.c5, 3); v.text(V.add(B, V.mul(om, 0.7)), '~ω', C.c5, 6, 0);
     const P = box.map(p => rot(p, A, k, Phi));
     edges.forEach(([i, j]) => v.line(P[i], P[j], C.fg, 1.6));
     P.forEach(p => v.arrow(p, V.mul(V.cross(om, V.sub(p, A)), 0.45), C.c1, 1.6, 7));
@@ -136,8 +136,8 @@ W.append(dict(file='3-3-rotation-3d.html', title='Rotation um eine feste Achse �
     v.arrow(Aref, V.sub(M, Aref), C.c4, 1.6, 8); v.dot(Aref, C.c4, 4); v.text(Aref, "A'", C.c4, -18, 4, 12);
     const vM = V.cross(om, V.sub(M, Aref)); v.arrow(M, V.mul(vM, 0.45), C.c1, 3.2); v.dot(M, C.fg, 5); v.text(M, 'M', C.fg, 6, -6);
     v.dot(A, C.c5, 5); v.dot(B, C.c5, 5); v.text(A, 'A', C.c5, 6, 14); v.text(B, 'B', C.c5, 8, 10);
-    MW.info(infoEl, 'v_M = ω × A\'M, für jeden Punkt A\' auf μ gleich', [['|ω|', fmt(w)], ['Abstand DM zur Achse', fmt(r)], ['|v_M|', fmt(V.norm(vM))], ['ω · DM', fmt(w * r)], ['v_M · ω', fmt(V.dot(vM, om), 3)]],
-      'Verschiebe A\' auf der Achse: AM ändert sich, v_M nicht, weil der Anteil von AM parallel zu ω im Kreuzprodukt wegfällt. v_M steht senkrecht auf ω und auf DM.');
+    MW.info(infoEl, '~v_M = ~ω × ~{A\'M}, für jeden Punkt A\' auf μ gleich', [['|~ω|', fmt(w)], ['Abstand DM zur Achse', fmt(r)], ['|~v_M|', fmt(V.norm(vM))], ['ω · DM', fmt(w * r)], ['~v_M · ~ω', fmt(V.dot(vM, om), 3)]],
+      'Verschiebe A\' auf der Achse: ~{A\'M} ändert sich, ~v_M nicht, weil der Anteil von ~{A\'M} parallel zu ~ω im Kreuzprodukt wegfällt. ~v_M steht senkrecht auf ~ω und auf ~{DM}.');
   });
   MW.select(ctl, 'Achse', [['schraeg', 'schräg, e_μ ∥ (1, 1, 2)'], ['z', 'z-Achse']], x => { ax = x; view.redraw(); }).set('schraeg');
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 8, value: 0, label: 'Φ', fmt: x => fmt(x / MW.deg, 0) + '°', onTime: x => { Phi = x; view.redraw(); } });
@@ -164,7 +164,7 @@ W.append(dict(file='3-3-welle.html', title='Rotierende Welle: v = R ω (Fig. 3.9
 '''))
 
 W.append(dict(file='3-3-rollen.html', title='Rollen ohne Gleiten: momentane Rotation um den Berührungspunkt', tall=True,
-  sub='Beim Rollen ist der Berührungspunkt Z momentan in Ruhe. Die Geschwindigkeiten sind dann wie bei einer Rotation um Z verteilt: v = ω × ZM. Beim Gleiten hat der Berührungspunkt eine Geschwindigkeit ≠ 0.',
+  sub='Beim Rollen ist der Berührungspunkt Z momentan in Ruhe. Die Geschwindigkeiten sind dann wie bei einer Rotation um Z verteilt: ~v = ~ω × ~{ZM}. Beim Gleiten hat der Berührungspunkt eine Geschwindigkeit ≠ 0.',
   hint='Abspielen, Verhältnis ωR / v_C ändern.', legend=[('--c1', 'Geschwindigkeiten'), ('--c2', 'Bahn eines Randpunktes'), ('--c5', 'Punkt in Ruhe')], js=r'''
   const R = 1, vC = 1; let k = 1, t = 1.2;
   const view = MW.View2D(cv, { xmin: -1.4, xmax: 7.4, ymin: -0.9, ymax: 2.8 }, v => {
@@ -181,7 +181,7 @@ W.append(dict(file='3-3-rollen.html', title='Rollen ohne Gleiten: momentane Rota
     const y0 = R - vC / w; if (isFinite(y0) && y0 > -0.8 && y0 < 2.7) { v.dot([xc, y0], C.c5, 5.5); v.text([xc, y0], 'Ruhe', C.c5, 8, 4, 12); }
     v.dot([xc, 0], C.fg, 4); v.text([xc, 0], 'Z', C.fg, -14, 16); v.dot(Cc, C.fg, 4); v.text(Cc, 'C', C.fg, -14, -4);
     const vZ = vC - w * R, roll = Math.abs(vZ) < 1e-9;
-    MW.info(infoEl, roll ? 'Rollen: v_Z = 0, momentane Rotation um Z' : 'Gleiten: v_Z = ' + fmt(vZ) + ' v_C ≠ 0', [['v_C', fmt(vC)], ['ω R', fmt(w * R)], ['v oben', fmt(vC + w * R)], ['v_Z (Berührungspunkt)', fmt(vZ)]],
+    MW.info(infoEl, roll ? 'Rollen: ~v_Z = ~0, momentane Rotation um Z' : 'Gleiten: ~v_Z = ' + fmt(vZ) + ' ~v_C ≠ ~0', [['v_C', fmt(vC)], ['ω R', fmt(w * R)], ['v oben', fmt(vC + w * R)], ['v_Z (Berührungspunkt)', fmt(vZ)]],
       roll ? 'Die Geschwindigkeit wächst linear mit der Höhe über Z, der oberste Punkt ist doppelt so schnell wie C. Ein Randpunkt läuft auf einer Zykloide und steht in Z kurz still.' :
       'Der momentan ruhende Punkt liegt nicht mehr im Berührungspunkt. Die Bahn eines Randpunktes ist keine gewöhnliche Zykloide mehr.', !roll);
   });
@@ -190,8 +190,8 @@ W.append(dict(file='3-3-rollen.html', title='Rollen ohne Gleiten: momentane Rota
 '''))
 
 W.append(dict(file='3-3-zp22-eisenbahnrad.html', title='ZP1 2022 A2: Eisenbahnrad mit Spurkranz',
-  sub='Das Rad rollt auf dem Laufkreis r<sub>1</sub>, der Spurkranz r<sub>2</sub> > r<sub>1</sub> ragt unter die Schienenkante. ω = (0, 0, −ω). Wähle den ruhenden Punkt und vergleiche die Geschwindigkeitsverteilung auf dem senkrechten Durchmesser.',
-  hint='Ruhenden Punkt wählen.', legend=[('--c1', 'v auf dem Durchmesser AB'), ('--c5', 'ruhender Punkt')], js=r'''
+  sub='Das Rad rollt auf dem Laufkreis r<sub>1</sub>, der Spurkranz r<sub>2</sub> > r<sub>1</sub> ragt unter die Schienenkante. ~ω = (0, 0, −ω). Wähle den ruhenden Punkt und vergleiche die Geschwindigkeitsverteilung auf dem senkrechten Durchmesser.',
+  hint='Ruhenden Punkt wählen.', legend=[('--c1', '~v auf dem Durchmesser AB'), ('--c5', 'ruhender Punkt')], js=r'''
   const r1 = 0.8, r2 = 1.0, w = 1; let rest = 'r1';
   const view = MW.View2D(cv, { xmin: -2.4, xmax: 2.6, ymin: -1.5, ymax: 1.5 }, v => {
     const C = v.C, y0 = { r1: -r1, r2: -r2, m: 0 }[rest];
@@ -205,29 +205,29 @@ W.append(dict(file='3-3-zp22-eisenbahnrad.html', title='ZP1 2022 A2: Eisenbahnra
     v.text([-2.3, -r1], 'Schiene (Kontakt bei r₁)', C.muted, 0, -6, 12, false);
     const ok = rest === 'r1';
     MW.info(infoEl, ok ? 'Richtig: Ruhe im Kontaktpunkt des Laufkreises (Option d bzw. f)' : rest === 'r2' ? 'Falsch: Der Spurkranz berührt die Schiene nicht auf der Lauffläche' : 'Falsch: Das wäre eine reine Rotation um M, der Wagen stünde still',
-      [['v_A (oben)', fmt(vel(r2)) + ' · ω e_x  →  (r₁ + r₂) ω'], ['v_M', fmt(vel(0)) + ' · ω e_x  →  r₁ ω'], ['v_B (Spurkranz unten)', fmt(vel(-r2)) + ' · ω e_x  →  (r₁ − r₂) ω']],
-      'Mit r₁ = 0,8 und r₂ = 1. Der tiefste Punkt B liegt unter dem Kontaktpunkt und läuft darum rückwärts. Kinemate in B: {(r₁ − r₂) ω e_x, −ω e_z}.', !ok);
+      [['~v_A (oben)', fmt(vel(r2)) + ' · ω ~e_x  →  (r₁ + r₂) ω'], ['~v_M', fmt(vel(0)) + ' · ω ~e_x  →  r₁ ω'], ['~v_B (Spurkranz unten)', fmt(vel(-r2)) + ' · ω ~e_x  →  (r₁ − r₂) ω']],
+      'Mit r₁ = 0,8 und r₂ = 1. Der tiefste Punkt B liegt unter dem Kontaktpunkt und läuft darum rückwärts. Kinemate in B: {(r₁ − r₂) ω ~e_x, −ω ~e_z}.', !ok);
   });
   MW.select(ctl, 'Ruhender Punkt', [['r1', 'Kontakt Laufkreis (y = −r₁)'], ['r2', 'unterster Punkt B (y = −r₂)'], ['m', 'Mittelpunkt M']], x => { rest = x; view.redraw(); }).set('r1');
 '''))
 
 W.append(dict(file='3-3-zp25-kugel.html', title='ZP1 2025 A2: Rotierende Kugel', tall=True,
-  sub='A = (0, 0, R) liegt auf der Achse, B = (−R, 0, 0), v<sub>B</sub> = v e<sub>y</sub>, AB ist die kürzeste Verbindung von B zur Achse, ω<sub>z</sub> = −v/(2R). Finde ω<sub>x</sub> und ω<sub>y</sub> mit den Reglern (R = v = 1).',
-  hint='Regler verschieben, ziehen zum Drehen.', legend=[('--c5', 'ω und Achse'), ('--c1', 'v_B = ω × AB'), ('--c3', 'Soll: v e_y')], js=r'''
+  sub='A = (0, 0, R) liegt auf der Achse, B = (−R, 0, 0), ~v_B = v ~e_y, AB ist die kürzeste Verbindung von B zur Achse, ω<sub>z</sub> = −v/(2R). Finde ω<sub>x</sub> und ω<sub>y</sub> mit den Reglern (R = v = 1).',
+  hint='Regler verschieben, ziehen zum Drehen.', legend=[('--c5', '~ω und Achse'), ('--c1', '~v_B = ~ω × ~{AB}'), ('--c3', 'Soll: v ~e_y')], js=r'''
   let wx = 0, wy = 0; const wz = -0.5;
   const A = [0, 0, 1], B = [-1, 0, 0], Cp = [1, 0, 0];
   const view = MW.View3D(cv, { extent: 1.7, yaw: -30, pitch: 18 }, v => {
     const C = v.C, om = [wx, wy, wz];
     v.axes(1.6);
     [[0, 0, 1], [1, 0, 0], [0, 1, 0]].forEach(n => v.poly(v.circlePts([0, 0, 0], n, 1, 0, 2 * Math.PI, 90), C.line, 1));
-    if (V.norm(om) > 1e-9) { const e = V.unit(om); v.line(V.sub(A, V.mul(e, 1.4)), V.add(A, V.mul(e, 2.4)), C.c5, 1.4, [8, 3, 2, 3]); v.arrow(A, V.mul(om, 1.2), C.c5, 3); v.text(V.add(A, V.mul(om, 1.2)), 'ω', C.c5, 6, 0); }
+    if (V.norm(om) > 1e-9) { const e = V.unit(om); v.line(V.sub(A, V.mul(e, 1.4)), V.add(A, V.mul(e, 2.4)), C.c5, 1.4, [8, 3, 2, 3]); v.arrow(A, V.mul(om, 1.2), C.c5, 3); v.text(V.add(A, V.mul(om, 1.2)), '~ω', C.c5, 6, 0); }
     const vB = V.cross(om, V.sub(B, A)), vC = V.cross(om, V.sub(Cp, A));
     v.arrow(B, [0, 1, 0], C.c3, 4); v.arrow(B, vB, C.c1, 2.4); v.arrow(Cp, vC, C.c1, 2.4);
     [[A, 'A'], [B, 'B'], [Cp, 'C']].forEach(([p, n]) => { v.dot(p, C.fg, 4.5); v.text(p, n, C.fg, 6, -6); });
     const err = V.norm(V.sub(vB, [0, 1, 0])), ok = err < 1e-9;
-    MW.info(infoEl, ok ? 'Gefunden: ω = (v/2R, 0, −v/2R), Antwort d' : 'v_B stimmt noch nicht mit v e_y überein', [['ω', fv(om)], ['v_B = ω × AB', fv(vB)], ['ω · AB', fmt(V.dot(om, V.sub(B, A)))], ['v_C = ω × AC', fv(vC)]],
-      ok ? 'v_C = 0: C liegt auch auf der Achse. Die Achse geht durch A und C, Richtung (1, 0, −1), darum sind a) und b) richtig in A2.3.' :
-      'Komponentenweise: ω × (−R, 0, −R) = (−Rω_y, R(ω_x − ω_z), Rω_y) = (0, v, 0). Also ω_y = 0 und ω_x = v/R + ω_z.', !ok);
+    MW.info(infoEl, ok ? 'Gefunden: ~ω = (v/2R, 0, −v/2R), Antwort d' : '~v_B stimmt noch nicht mit v ~e_y überein', [['~ω', fv(om)], ['~v_B = ~ω × ~{AB}', fv(vB)], ['~ω · ~{AB}', fmt(V.dot(om, V.sub(B, A)))], ['~v_C = ~ω × ~{AC}', fv(vC)]],
+      ok ? '~v_C = ~0: C liegt auch auf der Achse. Die Achse geht durch A und C, Richtung (1, 0, −1), darum sind a) und b) richtig in A2.3.' :
+      'Komponentenweise: ~ω × (−R, 0, −R) = (−Rω_y, R(ω_x − ω_z), Rω_y) = (0, v, 0). Also ω_y = 0 und ω_x = v/R + ω_z.', !ok);
   });
   MW.slider(ctl, { label: 'ω_x', min: -1, max: 1, step: 0.25, value: wx, onInput: x => { wx = x; view.redraw(); } });
   MW.slider(ctl, { label: 'ω_y', min: -1, max: 1, step: 0.25, value: wy, onInput: x => { wy = x; view.redraw(); } });

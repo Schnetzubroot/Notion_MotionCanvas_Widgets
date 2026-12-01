@@ -8,11 +8,11 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Kräftepaar: das Moment M = A′A × F ist vom Bezugspunkt unabhängig</h1>
-  <p class="sub">Zwei entgegengesetzt gleiche Kräfte F in A und −F in A′ mit verschiedenen Wirkungslinien bilden ein Kräftepaar (R = 0). Sein Moment M = A′A × F hat den Betrag M = b·F (b = Abstand der Wirkungslinien) und ist ein freier Vektor.</p>
+  <h1>Kräftepaar: das Moment <u>M</u> = <u>A′A</u> × <u>F</u> ist vom Bezugspunkt unabhängig</h1>
+  <p class="sub">Zwei entgegengesetzt gleiche Kräfte <u>F</u> in A und −<u>F</u> in A′ mit verschiedenen Wirkungslinien bilden ein Kräftepaar (<u>R</u> = <u>0</u>). Sein Moment <u>M</u> = <u>A′A</u> × <u>F</u> hat den Betrag M = b·F (b = Abstand der Wirkungslinien) und ist ein freier Vektor.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>F in A und −F in A′</div><div><span class="sw" style="background:var(--c2)"></span>Moment M des Kräftepaars</div><div><span class="sw" style="background:var(--c5)"></span>Bezugspunkt P</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span><u>F</u> in A und −<u>F</u> in A′</span></div><div><span class="sw" style="background:var(--c2)"></span><span>Moment <u>M</u> des Kräftepaars</span></div><div><span class="sw" style="background:var(--c5)"></span><span>Bezugspunkt P</span></div></div>
     <div class="hint">A, A′, die Kraft und den Bezugspunkt P ziehen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,13 +35,13 @@
     const u = V.unit(F), L = 5;
     v.line(V.sub(A, V.mul(u, L)), V.add(A, V.mul(u, L)), C.line, 1, [5, 4]); v.line(V.sub(A2, V.mul(u, L)), V.add(A2, V.mul(u, L)), C.line, 1, [5, 4]);
     v.arrow(A, F, C.c1, 3.4); v.arrow(A2, mF, C.c1, 3.4); v.dot(A, C.fg, 5); v.dot(A2, C.fg, 5);
-    v.text(A, 'A', C.fg, -16, -8, 14); v.text(A2, "A′", C.fg, 8, 16, 14); v.text(V.add(A, F), 'F', C.c1, 6, -6, 15); v.text(V.add(A2, mF), '−F', C.c1, -22, 14, 15);
-    const mid = V.mul(V.add(A, A2), 0.5); mArc(v, mid, M, C.c2, 0.6); v.text(mid, 'M', C.c2, 16, -16, 15);
+    v.text(A, 'A', C.fg, -16, -8, 14); v.text(A2, "A′", C.fg, 8, 16, 14); v.text(V.add(A, F), '~F', C.c1, 6, -6, 15); v.text(V.add(A2, mF), '−~F', C.c1, -22, 14, 15);
+    const mid = V.mul(V.add(A, A2), 0.5); mArc(v, mid, M, C.c2, 0.6); v.text(mid, '~M', C.c2, 16, -16, 15);
     v.dot(P, C.c5, 6); v.text(P, 'P', C.c5, -16, 16, 14);
     const m1 = cr(V.sub(A, P), F), m2 = cr(V.sub(A2, P), mF);
-    MW.info(infoEl, 'Summe der Momente um P ist unabhängig von P', [['R = F + (−F)', '0'], ['M = A′A × F', fmt(M * 10, 1) + ' Nm  (' + (M >= 0 ? 'gegen' : 'im') + ' Uhrzeigersinn)'], ['Breite b, Betrag F', fmt(b, 2) + ' m,  ' + fmt(V.norm(F) * 10, 1) + ' N'], ['b·F', fmt(b * V.norm(F) * 10, 1) + ' Nm'],
-      ['Moment von F um P', fmt(m1 * 10, 1) + ' Nm'], ['Moment von −F um P', fmt(m2 * 10, 1) + ' Nm'], ['Summe um P', fmt((m1 + m2) * 10, 1) + ' Nm']],
-      'Verschieben Sie P: die beiden Einzelmomente ändern sich, ihre Summe nicht. Auch das ganze Paar darf in der Ebene verschoben und gedreht werden, solange M gleich bleibt.');
+    MW.info(infoEl, 'Summe der Momente um P ist unabhängig von P', [['~R = ~F + (−~F)', '~0'], ['~M = ~{A′A} × ~F', fmt(M * 10, 1) + ' Nm  (' + (M >= 0 ? 'gegen' : 'im') + ' Uhrzeigersinn)'], ['Breite b, Betrag F', fmt(b, 2) + ' m,  ' + fmt(V.norm(F) * 10, 1) + ' N'], ['b·F', fmt(b * V.norm(F) * 10, 1) + ' Nm'],
+      ['Moment von ~F um P', fmt(m1 * 10, 1) + ' Nm'], ['Moment von −~F um P', fmt(m2 * 10, 1) + ' Nm'], ['Summe um P', fmt((m1 + m2) * 10, 1) + ' Nm']],
+      'Verschieben Sie P: die beiden Einzelmomente ändern sich, ihre Summe nicht. Auch das ganze Paar darf in der Ebene verschoben und gedreht werden, solange ~M gleich bleibt.');
   });
   view.handle(() => A, p => { A = p; }); view.handle(() => A2, p => { A2 = p; }); view.handle(() => V.add(A, F), p => { F = V.sub(p, A); }); view.handle(() => P, p => { P = p; });
 

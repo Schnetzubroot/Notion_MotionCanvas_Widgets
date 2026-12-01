@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>ZP1 2022 A2: Eisenbahnrad mit Spurkranz</h1>
-  <p class="sub">Das Rad rollt auf dem Laufkreis r<sub>1</sub>, der Spurkranz r<sub>2</sub> > r<sub>1</sub> ragt unter die Schienenkante. ω = (0, 0, −ω). Wähle den ruhenden Punkt und vergleiche die Geschwindigkeitsverteilung auf dem senkrechten Durchmesser.</p>
+  <p class="sub">Das Rad rollt auf dem Laufkreis r<sub>1</sub>, der Spurkranz r<sub>2</sub> > r<sub>1</sub> ragt unter die Schienenkante. <u>ω</u> = (0, 0, −ω). Wähle den ruhenden Punkt und vergleiche die Geschwindigkeitsverteilung auf dem senkrechten Durchmesser.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>v auf dem Durchmesser AB</div><div><span class="sw" style="background:var(--c5)"></span>ruhender Punkt</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u> auf dem Durchmesser AB</span></div><div><span class="sw" style="background:var(--c5)"></span><span>ruhender Punkt</span></div></div>
     <div class="hint">Ruhenden Punkt wählen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -37,8 +37,8 @@
     v.text([-2.3, -r1], 'Schiene (Kontakt bei r₁)', C.muted, 0, -6, 12, false);
     const ok = rest === 'r1';
     MW.info(infoEl, ok ? 'Richtig: Ruhe im Kontaktpunkt des Laufkreises (Option d bzw. f)' : rest === 'r2' ? 'Falsch: Der Spurkranz berührt die Schiene nicht auf der Lauffläche' : 'Falsch: Das wäre eine reine Rotation um M, der Wagen stünde still',
-      [['v_A (oben)', fmt(vel(r2)) + ' · ω e_x  →  (r₁ + r₂) ω'], ['v_M', fmt(vel(0)) + ' · ω e_x  →  r₁ ω'], ['v_B (Spurkranz unten)', fmt(vel(-r2)) + ' · ω e_x  →  (r₁ − r₂) ω']],
-      'Mit r₁ = 0,8 und r₂ = 1. Der tiefste Punkt B liegt unter dem Kontaktpunkt und läuft darum rückwärts. Kinemate in B: {(r₁ − r₂) ω e_x, −ω e_z}.', !ok);
+      [['~v_A (oben)', fmt(vel(r2)) + ' · ω ~e_x  →  (r₁ + r₂) ω'], ['~v_M', fmt(vel(0)) + ' · ω ~e_x  →  r₁ ω'], ['~v_B (Spurkranz unten)', fmt(vel(-r2)) + ' · ω ~e_x  →  (r₁ − r₂) ω']],
+      'Mit r₁ = 0,8 und r₂ = 1. Der tiefste Punkt B liegt unter dem Kontaktpunkt und läuft darum rückwärts. Kinemate in B: {(r₁ − r₂) ω ~e_x, −ω ~e_z}.', !ok);
   });
   MW.select(ctl, 'Ruhender Punkt', [['r1', 'Kontakt Laufkreis (y = −r₁)'], ['r2', 'unterster Punkt B (y = −r₂)'], ['m', 'Mittelpunkt M']], x => { rest = x; view.redraw(); }).set('r1');
 

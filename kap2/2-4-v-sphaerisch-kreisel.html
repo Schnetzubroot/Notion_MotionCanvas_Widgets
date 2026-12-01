@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Sphärische Komponenten: Achsenspitze des Kreisels (Buchbeispiel)</h1>
-  <p class="sub">r = R konstant, also ṙ = 0. Es bleiben v = Rθ̇ e<sub>θ</sub> + R sin θ ψ̇ e<sub>ψ</sub> mit θ̇ = θ₀ω₁ cos(ω₁t) und ψ̇ = ω₂.</p>
+  <p class="sub">r = R konstant, also ṙ = 0. Es bleiben <u>v</u> = Rθ̇ <u>e</u><sub>θ</sub> + R sin θ ψ̇ <u>e</u><sub>ψ</sub> mit θ̇ = θ₀ω₁ cos(ω₁t) und ψ̇ = ω₂.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c4)"></span>Rθ̇ e_θ</div><div><span class="sw" style="background:var(--c3)"></span>R sin θ ψ̇ e_ψ</div><div><span class="sw" style="background:var(--fg)"></span>v</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c4)"></span><span>Rθ̇ <u>e</u><sub>θ</sub></span></div><div><span class="sw" style="background:var(--c3)"></span><span>R sin θ ψ̇ <u>e</u><sub>ψ</sub></span></div><div><span class="sw" style="background:var(--fg)"></span><span><u>v</u></span></div></div>
     <div class="hint">Abspielen. Ziehen im Bild dreht die Ansicht.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,8 +35,8 @@
     const thd = th0 * w1 * Math.cos(w1 * t), c1 = V.mul(et, R * thd * k), c2 = V.mul(eps, R * Math.sin(a) * w2 * k);
     v.arrow(P, c1, C.c4, 2.5); v.arrow(V.add(P, c1), c2, C.c3, 2.5); v.arrow(P, V.add(c1, c2), C.fg, 3);
     v.line([0, 0, 0], P, C.muted, 1.5); v.dot(P, C.fg, 6); v.text(P, 'A', C.fg, -16, -4);
-    MW.info(infoEl, Math.abs(thd) < 0.03 ? 'θ̇ = 0: v ist horizontal (Umkehrpunkt in θ)' : 't = ' + fmt(t),
-      [['θ̇', fmt(thd)], ['Rθ̇', fmt(R * thd)], ['R sin θ ψ̇', fmt(R * Math.sin(a) * w2)], ['|v|', fmt(Math.hypot(R * thd, R * Math.sin(a) * w2))]],
+    MW.info(infoEl, Math.abs(thd) < 0.03 ? 'θ̇ = 0: ~v ist horizontal (Umkehrpunkt in θ)' : 't = ' + fmt(t),
+      [['θ̇', fmt(thd)], ['Rθ̇', fmt(R * thd)], ['R sin θ ψ̇', fmt(R * Math.sin(a) * w2)], ['|~v|', fmt(Math.hypot(R * thd, R * Math.sin(a) * w2))]],
       'Der Faktor sin θ: Bei Änderung von ψ läuft der Punkt auf einem Parallelkreis mit Radius r sin θ, nicht r. (Pfeile mit 0,5 skaliert.)');
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 10, value: 0.6, onTime: x => { t = x; view.redraw(); } });

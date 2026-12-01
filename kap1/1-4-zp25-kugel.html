@@ -12,7 +12,7 @@
   <p class="sub">r = R, θ = (2π/3)(1 − cos μt), ψ = μt, mit R = μ = 1. Wann ist z = R/2? Wie weit ist M von der Ebene x = 0 entfernt?</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>Bahnkurve</div><div><span class="sw" style="background:var(--c2)"></span>Ebene z = R/2</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span>Bahnkurve</span></div><div><span class="sw" style="background:var(--c2)"></span><span>Ebene z = R/2</span></div></div>
     <div class="hint">t ziehen oder abspielen. Ziehen im Bild dreht die Ansicht.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,8 +35,8 @@
     const P = M(t); v.dot(P, C.fg, 6); v.text(P, 'M', C.fg, 8, -6);
     const th = 2 * Math.PI / 3 * (1 - Math.cos(t));
     MW.info(infoEl, 't = ' + fmt(t) + (Math.abs(t - Math.PI / 3) < 0.01 ? ' = π/3: erstmals z = R/2' : Math.abs(t - Math.PI / 2) < 0.01 ? ' = π/2: Abstand zu x = 0 ist |x| = 0' : ''),
-      [['θ', fmt(th)], ['z = R cos θ', fmt(P[2])], ['|x| (Abstand zur Ebene x = 0)', fmt(Math.abs(P[0]))], ['|OM|', fmt(V.norm(P))]],
-      'z = R/2 ⇔ θ = π/3 ⇔ cos μt = 1/2 ⇔ t = π/(3μ). M bleibt immer auf der Kugel |OM| = R, erreicht also nie P = (R, R, R) mit |OP| = √3 R.');
+      [['θ', fmt(th)], ['z = R cos θ', fmt(P[2])], ['|x| (Abstand zur Ebene x = 0)', fmt(Math.abs(P[0]))], ['|~{OM}|', fmt(V.norm(P))]],
+      'z = R/2 ⇔ θ = π/3 ⇔ cos μt = 1/2 ⇔ t = π/(3μ). M bleibt immer auf der Kugel |~{OM}| = R, erreicht also nie P = (R, R, R) mit |~{OP}| = √3 R.');
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 10, value: Math.PI / 3, onTime: x => { t = x; view.redraw(); }, label: 'μt' });
   MW.button(ctl, 't = π/3', () => { t = Math.PI / 3; view.redraw(); });

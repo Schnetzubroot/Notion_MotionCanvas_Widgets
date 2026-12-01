@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>ZP1 2022 A1: Schraubenlinie mit abnehmender Geschwindigkeit</h1>
-  <p class="sub">ρ = R, z = Rφ tan α, v<sub>φ</sub> und v<sub>z</sub> proportional zu e<sup>kt</sup>, v(0) = v₀(e<sub>φ</sub> + e<sub>z</sub>), z(t₁) = 2R bei v(t₁) = v₀/2 · (e<sub>φ</sub> + e<sub>z</sub>). Hier R = v₀ = 1.</p>
+  <p class="sub">ρ = R, z = Rφ tan α, v<sub>φ</sub> und v<sub>z</sub> proportional zu e<sup>kt</sup>, <u>v</u>(0) = v₀(<u>e</u><sub>φ</sub> + <u>e</u><sub>z</sub>), z(t₁) = 2R bei <u>v</u>(t₁) = v₀/2 · (<u>e</u><sub>φ</sub> + <u>e</u><sub>z</sub>). Hier R = v₀ = 1.</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c3)"></span>v_φ e_φ</div><div><span class="sw" style="background:var(--c2)"></span>v_z e_z</div><div><span class="sw" style="background:var(--c1)"></span>v</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c3)"></span><span>v<sub>φ</sub> <u>e</u><sub>φ</sub></span></div><div><span class="sw" style="background:var(--c2)"></span><span>v<sub>z</sub> <u>e</u><sub>z</sub></span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u></span></div></div>
     <div class="hint">Abspielen. Ziehen im Bild dreht die Ansicht.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,9 +35,9 @@
     const M = P(t), f = phi(t), ep = [-Math.sin(f), Math.cos(f), 0], s = Math.exp(k * t);
     v.arrow(M, V.mul(ep, s), C.c3, 2.5); v.arrow(V.add(M, V.mul(ep, s)), [0, 0, s], C.c2, 2.5); v.arrow(M, V.add(V.mul(ep, s), [0, 0, s]), C.c1, 3);
     v.dot(M, C.fg, 6); v.text(M, 'M', C.fg, 8, 14);
-    MW.info(infoEl, Math.abs(t - t1) < 0.05 ? 't = t₁: z = 2R und v halbiert' : 't = ' + fmt(t),
-      [['e^{kt}', fmt(s, 3)], ['φ(t) = (v₀/kR)(e^{kt} − 1)', fmt(f, 3)], ['z = Rφ', fmt(f, 3)], ['v = v₀ e^{kt} (e_φ + e_z)', fmt(s, 3) + ' · (e_φ + e_z)']],
-      'tan α = v_z/v_φ = 1. Aus e^{kt₁} = 1/2 und φ(t₁) = 2 folgt k = −v₀/(4R). Bei t = 0 gilt e_φ = e_y, also v(0) = v₀(e_y + e_z).');
+    MW.info(infoEl, Math.abs(t - t1) < 0.05 ? 't = t₁: z = 2R und ~v halbiert' : 't = ' + fmt(t),
+      [['e^{kt}', fmt(s, 3)], ['φ(t) = (v₀/kR)(e^{kt} − 1)', fmt(f, 3)], ['z = Rφ', fmt(f, 3)], ['~v = v₀ e^{kt} (~e_φ + ~e_z)', fmt(s, 3) + ' · (~e_φ + ~e_z)']],
+      'tan α = v_z/v_φ = 1. Aus e^{kt₁} = 1/2 und φ(t₁) = 2 folgt k = −v₀/(4R). Bei t = 0 gilt ~e_φ = ~e_y, also ~v(0) = v₀(~e_y + ~e_z).');
   });
   MW.player(ctl, { t0: 0, t1: 12, duration: 10, value: 1, onTime: x => { t = x; view.redraw(); } });
   MW.button(ctl, 't = t₁', () => { t = t1; view.redraw(); });

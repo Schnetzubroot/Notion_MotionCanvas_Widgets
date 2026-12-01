@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Rotation um eine feste Achse μ</h1>
-  <p class="sub">Zwei Punkte A, B bleiben in Ruhe, damit die ganze Achse μ = AB. Jeder andere Punkt läuft auf einem Kreis senkrecht zu μ mit Mittelpunkt auf μ: v = ω × AM, |v| = ω · Abstand zur Achse.</p>
+  <p class="sub">Zwei Punkte A, B bleiben in Ruhe, damit die ganze Achse μ = AB. Jeder andere Punkt läuft auf einem Kreis senkrecht zu μ mit Mittelpunkt auf μ: <u>v</u> = <u>ω</u> × <u>AM</u>, |<u>v</u>| = ω · Abstand zur Achse.</p>
   <div class="stage">
     <canvas id="cv" class="tall"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span>Achse μ, ω</div><div><span class="sw" style="background:var(--c1)"></span>v = ω × AM</div><div><span class="sw" style="background:var(--c2)"></span>Kreisbahn von M</div><div><span class="sw" style="background:var(--c4)"></span>AM</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span><span>Achse μ, <u>ω</u></span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u> = <u>ω</u> × <u>AM</u></span></div><div><span class="sw" style="background:var(--c2)"></span><span>Kreisbahn von M</span></div><div><span class="sw" style="background:var(--c4)"></span><span><u>AM</u></span></div></div>
     <div class="hint">Ziehen zum Drehen der Ansicht.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -35,7 +35,7 @@
   const view = MW.View3D(cv, { extent: 2.2, yaw: 40, pitch: 18, center: [0.3, 0.2, 0.6] }, v => {
     const C = v.C, k = AX[ax], A = [0, 0, 0], B = V.mul(k, 1.6), om = V.mul(k, w);
     v.line(V.mul(k, -1.4), V.mul(k, 2.6), C.c5, 1.5, [8, 3, 2, 3]); v.text(V.mul(k, 2.6), 'μ', C.c5, 6, 0);
-    v.arrow(B, V.mul(om, 0.7), C.c5, 3); v.text(V.add(B, V.mul(om, 0.7)), 'ω', C.c5, 6, 0);
+    v.arrow(B, V.mul(om, 0.7), C.c5, 3); v.text(V.add(B, V.mul(om, 0.7)), '~ω', C.c5, 6, 0);
     const P = box.map(p => rot(p, A, k, Phi));
     edges.forEach(([i, j]) => v.line(P[i], P[j], C.fg, 1.6));
     P.forEach(p => v.arrow(p, V.mul(V.cross(om, V.sub(p, A)), 0.45), C.c1, 1.6, 7));
@@ -44,8 +44,8 @@
     v.arrow(Aref, V.sub(M, Aref), C.c4, 1.6, 8); v.dot(Aref, C.c4, 4); v.text(Aref, "A'", C.c4, -18, 4, 12);
     const vM = V.cross(om, V.sub(M, Aref)); v.arrow(M, V.mul(vM, 0.45), C.c1, 3.2); v.dot(M, C.fg, 5); v.text(M, 'M', C.fg, 6, -6);
     v.dot(A, C.c5, 5); v.dot(B, C.c5, 5); v.text(A, 'A', C.c5, 6, 14); v.text(B, 'B', C.c5, 8, 10);
-    MW.info(infoEl, 'v_M = ω × A\'M, für jeden Punkt A\' auf μ gleich', [['|ω|', fmt(w)], ['Abstand DM zur Achse', fmt(r)], ['|v_M|', fmt(V.norm(vM))], ['ω · DM', fmt(w * r)], ['v_M · ω', fmt(V.dot(vM, om), 3)]],
-      'Verschiebe A\' auf der Achse: AM ändert sich, v_M nicht, weil der Anteil von AM parallel zu ω im Kreuzprodukt wegfällt. v_M steht senkrecht auf ω und auf DM.');
+    MW.info(infoEl, '~v_M = ~ω × ~{A\'M}, für jeden Punkt A\' auf μ gleich', [['|~ω|', fmt(w)], ['Abstand DM zur Achse', fmt(r)], ['|~v_M|', fmt(V.norm(vM))], ['ω · DM', fmt(w * r)], ['~v_M · ~ω', fmt(V.dot(vM, om), 3)]],
+      'Verschiebe A\' auf der Achse: ~{A\'M} ändert sich, ~v_M nicht, weil der Anteil von ~{A\'M} parallel zu ~ω im Kreuzprodukt wegfällt. ~v_M steht senkrecht auf ~ω und auf ~{DM}.');
   });
   MW.select(ctl, 'Achse', [['schraeg', 'schräg, e_μ ∥ (1, 1, 2)'], ['z', 'z-Achse']], x => { ax = x; view.redraw(); }).set('schraeg');
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 8, value: 0, label: 'Φ', fmt: x => fmt(x / MW.deg, 0) + '°', onTime: x => { Phi = x; view.redraw(); } });

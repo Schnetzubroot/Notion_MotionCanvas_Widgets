@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Rechtssystem Oxyz</h1>
-  <p class="sub">Die positiven Achsen Ox, Oy, Oz bilden ein Rechtssystem: e<sub>x</sub> × e<sub>y</sub> = e<sub>z</sub> (rechte Hand: Daumen x, Zeigefinger y, Mittelfinger z).</p>
+  <p class="sub">Die positiven Achsen Ox, Oy, Oz bilden ein Rechtssystem: <u>e</u><sub>x</sub> × <u>e</u><sub>y</sub> = <u>e</u><sub>z</sub> (rechte Hand: Daumen x, Zeigefinger y, Mittelfinger z).</p>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>e_x</div><div><span class="sw" style="background:var(--c3)"></span>e_y</div><div><span class="sw" style="background:var(--c2)"></span>e_z</div><div><span class="sw" style="background:var(--c5)"></span>e_x × e_y</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c1)"></span><span><u>e</u><sub>x</sub></span></div><div><span class="sw" style="background:var(--c3)"></span><span><u>e</u><sub>y</sub></span></div><div><span class="sw" style="background:var(--c2)"></span><span><u>e</u><sub>z</sub></span></div><div><span class="sw" style="background:var(--c5)"></span><span><u>e</u><sub>x</sub> × <u>e</u><sub>y</sub></span></div></div>
     <div class="hint">Ziehen zum Drehen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -31,10 +31,10 @@
     v.arrow([0, 0, 0], ey, C.c3, 3); v.text(ey, 'y', C.c3, 4, 4);
     v.arrow([0, 0, 0], ez, C.c2, 3); v.text(ez, 'z', C.c2, 4, 4);
     const c = V.cross(ex, ey);
-    v.arrow([0, 0, 0], V.mul(c, 1.3), C.c5, 1.8); v.text(V.mul(c, 1.3), 'e_x × e_y', C.c5, 6, 0, 12);
+    v.arrow([0, 0, 0], V.mul(c, 1.3), C.c5, 1.8); v.text(V.mul(c, 1.3), '~e_x × ~e_y', C.c5, 6, 0, 12);
     const ok = V.dot(c, ez) > 0;
-    MW.info(infoEl, ok ? 'Rechtssystem' : 'Linkssystem (nicht erlaubt)', [['e_x × e_y', fv(c, 0)], ['e_z', fv(ez, 0)]],
-      ok ? 'e_x × e_y zeigt in Richtung e_z.' : 'Mit umgedrehter y-Achse zeigt e_x × e_y entgegen e_z. Alle Formeln mit Kreuzprodukten bekämen falsche Vorzeichen.', !ok);
+    MW.info(infoEl, ok ? 'Rechtssystem' : 'Linkssystem (nicht erlaubt)', [['~e_x × ~e_y', fv(c, 0)], ['~e_z', fv(ez, 0)]],
+      ok ? '~e_x × ~e_y zeigt in Richtung ~e_z.' : 'Mit umgedrehter y-Achse zeigt ~e_x × ~e_y entgegen ~e_z. Alle Formeln mit Kreuzprodukten bekämen falsche Vorzeichen.', !ok);
   });
   MW.check(ctl, 'y-Achse umdrehen', false, f => { flip = f; view.redraw(); });
   MW.button(ctl, 'Ansicht zurücksetzen', () => view.resetView());

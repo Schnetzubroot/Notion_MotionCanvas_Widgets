@@ -9,10 +9,10 @@
 <body>
 <div class="wrap">
   <h1>Kreiselung: momentane Rotation um eine wandernde Achse (Fig. 3.11)</h1>
-  <p class="sub">Bei der Kreiselung ruht nur ein Punkt O dauernd. In jedem Augenblick ruht aber eine ganze Achse μ durch O, und v = ω × OM. Die Achse wandert dabei im Raum (fester Polkegel) und im Körper (beweglicher Polkegel).</p>
+  <p class="sub">Bei der Kreiselung ruht nur ein Punkt O dauernd. In jedem Augenblick ruht aber eine ganze Achse μ durch O, und <u>v</u> = <u>ω</u> × <u>OM</u>. Die Achse wandert dabei im Raum (fester Polkegel) und im Körper (beweglicher Polkegel).</p>
   <div class="stage">
     <canvas id="cv" class="tall"></canvas>
-    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span>Momentanachse μ, ω</div><div><span class="sw" style="background:var(--c1)"></span>v = ω × OM</div><div><span class="sw" style="background:var(--c2)"></span>μ im Raum (fester Polkegel)</div><div><span class="sw" style="background:var(--c3)"></span>μ im Körper (beweglicher Polkegel)</div></div>
+    <div class="legend"><div><span class="sw" style="background:var(--c5)"></span><span>Momentanachse μ, <u>ω</u></span></div><div><span class="sw" style="background:var(--c1)"></span><span><u>v</u> = <u>ω</u> × <u>OM</u></span></div><div><span class="sw" style="background:var(--c2)"></span><span>μ im Raum (fester Polkegel)</span></div><div><span class="sw" style="background:var(--c3)"></span><span>μ im Körper (beweglicher Polkegel)</span></div></div>
     <div class="hint">Abspielen, Öffnungswinkel β ändern, Ansicht ziehen.</div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -46,13 +46,13 @@
     const P = box.map(p => place(R, p));
     if (hist.length > 1) { v.poly(hist.map(h => V.mul(h.k, 1.6)), C.c2, 2, null); v.poly(hist.map(h => V.mul(place(R, h.b), 1.6)), C.c3, 2, null); }
     v.line(V.mul(k, -1.9), V.mul(k, 2.1), C.c5, 1.6, [8, 3, 2, 3]); v.text(V.mul(k, 2.1), 'μ', C.c5, 6, 0);
-    v.arrow(O, V.mul(k, 0.35 * w + 0.2), C.c5, 3); v.text(V.mul(k, 0.35 * w + 0.2), 'ω', C.c5, 6, 0);
+    v.arrow(O, V.mul(k, 0.35 * w + 0.2), C.c5, 3); v.text(V.mul(k, 0.35 * w + 0.2), '~ω', C.c5, 6, 0);
     edges.forEach(([i, j]) => v.line(P[i], P[j], C.fg, 1.6));
     let vmax = 0;
     P.forEach(p => { const vp = V.cross(om, p); vmax = Math.max(vmax, V.norm(vp)); v.arrow(p, V.mul(vp, 0.22), C.c1, 1.8, 7); });
-    const Q = V.mul(k, 1.35); v.dot(Q, C.c5, 4); v.text(Q, 'v = 0', C.c5, 8, 12, 12);
+    const Q = V.mul(k, 1.35); v.dot(Q, C.c5, 4); v.text(Q, '~v = ~0', C.c5, 8, 12, 12);
     v.dot(O, C.fg, 5); v.text(O, 'O', C.fg, -14, 14);
-    MW.info(infoEl, 'v_M = ω × OM mit ω = ' + fv(om) + ' (momentan)', [['Öffnungswinkel β der Kegel', fmt(beta, 0) + '°'], ['|ω|', fmt(w)], ['grösstes |v| der Ecken', fmt(vmax)], ['v auf der Achse μ', '0']],
+    MW.info(infoEl, '~v_M = ~ω × ~{OM} mit ~ω = ' + fv(om) + ' (momentan)', [['Öffnungswinkel β der Kegel', fmt(beta, 0) + '°'], ['|~ω|', fmt(w)], ['grösstes |~v| der Ecken', fmt(vmax)], ['~v auf der Achse μ', '~0']],
       'Nur O ruht für alle Zeiten. Die Achse μ durch O ruht nur in diesem Augenblick (Buch Fig. 3.11). Beide Spuren berühren sich in der Momentanachse: Die Kreiselung ist ein Abrollen des beweglichen auf dem festen Polkegel.');
   });
   MW.player(ctl, { t0: 0, t1: 2 * Math.PI, duration: 10, value: t, label: 't', fmt: x => fmt(x), onTime: x => { t = x; view.redraw(); } });
