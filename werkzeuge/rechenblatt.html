@@ -49,6 +49,8 @@
   .xs button { padding: 1px 8px; }
   .ln .rw { margin-top: 6px; font-size: 13px; line-height: 1.5; }
   .ln .rw .f { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 14.5px; margin: 1px 0 6px 10px; overflow-wrap: anywhere; }
+  .anim summary { cursor: pointer; } .anim .num { width: 4.5em; } .anim .asl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+  .anim .asl .ex { width: 6em; } #aOut img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; display: block; }
   .ln .rw .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
   .ln .rw .warn { color: var(--warn); margin: 0 0 6px; }
   optgroup { font-style: normal; }
@@ -126,6 +128,23 @@
       <div class="stage"><canvas id="cv" style="height:520px"></canvas><div class="hint">Ziehen: drehen · Shift-/Rechtsklick-Ziehen oder zwei Finger: verschieben · Mausrad/zwei Finger: zoomen</div>
         <div class="zoom"><button id="zin" title="hineinzoomen">+</button><button id="zout" title="herauszoomen">−</button></div></div>
       <div class="row"><button id="reset">Ansicht zurücksetzen</button><button id="snap"></button><button id="theme"></button><label class="help"><input type="checkbox" id="grid" checked> Bodengitter</label><label class="help"><input type="checkbox" id="mesh" checked> Gitternetz auf Flächen</label></div>
+      <div class="card anim" style="margin-top:8px">
+        <details id="animBox"><summary><h2 style="display:inline">Animation und GIF</h2></summary>
+          <p class="help" style="margin:6px 0">Regler und Kamera gleichzeitig animieren. Kamera: Ansicht einstellen, dann <i>Start</i> bzw. <i>Ende</i> übernehmen; dazwischen wird übergeblendet.</p>
+          <div id="animSl"></div>
+          <div class="row"><label class="help"><input type="checkbox" id="aCam"> Kamera</label>
+            <button id="aCamA">Start = jetzige Ansicht</button><button id="aCamB">Ende = jetzige Ansicht</button>
+            <label class="help">+ Umdrehungen um z <input class="ex num" id="aTurns" value="0"></label></div>
+          <div class="help" id="aCamInfo"></div>
+          <div class="row"><label class="help">Dauer (s) <input class="ex num" id="aDur" value="4"></label>
+            <label class="help">Bilder/s <input class="ex num" id="aFps" value="15"></label>
+            <label class="help">Breite (px) <input class="ex num" id="aW" value="480"></label>
+            <label class="help"><input type="checkbox" id="aPing" checked> hin und zurück</label>
+            <label class="help"><input type="checkbox" id="aEase" checked> weich</label></div>
+          <div class="row"><button id="aPrev">▶ Vorschau</button><button id="aGif">GIF erstellen</button><span class="help" id="aMsg"></span></div>
+          <div id="aOut"></div>
+        </details>
+      </div>
     </div>
   </div>
 </div>
@@ -932,7 +951,8 @@
     if (key !== sliderKey) { sliderKey = key; slEl.innerHTML = ''; sliderUI = {};
       for (const [n, s] of Object.entries(sliders)) { sliderUI[n] = exSlider(slEl, { label: n, min: s.min, max: s.max, value: s.value, onInput: x => { s.value = x; renderSoft(); } });
         const pb = elm('button', '', s.playing ? '❚❚' : '▶'); pb.title = 'Regler animieren'; sliderUI[n].el.appendChild(pb);
-        pb.addEventListener('click', () => { s.playing = !s.playing; pb.textContent = s.playing ? '❚❚' : '▶'; if (s.playing) animate(); }); } }
+        pb.addEventListener('click', () => { s.playing = !s.playing; pb.textContent = s.playing ? '❚❚' : '▶'; if (s.playing) animate(); }); }
+      anim && anim.sync(); }
     else for (const [n, s] of Object.entries(sliders)) sliderUI[n] && sliderUI[n].set(s.value);
     save(); view.redraw();
   }
@@ -989,7 +1009,7 @@
         s.value += s.dir * dt * (s.max - s.min) / 6; if (s.value >= s.max) { s.value = s.max; s.dir = -1; } if (s.value <= s.min) { s.value = s.min; s.dir = 1; } }
       if (any) { render(); animRaf = requestAnimationFrame(step); } };
     animRaf = requestAnimationFrame(step); }
-  let pending = 0; function renderSoft() { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }
+  let anim = null; let pending = 0; function renderSoft() { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }
   srcEl.addEventListener('input', () => { clearTimeout(srcEl._t); srcEl._t = setTimeout(render, 120); });
 
   // operator buttons
@@ -1065,6 +1085,155 @@
   document.getElementById('zout').addEventListener('click', () => view.zoomBy(1 / 1.4));
   MW.theme.button(document.getElementById('theme'));
   MW.snap.button(document.getElementById('snap'), () => document.getElementById('cv'), '3d-plotter');
+
+  // ---------- animation and GIF export ----------
+  // GIF89a encoder: one global palette (median cut over all frames), LZW per frame, endless loop
+  function gifEncode(frames, w, h, delayCs) {
+    const hist = new Uint32Array(32768);
+    for (const f of frames) for (let i = 0; i < f.length; i += 4) hist[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)]++;
+    const cols = []; for (let c = 0; c < 32768; c++) if (hist[c]) cols.push(c);
+    const ch = (c, k) => (c >> (10 - 5 * k)) & 31;
+    let boxes = [cols];
+    const span = b => { let r = 0, ax = 0; for (let k = 0; k < 3; k++) { let lo = 31, hi = 0; for (const c of b) { const v = ch(c, k); if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo > r) { r = hi - lo; ax = k; } } return [r, ax]; };
+    while (boxes.length < 256) {
+      let bi = -1, best = 0, bax = 0;
+      boxes.forEach((b, i) => { if (b.length < 2) return; const [r, ax] = span(b); let n = 0; for (const c of b) n += hist[c]; const sc = r * Math.sqrt(n); if (sc > best) { best = sc; bi = i; bax = ax; } });
+      if (bi < 0) break;
+      const b = boxes[bi].sort((p, q) => ch(p, bax) - ch(q, bax)); let tot = 0; for (const c of b) tot += hist[c];
+      let acc = 0, cut = 1; for (let i = 0; i < b.length - 1; i++) { acc += hist[b[i]]; if (acc >= tot / 2) { cut = i + 1; break; } cut = i + 1; }
+      boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut));
+    }
+    const pal = boxes.map(b => { let n = 0, r = 0, g = 0, bl = 0; for (const c of b) { const m = hist[c]; n += m; r += m * (ch(c, 0) * 8 + 4); g += m * (ch(c, 1) * 8 + 4); bl += m * (ch(c, 2) * 8 + 4); } return [r / n, g / n, bl / n].map(Math.round); });
+    while (pal.length < 256) pal.push([0, 0, 0]);
+    const map = new Uint8Array(32768);
+    for (const c of cols) { const r = ch(c, 0) * 8 + 4, g = ch(c, 1) * 8 + 4, b = ch(c, 2) * 8 + 4; let bd = 1e9, bi = 0;
+      for (let i = 0; i < pal.length; i++) { const p = pal[i], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < bd) { bd = d; bi = i; } } map[c] = bi; }
+    const out = []; let buf = [];
+    const B = (...a) => { for (const x of a) buf.push(x & 255); }, W16 = x => B(x, x >> 8);
+    const flush = () => { out.push(new Uint8Array(buf)); buf = []; };
+    B(...[...'GIF89a'].map(c => c.charCodeAt(0))); W16(w); W16(h); B(0xF7, 0, 0);
+    pal.forEach(p => B(...p));
+    B(0x21, 0xFF, 11, ...[...'NETSCAPE2.0'].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);
+    const stamp = new Int32Array(4096 * 256), code = new Int16Array(4096 * 256); let gen = 0;
+    const idx = new Uint8Array(w * h);
+    for (const f of frames) {
+      for (let i = 0, j = 0; j < idx.length; i += 4, j++) idx[j] = map[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)];
+      B(0x21, 0xF9, 4, 0, delayCs & 255, delayCs >> 8, 0, 0); B(0x2C); W16(0); W16(0); W16(w); W16(h); B(0, 8);
+      // LZW, min code size 8
+      const bytes = []; let cur = 0, nb = 0, size = 9, next = 258; gen++;
+      const emit = c => { cur |= c << nb; nb += size; while (nb >= 8) { bytes.push(cur & 255); cur >>>= 8; nb -= 8; } };
+      emit(256); let pre = idx[0];
+      for (let i = 1; i < idx.length; i++) { const k = idx[i], key = pre * 256 + k;
+        if (stamp[key] === gen) { pre = code[key]; continue; }
+        emit(pre);
+        if (next === 4096) { emit(256); size = 9; next = 258; gen++; }
+        else { if (next >= (1 << size)) size++; stamp[key] = gen; code[key] = next++; }
+        pre = k; }
+      emit(pre); emit(257); if (nb > 0) bytes.push(cur & 255);
+      for (let i = 0; i < bytes.length; i += 255) { const n = Math.min(255, bytes.length - i); buf.push(n); for (let j = 0; j < n; j++) buf.push(bytes[i + j]); }
+      B(0); flush();
+    }
+    B(0x3B); flush();
+    return new Blob(out, { type: 'image/gif' });
+  }
+
+  anim = (() => {
+    const $ = id => document.getElementById(id), box = $('animSl'), msg = $('aMsg'), outEl = $('aOut');
+    const cfg = {}; // slider name -> {on, from, to}
+    let camA = null, camB = null, busy = false, stop = false;
+    const num = (s, d) => { try { const v = ev(parse(lex(String(s))), {}); return isN(v) && isFinite(v) ? v : d; } catch (e) { return d; } };
+    const camNow = () => ({ yaw: view.cam.yaw, pitch: view.cam.pitch, zoom: view.cam.zoom, center: [...view.center] });
+    const deg = x => Math.round(x * 180 / PI);
+    const camText = c => c ? 'Drehung ' + deg(c.yaw) + '°, Neigung ' + deg(c.pitch) + '°, Zoom ' + fmt(c.zoom) : 'jetzige Ansicht';
+    const showCam = () => { $('aCamInfo').textContent = $('aCam').checked ? 'Start: ' + camText(camA) + ' · Ende: ' + camText(camB) : ''; };
+    function sync() {
+      box.innerHTML = '';
+      for (const [n, s] of Object.entries(sliders)) {
+        const c = cfg[n] = cfg[n] || { on: false, from: fmt(s.min), to: fmt(s.max) };
+        const d = elm('div', 'asl'), lb = elm('label'), cb = elm('input'); cb.type = 'checkbox'; cb.checked = c.on;
+        cb.addEventListener('change', () => c.on = cb.checked); lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + n + ' von'));
+        const a = elm('input', 'ex'), b = elm('input', 'ex'); a.value = c.from; b.value = c.to;
+        a.addEventListener('input', () => { c.from = a.value; c.on = cb.checked = true; }); b.addEventListener('input', () => { c.to = b.value; c.on = cb.checked = true; });
+        d.appendChild(lb); d.appendChild(a); d.appendChild(document.createTextNode('bis')); d.appendChild(b); box.appendChild(d);
+      }
+      for (const n in cfg) if (!sliders[n]) delete cfg[n];
+      if (!Object.keys(sliders).length) box.innerHTML = '<p class="help" style="margin:2px 0">Keine Regler in der Eingabe (z. B. <code>t = regler(0, 2pi)</code>); animiert wird dann nur die Kamera.</p>';
+    }
+    $('aCamA').addEventListener('click', () => { camA = camNow(); $('aCam').checked = true; showCam(); });
+    $('aCamB').addEventListener('click', () => { camB = camNow(); $('aCam').checked = true; showCam(); });
+    $('aCam').addEventListener('change', showCam);
+    // the plan: frame function u in [0,1] -> sets sliders and camera
+    function plan() {
+      const dur = Math.min(30, Math.max(0.5, num($('aDur').value, 4))), fps = Math.min(30, Math.max(2, num($('aFps').value, 15)));
+      const ping = $('aPing').checked, ease = $('aEase').checked, turns = num($('aTurns').value, 0);
+      const sl = Object.entries(cfg).filter(([n, c]) => c.on && sliders[n]).map(([n, c]) => ({ s: sliders[n], a: num(c.from, sliders[n].min), b: num(c.to, sliders[n].max) }));
+      const useCam = $('aCam').checked, A = camA || camNow(), Bc = camB || A;
+      const N = Math.max(2, Math.round(dur * fps));
+      const same = Math.abs(A.yaw - Bc.yaw) < 1e-9 && Math.abs(A.pitch - Bc.pitch) < 1e-9 && Math.abs(A.zoom - Bc.zoom) < 1e-9;
+      const loop = ping || (!sl.length && same); // last frame equals the first: leave it out
+      const set = u => {
+        let s = ping ? (u < 0.5 ? 2 * u : 2 - 2 * u) : u;
+        const e = ease ? 0.5 - 0.5 * Math.cos(PI * s) : s;
+        sl.forEach(o => o.s.value = o.a + (o.b - o.a) * e);
+        if (useCam) {
+          const yawE = (!ping && !sl.length && same) ? s : e; // a pure turn runs at constant speed
+          view.cam.yaw = A.yaw + (Bc.yaw - A.yaw) * e + 2 * PI * turns * yawE;
+          view.cam.pitch = A.pitch + (Bc.pitch - A.pitch) * e;
+          view.cam.zoom = A.zoom * Math.pow(Bc.zoom / A.zoom, e);
+          view.center = A.center.map((x, k) => x + (Bc.center[k] - x) * e);
+        }
+      };
+      return { N, fps, loop, set, sl, useCam, u: i => loop ? i / N : i / (N - 1) };
+    }
+    function drawNow() { render(); cancelAnimationFrame(view.raf); if (!view.W) return; view.layout(); view.ctx.clearRect(0, 0, view.W, view.H); view.draw(view); }
+    function begin() {
+      const saved = { cam: camNow(), vals: Object.fromEntries(Object.entries(sliders).map(([n, s]) => [n, s.value])), playing: Object.entries(sliders).filter(([n, s]) => s.playing).map(([n]) => n) };
+      Object.values(sliders).forEach(s => s.playing = false); cancelAnimationFrame(animRaf);
+      busy = true; stop = false; $('aPrev').textContent = '■ Stopp'; return saved;
+    }
+    function end(saved) {
+      Object.assign(view.cam, { yaw: saved.cam.yaw, pitch: saved.cam.pitch, zoom: saved.cam.zoom }); view.center = saved.cam.center;
+      for (const [n, v] of Object.entries(saved.vals)) if (sliders[n]) sliders[n].value = v;
+      saved.playing.forEach(n => sliders[n] && (sliders[n].playing = true)); if (saved.playing.length) animate();
+      busy = false; $('aPrev').textContent = '▶ Vorschau'; render();
+    }
+    $('aPrev').addEventListener('click', () => {
+      if (busy) { stop = true; return; }
+      const P = plan(); if (!P.sl.length && !P.useCam) { msg.textContent = 'Zuerst einen Regler oder die Kamera ankreuzen.'; return; }
+      msg.textContent = ''; const saved = begin(), T = (P.loop ? P.N : P.N - 1) / P.fps * 1000; let t0 = 0;
+      const step = ts => { if (!t0) t0 = ts; const u = (ts - t0) / T;
+        if (stop || u > 1) { end(saved); return; } P.set(Math.min(u, 1)); drawNow(); requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    $('aGif').addEventListener('click', async () => {
+      if (busy) return;
+      const P = plan(); if (!P.sl.length && !P.useCam) { msg.textContent = 'Zuerst einen Regler oder die Kamera ankreuzen.'; return; }
+      const cv = $('cv'), w = Math.round(Math.min(960, Math.max(120, num($('aW').value, 480)))), h = Math.round(w * cv.height / cv.width) & ~1;
+      const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
+      const bg = getComputedStyle(document.body).backgroundColor || '#fff';
+      const saved = begin(), frames = [];
+      try {
+        for (let i = 0; i < P.N; i++) {
+          if (stop) throw new Error('abgebrochen');
+          P.set(P.u(i)); drawNow();
+          ox.fillStyle = bg; ox.fillRect(0, 0, w, h); ox.drawImage(cv, 0, 0, w, h);
+          frames.push(ox.getImageData(0, 0, w, h).data);
+          msg.textContent = 'Bild ' + (i + 1) + ' von ' + P.N + ' …'; await new Promise(r => setTimeout(r, 0));
+        }
+        msg.textContent = 'GIF wird kodiert …'; await new Promise(r => setTimeout(r, 20));
+        const blob = gifEncode(frames, w, h, Math.max(2, Math.round(100 / P.fps)));
+        const url = URL.createObjectURL(blob);
+        outEl.innerHTML = ''; const a = elm('a', '', 'GIF herunterladen'); a.href = url; a.download = '3d-plotter.gif';
+        const img = elm('img'); img.src = url; img.alt = 'Animation';
+        outEl.appendChild(a); outEl.appendChild(document.createTextNode('  ' + P.N + ' Bilder, ' + w + '×' + h + ' px, ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB')); outEl.appendChild(img);
+        msg.textContent = 'Fertig. Falls der Download im Notion-Embed nicht geht: Rechtsklick aufs Bild, „Bild speichern unter“.';
+      } catch (e) { msg.textContent = e.message === 'abgebrochen' ? 'Abgebrochen.' : 'GIF ging nicht: ' + e.message; }
+      finally { end(saved); }
+    });
+    showCam();
+    return { sync };
+  })();
+  anim.sync();
   MW.onTheme(() => { rowSig = ''; render(); });
   document.getElementById('grid').addEventListener('change', () => view.redraw());
   document.getElementById('mesh').addEventListener('change', () => view.redraw());
