@@ -49,12 +49,70 @@
   .axb { display: inline-flex; align-items: center; gap: 3px; }
   .axb button { min-width: 30px; padding: 2px 0; }
   .zoom button { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; }
+  /* Bausteine */
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; color: var(--muted); }
+  .seg button.on { background: var(--acc); color: #fff; font-weight: 600; }
+  #bkList .blk { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 7px; overflow: hidden; }
+  #bkList .blk.drag { box-shadow: 0 8px 24px rgba(0,0,0,.25); position: relative; z-index: 2; outline: 2px solid var(--acc); }
+  body.bk-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+  #bkList .strip { width: 5px; flex: none; }
+  #bkList .in { flex: 1; padding: 6px 9px 8px; min-width: 0; }
+  #bkList .bhd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  #bkList .grip { cursor: grab; touch-action: none; color: var(--muted); font-size: 18px; padding: 2px 6px 2px 0; user-select: none; -webkit-user-select: none; }
+  #bkList .ty { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; flex: 1; }
+  #bkList .bhd button { padding: 1px 9px; }
+  #bkList .fl { display: flex; flex-wrap: wrap; gap: 5px 9px; align-items: center; }
+  #bkList .fd { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+  #bkList .fd.wide { flex: 1 1 100%; } #bkList .fd.col { flex-direction: column; align-items: stretch; } #bkList .fd.col > button { align-self: flex-start; }
+  #bkList .fv { width: 5.5em; font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; outline: none; }
+  #bkList .fv.f { flex: 1; width: auto; min-width: 8em; } #bkList .fv.nm { width: 3.6em; font-weight: 700; text-align: center; }
+  #bkList .fv:focus { border-color: var(--acc); }
+  #bkList .chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  #bkList .chips button { padding: 3px 10px; border-radius: 999px; }
+  #bkList .chips button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+  #bkList .bres { font-size: 12.5px; margin-top: 4px; color: var(--fg); } #bkList .bres:empty { display: none; } #bkList .bres.bad { color: var(--warn); }
+  #bkList .gen { font: 11.5px ui-monospace, Menlo, monospace; color: var(--muted); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+  #bkList .flash { animation: bkfl .7s; } @keyframes bkfl { from { box-shadow: 0 0 0 3px var(--acc); } to { box-shadow: none; } }
+  .bkadd { width: 100%; padding: 9px; border-style: dashed; color: var(--acc); font-weight: 600; background: transparent; margin-top: 2px; }
+  #src[hidden], #ops[hidden] { display: none; }
+  .bks { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgba(0,0,0,.18); border-radius: 14px 14px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .2s ease; z-index: 20; max-height: 75vh; overflow: auto; }
+  .bks.open { transform: none; }
+  .bks .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .bks h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 6px; }
+  .bks .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 7px; }
+  .bks .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 10px; text-align: left; border-left: 5px solid var(--line); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .bks .tile .ic { font-size: 18px; line-height: 1.1; } .bks .tile small { color: var(--muted); font-size: 12px; }
+  .bks .menu { display: grid; gap: 6px; max-width: 520px; margin: 0 auto; } .bks .menu button { text-align: left; padding: 11px; }
+  .bks .kb { max-width: 620px; margin: 0 auto; }
+  .bks .names { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .bks .names button { flex: none; border-radius: 999px; color: var(--acc); font-weight: 600; padding: 5px 12px; }
+  .bks .tabs { display: flex; gap: 6px; margin-bottom: 6px; } .bks .tabs button { border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+  .bks .tabs button.on, .bks .keys button.ok { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .bks .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .bks .keys button { padding: 11px 0; font-size: 17px; border-radius: 9px; touch-action: manipulation; } .bks .keys button.op { background: var(--panel); }
+  body.bk-sheet .wrap { padding-bottom: 60vh; }
+  .anim summary { cursor: pointer; } .anim .num { width: 4.5em; } .anim .asl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+  .anim .asl .ex { width: 6em; } #aOut .chk { background: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 16px 16px; } #aOut img, #aOut video { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; display: block; }
+
+  .ln { flex-wrap: wrap; }
+  .ln .v { white-space: pre-wrap; }
+  .ln details.rw { flex: 1 1 100%; margin: 2px 0 2px 28px; font-size: 12.5px; }
+  .ln details.rw summary { font-weight: 400; font-size: 12px; color: var(--acc); }
+  .ln details.rw div { white-space: pre-wrap; line-height: 1.55; margin-top: 3px; }
+  .stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .stages.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 600px) { .stages.two { grid-template-columns: minmax(0, 1fr); } }
+  .stages.two #cv, #cv2 { height: 420px; }
+  @media (max-width: 600px) { .stages.two #cv, #cv2 { height: 330px; } }
+  .stage .tag { position: absolute; right: 8px; top: 7px; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; pointer-events: none; }
+  #stage2[hidden] { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap wide">
   <h1>2D-Plotter</h1>
-  <p class="sub">Funktionen und Vektoren in der Ebene, wie in GeoGebra: eine Zeile pro Definition, z. B. <code>f(x) = x^2 − a</code>, mit Reglern wie <code>a = regler(−3, 3, 1)</code>. Ableitungen mit <code>f'(x)</code>, Vektorfunktionen wie <code>r(t) = (cos(t), sin(t))</code> und Vektorfelder <code>F(x, y) = (−y, x)</code>. Ziehen verschiebt, Mausrad oder zwei Finger zoomen. Dasselbe im Raum: <a href="rechenblatt.html">3D-Plotter</a>.</p>
+  <p class="sub">Funktionen und Vektoren in der Ebene, wie in GeoGebra: eine Zeile pro Definition, z. B. <code>f(x) = x^2 − a</code>, mit Reglern wie <code>a = regler(−3, 3, 1)</code>. Ableitungen mit <code>f'(x)</code>, Vektorfunktionen wie <code>r(t) = (cos(t), sin(t))</code> und Vektorfelder <code>F(x, y) = (−y, x)</code>. Komplexe Zahlen (Kap. A): <code>z = 3 + 4i</code>, <code>wurzeln(c, n)</code>, <code>bild(f, t + i)</code>; dann heissen die Achsen Re und Im. Ziehen verschiebt, Mausrad oder zwei Finger zoomen. Dasselbe im Raum: <a href="rechenblatt.html">3D-Plotter</a>.</p>
   <div class="grid2">
     <div>
       <div class="card">
@@ -62,9 +120,12 @@
         <select id="ex" style="width:100%"></select>
       </div>
       <div class="card">
-        <h2>Eingabe</h2>
+        <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Eingabe</h2>
+          <div class="seg" id="bkMode"><button data-m="b">▦ Bausteine</button><button data-m="t">✎ Text</button></div></div>
         <div class="row ops" id="ops"></div>
         <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div id="bkList" hidden></div>
+        <button class="bkadd" id="bkAdd">＋ Baustein</button>
         <div class="row"><button id="share">Link mit dieser Eingabe kopieren</button><span class="help" id="shareMsg"></span></div>
         <div id="sliders"></div>
       </div>
@@ -89,6 +150,18 @@
             <tr><td><code>f(x) = sqrt(x), 0 ≤ x ≤ 4</code></td><td>Funktion nur auf einem Intervall zeichnen (auch <code>&lt;</code>, <code>&lt;=</code>)</td></tr>
             <tr><td><code>+ − * / ^</code>, <code>|x|</code></td><td>Rechnen; <code>2x</code>, <code>2pi</code>, <code>3(x+1)</code>, <code>x(x−1)</code> sind Produkte</td></tr>
             <tr><td><code>sin cos tan asin acos atan sinh cosh tanh sqrt exp ln log abs sign floor ceil min max</code></td><td>Standardfunktionen (<code>log</code> = Zehnerlogarithmus, <code>arcsin</code> usw. gehen auch); Konstanten <code>pi</code>, <code>e</code></td></tr>
+            <tr><td colspan="2"><b>Komplexe Zahlen</b> (Kap. A). Sobald eine Zeile <code>i</code> enthält, rechnet sie komplex; die Ebene wird zur Gaussschen Zahlenebene (Achsen Re, Im). ⚙ <i>Rechenweg</i> unter einem Ergebnis zeigt Polarform, Division und Produkt Schritt für Schritt.</td></tr>
+            <tr><td><code>z = 3 + 4i</code>, <code>w = 2 e^(i pi/3)</code>, <code>polar(2, pi/3)</code></td><td>komplexe Zahl, kartesisch oder in Polarform; kleingeschrieben als Pfeil vom Ursprung, gross (<code>Z</code>) als Punkt. Ergebnis kartesisch, als r·e^(iφ), mit |z| und arg z ∈ (−π, π]</td></tr>
+            <tr><td><code>Re(z) Im(z) arg(z) |z| conj(z)</code>, <code>z̄</code></td><td>Real- und Imaginärteil, Argument, Betrag, konjugiert; <code>sqrt exp ln sin cos</code> rechnen auch komplex (Hauptwert). <code>sqrt(−1)</code> bleibt undefiniert (siehe A.2), <code>z^n</code> mit ganzem n rechnet exakt</td></tr>
+            <tr><td><code>summe(z, w)</code>, <code>produkt(z, w)</code>, <code>kehrwert(z)</code></td><td>Rechnen geometrisch: Parallelogramm; Drehstreckung mit Winkelbögen; 1/z = z̄/|z|² mit Einheitskreis</td></tr>
+            <tr><td><code>einheitskreis(φ)</code>, <code>kreis(M, r)</code></td><td>Einheitskreis mit e^(iφ), cos φ und sin φ; Kreis um M</td></tr>
+            <tr><td><code>potenzen(z, n)</code>, <code>wurzeln(c, n)</code></td><td>z, z², …, zⁿ (Moivre); alle n Lösungen von zⁿ = c als regelmässiges n-Eck, Hauptwert gross</td></tr>
+            <tr><td><code>nullstellen(z^4 − z)</code>, <code>nullstellen(p)</code></td><td>alle Nullstellen eines Polynoms mit Vielfachheit und Linearfaktoren; bei reellen Koeffizienten zeigt ⚙ die reellen Basislösungen der zugehörigen DGL</td></tr>
+            <tr><td><code>f(z) = 1/z</code></td><td>komplexe Funktion (Variable heisst <code>z</code>): wird nicht als Graph gezeichnet, sondern für <code>bild</code>, <code>netz</code>, <code>nullstellen</code> verwendet</td></tr>
+            <tr><td><code>bild(f, t + i)</code>, <code>bild(f, e^(i t)), 0 ≤ t ≤ pi</code>, <code>bild(f, P)</code></td><td>Bild einer Kurve in t (ohne Bereich: ganze Gerade, t von −∞ bis ∞) oder eines Punktes. Rechts erscheint die w-Ebene; Maus über der z-Ebene zeigt f(z) dort</td></tr>
+            <tr><td><code>netz(f)</code>, <code>netz(f, 2, 0.5)</code></td><td>Koordinatennetz |Re z|, |Im z| ≤ 2 im Abstand 0.5 und sein Bild (Skript Anhang: e^z, z²)</td></tr>
+            <tr><td><code>menge(Re(z) ≤ |z|^2/2)</code>, <code>menge(|z| ≤ 1, |z + 1| ≥ sqrt(2))</code>, <code>menge(Im(z + 1/z) = 0)</code></td><td>Mengen in der Ebene: Ungleichungen schraffiert (mehrere = und), Gleichungen als Kurve. Auch mit x, y: <code>menge(x^2 + y^2 ≤ 1)</code></td></tr>
+            <tr><td><code>z(t) = (1 + i) t e^(i t)</code></td><td>komplexwertige Funktion einer reellen Variablen: wird als Kurve gezeichnet; <code>z'(t0)</code> ist die Ableitung</td></tr>
             <tr><td><code># Kommentar</code></td><td>wird ignoriert</td></tr>
           </table>
           <p class="help">Wo eine Funktion nicht definiert ist (z. B. <code>ln(x)</code> für x ≤ 0) oder springt (z. B. <code>tan(x)</code>), bleibt der Graph offen. Fährst du mit der Maus über das Bild, siehst du x und die Funktionswerte an dieser Stelle.</p>
@@ -97,15 +170,44 @@
       </div>
     </div>
     <div class="sticky">
-      <div class="stage"><canvas id="cv"></canvas><div class="readout" id="ro"></div><div class="hint">Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Achse ziehen: nur diese Achse strecken</div>
+      <div class="stages" id="stages"><div class="stage"><canvas id="cv"></canvas><div class="tag" id="tag1" hidden>z-Ebene</div><div class="readout" id="ro"></div><div class="hint">Ziehen: verschieben · Mausrad/zwei Finger: zoomen · Achse ziehen: nur diese Achse strecken</div>
         <div class="zoom"><button id="zin" title="hineinzoomen">+</button><button id="zout" title="herauszoomen">−</button></div></div>
+        <div class="stage" id="stage2" hidden><canvas id="cv2"></canvas><div class="readout" id="ro2"></div><div class="tag" id="tag2">w-Ebene</div>
+          <div class="hint">Ziehen: verschieben · Mausrad: zoomen</div>
+          <div class="zoom"><button id="zin2" title="hineinzoomen">+</button><button id="zout2" title="herauszoomen">−</button><button id="fit2" title="Bild einpassen">⤢</button></div></div></div>
       <div class="row"><button id="reset">Ansicht zurücksetzen</button><button id="snap"></button><button id="theme" title="zwischen hellem und dunklem Modus wechseln"></button><label class="help"><input type="checkbox" id="eq" checked> x und y gleich skaliert</label>
         <span class="axb help">x <button data-ax="x" data-k="0.7142857" title="x-Achse stauchen">−</button><button data-ax="x" data-k="1.4" title="x-Achse strecken">+</button></span>
         <span class="axb help">y <button data-ax="y" data-k="0.7142857" title="y-Achse stauchen">−</button><button data-ax="y" data-k="1.4" title="y-Achse strecken">+</button></span>
         <label class="help"><input type="checkbox" id="piAx"> x-Achse in π</label></div>
+      <div class="card anim" style="margin-top:8px">
+        <details id="animBox"><summary><h2 style="display:inline">Animation und GIF</h2></summary>
+          <p class="help" style="margin:6px 0">Regler laufen lassen und als GIF, APNG oder WebM speichern (z. B. für Notion oder Folien). Mit w-Ebene werden beide Bilder nebeneinander aufgenommen.</p>
+          <div id="animSl"></div>
+          <div class="row"><label class="help">Dauer (s) <input class="ex num" id="aDur" value="4"></label>
+            <label class="help">Bilder/s <input class="ex num" id="aFps" value="15"></label>
+            <label class="help">Breite (px) <input class="ex num" id="aW" value="480"></label>
+            <label class="help"><input type="checkbox" id="aPing" checked> hin und zurück</label>
+            <label class="help"><input type="checkbox" id="aEase" checked> weich</label></div>
+          <div class="row"><label class="help">Format <select id="aFmt"><option value="gif">GIF</option><option value="apng">APNG (animiertes PNG, weiche Ränder)</option><option value="webm">WebM-Video</option></select></label>
+            <label class="help"><input type="checkbox" id="aTr"> transparenter Hintergrund</label>
+            <label class="help" id="aMatteL">Randfarbe <select id="aMatte"><option value="page">wie die Seite</option><option value="#ffffff">Weiss</option><option value="#191919">Dunkel (Notion)</option><option value="#000000">Schwarz</option><option value="own">eigene …</option></select>
+              <input type="color" id="aMatteC" value="#f6f7f9" hidden></label></div>
+          <div class="help" id="aFmtInfo"></div>
+          <div class="row"><button id="aPrev">▶ Vorschau</button><button id="aGif">Animation erstellen</button><span class="help" id="aMsg"></span></div>
+          <div id="aOut"></div>
+        </details>
+      </div>
     </div>
   </div>
 </div>
+<div class="bks" id="bkPal"><div class="bar"><b>Baustein hinzufügen</b><span class="help">antippen: ans Ende · halten und ziehen: an eine Stelle</span><button data-close>Schliessen</button></div><div id="bkPalBody"></div></div>
+<div class="bks" id="bkMenu"><div class="bar"><b id="bkMenuT">Karte</b><button data-close>Schliessen</button></div><div class="menu" id="bkMenuBody"></div></div>
+<div class="bks" id="bkKb"><div class="kb">
+  <div class="bar"><b id="bkKbT">Formel</b><span class="help">Namen und Tasten antippen</span></div>
+  <div class="names" id="bkKbNames"></div>
+  <div class="tabs" id="bkKbTabs"><button data-k="0" class="on">123</button><button data-k="1">Funktionen</button><button data-k="2">≤ ≥ =</button><button data-k="3">ℂ</button></div>
+  <div class="keys" id="bkKbKeys"></div>
+</div></div>
 <script src="../lib/core.js"></script>
 <script>
 (() => {
@@ -124,7 +226,9 @@
       if (/[0-9.]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
         if (s[j] === 'e' && /[-+0-9]/.test(s[j + 1] || '') && /[0-9]/.test(s[j + 1] === '-' || s[j + 1] === '+' ? s[j + 2] || '' : s[j + 1])) { j += 2; while (/[0-9]/.test(s[j] || '')) j++; }
         const n = Number(s.slice(i, j)); if (!isFinite(n)) throw new E('Zahl „' + s.slice(i, j) + '“ unlesbar'); t.push({ k: 'n', v: n }); i = j; continue; }
-      if (ID0.test(c)) { let j = i + 1; while (j < s.length && ID.test(s[j])) j++; t.push({ k: 'id', v: s.slice(i, j) }); i = j; continue; }
+      if (ID0.test(c)) { let j = i + 1; while (j < s.length && ID.test(s[j])) j++;
+        if (s[j] === '\u0304') { t.push({ k: 'id', v: 'conj' }, { k: 'op', v: '(' }, { k: 'id', v: s.slice(i, j) }, { k: 'op', v: ')' }); i = j + 1; continue; } // z̄ = conj(z)
+        t.push({ k: 'id', v: s.slice(i, j) }); i = j; continue; }
       if (c === '√') { t.push({ k: 'op', v: '√' }); i++; continue; }
       if (c === '²' || c === '³') { t.push({ k: 'op', v: '^' }); t.push({ k: 'n', v: c === '²' ? 2 : 3 }); i++; continue; }
       const map = { '−': '-', '⋅': '*', '·': '*', '•': '*', '∗': '*', '×': '*', '÷': '/' }, o = map[c] || c;
@@ -133,6 +237,34 @@
     }
     return t;
   }
+
+  // ---------- complex numbers (Kap. A): z = re + i·im; numbers stay plain numbers until an i shows up ----------
+  class Cx { constructor(re, im) { this.re = re; this.im = im; } }
+  const isC = v => v instanceof Cx, cx = v => isC(v) ? v : new Cx(v, 0);
+  const CX = {
+    add: (a, b) => new Cx(a.re + b.re, a.im + b.im), sub: (a, b) => new Cx(a.re - b.re, a.im - b.im),
+    mul: (a, b) => new Cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re),
+    div: (a, b) => { const d = b.re * b.re + b.im * b.im; return new Cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); },
+    abs: a => Math.hypot(a.re, a.im), arg: a => Math.atan2(a.im, a.re), conj: a => new Cx(a.re, -a.im),
+    polar: (r, t) => new Cx(r * Math.cos(t), r * Math.sin(t)),
+    exp: a => CX.polar(Math.exp(a.re), a.im), ln: a => new Cx(Math.log(CX.abs(a)), CX.arg(a)),
+    // integer powers by multiplication (de Moivre, exact up to rounding); otherwise the principal value e^(b ln a)
+    pow: (a, b) => { if (b.im === 0 && Number.isInteger(b.re) && Math.abs(b.re) <= 256) { let r = new Cx(1, 0), q = b.re < 0 ? CX.div(new Cx(1, 0), a) : a, n = Math.abs(b.re);
+        while (n) { if (n & 1) r = CX.mul(r, q); q = CX.mul(q, q); n >>= 1; } return r; }
+      if (a.re === 0 && a.im === 0) return b.re > 0 ? new Cx(0, 0) : new Cx(NaN, NaN); return CX.exp(CX.mul(b, CX.ln(a))); },
+    sqrt: a => CX.polar(Math.sqrt(CX.abs(a)), CX.arg(a) / 2),
+    sin: a => new Cx(Math.sin(a.re) * Math.cosh(a.im), Math.cos(a.re) * Math.sinh(a.im)),
+    cos: a => new Cx(Math.cos(a.re) * Math.cosh(a.im), -Math.sin(a.re) * Math.sinh(a.im)),
+    sinh: a => new Cx(Math.sinh(a.re) * Math.cos(a.im), Math.cosh(a.re) * Math.sin(a.im)),
+    cosh: a => new Cx(Math.cosh(a.re) * Math.cos(a.im), Math.sinh(a.re) * Math.sin(a.im)),
+  };
+  CX.tan = a => CX.div(CX.sin(a), CX.cos(a)); CX.tanh = a => CX.div(CX.sinh(a), CX.cosh(a));
+  const c1 = f => [1, f];
+  // complex versions of the functions; a function missing here accepts complex numbers only if they are real
+  const CFUN = { Re: c1(a => a.re), Im: c1(a => a.im), re: c1(a => a.re), im: c1(a => a.im), arg: c1(CX.arg), conj: c1(CX.conj), konj: c1(CX.conj),
+    abs: c1(CX.abs), betrag: c1(CX.abs), norm: c1(CX.abs), sqrt: c1(CX.sqrt), wurzel: c1(CX.sqrt), exp: c1(CX.exp), ln: c1(CX.ln),
+    sin: c1(CX.sin), cos: c1(CX.cos), tan: c1(CX.tan), sinh: c1(CX.sinh), cosh: c1(CX.cosh), tanh: c1(CX.tanh),
+    polar: [2, (r, t) => { if (Math.abs(r.im) > 1e-12 || Math.abs(t.im) > 1e-12) throw new E('polar(r, φ) braucht reelle r und φ'); return CX.polar(r.re, t.re); }] };
 
   // ---------- functions ----------
   const sc = f => [1, f];
@@ -144,8 +276,9 @@
     abs: sc(Math.abs), betrag: sc(Math.abs), norm: sc(Math.abs), sign: sc(Math.sign), sgn: sc(Math.sign), floor: sc(Math.floor), ceil: sc(Math.ceil), round: sc(Math.round),
     atan2: [2, Math.atan2], min: [-1, Math.min], max: [-1, Math.max], mod: [2, (a, b) => a - b * Math.floor(a / b)],
     nroot: [2, (x, n) => (x < 0 && n % 2 === 1) ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n)],
+    Re: sc(x => x), Im: sc(x => 0), re: sc(x => x), im: sc(x => 0), arg: sc(x => x < 0 ? PI : 0), conj: sc(x => x), konj: sc(x => x), polar: [2, (r, t) => CX.polar(r, t)],
   };
-  const CONST = { pi: PI, π: PI, e: Math.E };
+  const CONST = { pi: PI, π: PI, e: Math.E, i: new Cx(0, 1) };
   const RESERVED = new Set(['x', 'y', 'pi', 'π', 'e', 'regler', 'slider']);
 
   // ---------- parser (Pratt) -> AST; userFns: names that may be called ----------
@@ -228,6 +361,7 @@
     if (d > 0) { if (F.params.length !== 1) throw new E('Ableitung nur für Funktionen einer Variablen');
       const x = xs[0], h = 1e-4 * Math.max(1, Math.abs(x)), f = u => callUser(name, d - 1, [u]);
       const a = f(x + h), b = f(x - h);
+      if (isC(a) || isC(b)) { const d = CX.sub(cx(a), cx(b)); return new Cx(d.re / (2 * h), d.im / (2 * h)); }
       return Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => (v - b[i]) / (2 * h)) : (a - b) / (2 * h); }
     if (++depth > 60) { depth = 0; throw new E(name + ' ruft sich selbst auf'); }
     try { const loc = {}; F.params.forEach((q, i) => { loc[q] = xs[i]; });
@@ -238,13 +372,19 @@
     switch (n.t) {
       case 'num': return n.v;
       case 'var': return lookup(n.v, loc);
-      case 'neg': { const a = ev(n.a, loc); return Array.isArray(a) ? a.map(v => -v) : -a; }
+      case 'neg': { const a = ev(n.a, loc); return isC(a) ? new Cx(-a.re, -a.im) : Array.isArray(a) ? a.map(v => -v) : -a; }
       case 'pt': return n.items.map(x => ev(x, loc));
       case 'call': { const [ar, f] = FUN[n.f], a = n.args.map(x => ev(x, loc));
         if (ar >= 0 && a.length !== ar) throw new E(n.f + '() braucht ' + ar + ' Argument' + (ar === 1 ? '' : 'e'));
+        if (a.some(isC)) { if (a.some(Array.isArray)) throw new E(n.f + '(): komplexe Zahl und Vektor gemischt');
+          if (CFUN[n.f]) return CFUN[n.f][1](...a.map(cx));
+          if (a.every(v => !isC(v) || Math.abs(v.im) < 1e-12)) return f(...a.map(v => isC(v) ? v.re : v));
+          throw new E(n.f + '() geht nur für reelle Zahlen'); }
         if (a.some(v => typeof v !== 'number')) { if (a.length === 1 && (n.f === 'abs' || n.f === 'betrag' || n.f === 'norm')) return Math.hypot(...a[0]); throw new E(n.f + '() erwartet Zahlen'); } return f(...a); }
       case 'ucall': return callUser(n.f, n.d, n.args.map(x => ev(x, loc)));
       case 'bin': { const a = ev(n.a, loc), b = ev(n.b, loc);
+        if (isC(a) || isC(b)) { if (Array.isArray(a) || Array.isArray(b)) throw new E('komplexe Zahl und Vektor lassen sich nicht verrechnen; schreibe den Punkt als a + b i');
+          const A = cx(a), B = cx(b); switch (n.op) { case '+': return CX.add(A, B); case '-': return CX.sub(A, B); case '*': return CX.mul(A, B); case '/': return CX.div(A, B); case '^': return CX.pow(A, B); } }
         if (Array.isArray(a) || Array.isArray(b)) return vecOp(n.op, a, b);
         switch (n.op) { case '+': return a + b; case '-': return a - b; case '*': return a * b; case '/': return a / b;
           case '^': return (a < 0 && !Number.isInteger(b)) ? oddRoot(a, b) : Math.pow(a, b); } }
@@ -278,9 +418,19 @@
     if (toks.length < 3) throw new E('Bedingung unvollständig');
     const exprs = []; const ops = [];
     toks.forEach((x, i) => i % 2 ? ops.push(x) : exprs.push(parse(lex(x), userFns)));
-    const c = loc => { const v = exprs.map(a => ev(a, loc));
+    const c = loc => { const v = exprs.map(a => realOf(ev(a, loc)));
       return ops.every((o, i) => o === '<' ? v[i] < v[i + 1] : o === '>' ? v[i] > v[i + 1] : o === '≤' ? v[i] <= v[i + 1] + 1e-12 : v[i] >= v[i + 1] - 1e-12); };
     c.exprs = exprs; c.ops = ops; return c;
+  }
+  const realOf = v => isC(v) ? (Math.abs(v.im) <= 1e-9 * (1 + Math.abs(v.re)) ? v.re : NaN) : v;
+  // a set condition: inequalities (chains allowed) or an equation lhs = rhs (drawn as a curve)
+  function compileSet(str, userFns) {
+    const t = str.replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/==/g, '=');
+    if (/=/.test(t)) { if (/[<>≤≥]/.test(t)) throw new E('Gleichung und Ungleichung in einer Bedingung: mit Komma trennen');
+      const parts = t.split('='); if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) throw new E('Gleichung: links = rechts');
+      const a = parse(lex(parts[0]), userFns), b = parse(lex(parts[1]), userFns);
+      return { eq: true, g: loc => { const d = ev({ t: 'bin', op: '-', a, b }, loc); return realOf(d); } }; }
+    return { eq: false, c: compileCond(t, userFns) };
   }
   function splitTop(str) { const out = []; let d = 0, cur = '';
     for (const ch of str) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur); cur = ''; } else cur += ch; }
@@ -297,26 +447,65 @@
   }
   function arrowArgs(str, userFns) { const g = splitTop(str); if (g.length < 1 || g.length > 2 || !g[0]) throw new E('pfeil(v) oder pfeil(A, v)'); return g.map(x => parse(lex(x), userFns)); }
   const ARROW_RE = /^(pfeil|vektor|arrow)\s*\((.*)\)$/;
+  // complex figures (Kap. A): one line draws a whole construction
+  const FIG = ['wurzeln', 'potenzen', 'nullstellen', 'summe', 'produkt', 'kehrwert', 'einheitskreis', 'kreis', 'bild', 'netz', 'menge'];
+  const FIG_RE = new RegExp('^(?:(' + NAME + ')\\s*=\\s*)?(' + FIG.join('|') + ')\\s*(.*)$');
+  // "kreis(t) = …" is a user function, not a figure: the argument list must close only at the end
+  // [line, name, figure, arguments, range after the bracket (bild(f, …), 0 ≤ t ≤ 1)]
+  const figMatch = str => { const m = str.match(FIG_RE); if (!m) return null; const rest = m[3];
+    if (!rest) return [m[0], m[1], m[2], undefined, '']; if (rest[0] !== '(') return null;
+    let d = 0, k = 0; for (; k < rest.length; k++) { if (rest[k] === '(') d++; if (rest[k] === ')' && --d === 0) break; }
+    if (d !== 0) return null; const tail = rest.slice(k + 1).trim();
+    if (tail && !(tail[0] === ',' && /[<>≤≥]/.test(tail))) return null;   // "kreis(t) = …" is a user function
+    return [m[0], m[1], m[2], rest.slice(1, k), tail.slice(1)]; };
+  function parseFig(f, argStr, userFns) {
+    const g = argStr === undefined || !argStr.trim() ? [] : splitTop(argStr);
+    const E1 = x => parse(lex(x), userFns);
+    const need = (lo, hi, use) => { if (g.length < lo || g.length > hi || g.some(x => !x)) throw new E(use); };
+    switch (f) {
+      case 'wurzeln': need(2, 2, 'wurzeln(c, n): alle Lösungen von zⁿ = c'); return { args: g.map(E1) };
+      case 'potenzen': need(2, 2, 'potenzen(z, n): z, z², …, zⁿ'); return { args: g.map(E1) };
+      case 'summe': case 'produkt': need(2, 2, f + '(z, w)'); return { args: g.map(E1) };
+      case 'kehrwert': need(1, 1, 'kehrwert(z): 1/z = z̄/|z|²'); return { args: g.map(E1) };
+      case 'einheitskreis': need(0, 1, 'einheitskreis oder einheitskreis(φ)'); return { args: g.map(E1) };
+      case 'kreis': need(2, 2, 'kreis(M, r): Kreis um M mit Radius r'); return { args: g.map(E1) };
+      case 'nullstellen': need(1, 1, 'nullstellen(p) oder nullstellen(z^3 − 1)');
+        return userFns.has(g[0]) ? { fn: g[0] } : { F: { params: ['z'], ast: E1(g[0]) } };
+      case 'bild': { if (g.length < 2 || !g[1] || !userFns.has(g[0])) throw new E('bild(f, t + i) oder bild(f, P); vorher f(z) = … definieren');
+        const conds = g.slice(2).join(','), ast = E1(g[1]);
+        if (usesVar(ast, 't')) return { fn: g[0], C: { params: ['t'], ast, dom: conds ? conds.split(',').map(c => compileCond(c, userFns)) : null }, ranged: !!conds };
+        if (conds) throw new E('ein Bereich geht nur bei Kurven in t'); return { fn: g[0], ast }; }
+      case 'netz': need(1, 3, 'netz(f), netz(f, r) oder netz(f, r, schritt)'); if (!userFns.has(g[0])) throw new E('netz(f): vorher f(z) = … definieren');
+        return { fn: g[0], args: g.slice(1).map(E1) };
+      case 'menge': if (!g.length || g.some(x => !x)) throw new E('menge(Bedingung, …), z. B. menge(|z| ≤ 1) oder menge(Im(z^2) = 0)');
+        return { conds: g.map(c => compileSet(c, userFns)) };
+    }
+  }
   function run(src) {
     const lines = [], fns = {}, consts = {}, sl = {};
     const raw = src.split('\n').map((s, i) => ({ no: i + 1, s: s.replace(/#.*$/, '').trim() })).filter(L => L.s);
     // pass 1: names of user functions (so that f(…) parses as a call everywhere)
     const userFns = new Set();
-    raw.forEach(L => { const m = L.s.match(FN_RE); if (m && !FUN[m[1]] && !RESERVED.has(m[1])) userFns.add(m[1]);
+    raw.forEach(L => { if (figMatch(L.s)) return; const m = L.s.match(FN_RE); if (m && !FUN[m[1]] && !RESERVED.has(m[1])) userFns.add(m[1]);
       const a = L.s.match(AS_RE); if (a && !userFns.has(a[1]) && /(^|[^A-Za-z_'])x([^A-Za-z_0-9']|$)/.test(a[2]) && !/^\s*\(/.test(a[2]) && !/regler|slider/.test(a[2]) && !RESERVED.has(a[1]) && !FUN[a[1]]) userFns.add(a[1]); });
     let anon = 0;
     raw.forEach(L => {
       const r = { no: L.no, src: L.s };
       try {
         let m;
-        if ((m = L.s.match(FN_RE)) && !FUN[m[1]] && !RESERVED.has(m[1])) {
+        if ((m = figMatch(L.s))) {
+          if (m[1] && (fns[m[1]] || consts[m[1]] || sl[m[1]])) throw new E(m[1] + ' ist schon definiert');
+          if (m[4] && m[2] !== 'bild') throw new E('ein Bereich hinter der Klammer geht nur bei bild(f, …), 0 ≤ t ≤ 1');
+          Object.assign(r, { kind: 'fig', fig: m[2], name: m[1], ...parseFig(m[2], m[4] ? m[3] + ', ' + m[4] : m[3], userFns) });
+        } else if ((m = L.s.match(FN_RE)) && !FUN[m[1]] && !RESERVED.has(m[1])) {
           const params = m[2].split(',').map(x => x.trim()).filter(Boolean);
           if (!params.length) throw new E('Parameter fehlt: ' + m[1] + '(x) = …');
           params.forEach(q => { if (!new RegExp('^' + NAME + '$').test(q)) throw new E('Parameter „' + q + '“ ist kein Name'); });
           if (fns[m[1]]) throw new E(m[1] + ' ist schon definiert');
           const { body, conds } = splitDomain(m[3]); if (!body.trim()) throw new E('rechte Seite fehlt');
           const F = fns[m[1]] = { params, ast: parse(lex(body), userFns), dom: conds ? conds.split(',').map(c => compileCond(c, userFns)) : null };
-          Object.assign(r, { kind: params.length === 1 ? 'graph' : 'fn', name: m[1], label: m[1] + '(' + params.join(', ') + ')', F });
+          // a function of z is a complex function: it is not drawn as a graph, but used by bild(), netz(), nullstellen()
+          Object.assign(r, { kind: params.length === 1 ? (params[0] === 'z' ? 'cfn' : 'graph') : 'fn', name: m[1], label: m[1] + '(' + params.join(', ') + ')', F });
         } else if ((m = L.s.match(AS_RE))) {
           const name = m[1], rhs = m[2].trim(); if (!rhs) throw new E('rechte Seite fehlt');
           if (name === 'y') { const { body, conds } = splitDomain(rhs); const F = { params: ['x'], ast: parse(lex(body), userFns), dom: conds ? conds.split(',').map(c => compileCond(c, userFns)) : null };
@@ -360,43 +549,145 @@
     P.lines.forEach(r => {
       if (r.err && !r.perr) return; r.err = r.perr ? null : r.err; r.perr = false;
       try {
-        if (r.kind === 'const' || r.kind === 'vector' || (r.kind === 'point' && r.name)) { r.val = lookup(r.name);
-          r.kind = !Array.isArray(r.val) ? 'const' : /^[a-zα-ω]/.test(r.name) ? 'vector' : 'point'; }
-        else if (r.kind === 'value') r.val = ev(r.ast, {});
-        else if (r.kind === 'arrow') { const g = r.args.map(a => ev(a, {})); if (!g.every(Array.isArray)) throw new E('pfeil braucht Vektoren: pfeil((1, 2)) oder pfeil(P, v)');
+        if (r.kind === 'const' || r.kind === 'vector' || r.kind === 'cpt' || r.kind === 'cvec' || (r.kind === 'point' && r.name)) { r.val = lookup(r.name);
+          if (isC(r.val)) { if (!isFinite(r.val.re) || !isFinite(r.val.im)) throw new E('Ergebnis undefiniert'); r.kind = /^[a-zα-ω]/.test(r.name) ? 'cvec' : 'cpt'; }
+          else r.kind = !Array.isArray(r.val) ? 'const' : /^[a-zα-ω]/.test(r.name) ? 'vector' : 'point'; }
+        else if (r.kind === 'fig') r.val = evalFig(r);
+        else if (r.kind === 'value') { r.val = ev(r.ast, {}); if (isC(r.val) && !(isFinite(r.val.re) && isFinite(r.val.im))) throw new E('Ergebnis undefiniert'); }
+        else if (r.kind === 'arrow') { const g = r.args.map(a => ev(a, {})).map(v => isC(v) ? [v.re, v.im] : v); if (!g.every(Array.isArray)) throw new E('pfeil braucht Vektoren: pfeil((1, 2)) oder pfeil(P, v)');
           r.val = g.length === 1 ? { A: [0, 0], v: g[0] } : { A: g[0], v: g[1] }; if (![...r.val.A, ...r.val.v].every(isFinite)) throw new E('Pfeil undefiniert'); }
         else if (r.kind === 'vline') { r.val = ev(r.ast, {}); if (typeof r.val !== 'number') throw new E('x = Zahl erwartet'); }
         else if (r.kind === 'point') { r.val = ev(r.ast, {}); }
         if ((r.kind === 'point' || r.kind === 'vector') && !r.val.every(isFinite)) throw new E(r.kind === 'point' ? 'Punkt undefiniert' : 'Vektor undefiniert');
         else if (r.kind === 'slider') r.val = P.sl[r.name].value;
         else if (r.kind === 'graph' || r.kind === 'curve') { r.kind = 'graph'; r.val = null;
-          for (const x of [0.123, 1.37, -2.71, 0.5, 3, 10, -10]) { const v = callUser0(r, x); if (Array.isArray(v)) { r.kind = 'curve'; break; } if (isFinite(v)) break; }
+          for (const x of [0.123, 1.37, -2.71, 0.5, 3, 10, -10]) { const v = callUser0(r, x); if (Array.isArray(v) || isC(v)) { r.kind = 'curve'; break; } if (isFinite(v)) break; }
           if (r.kind === 'curve') r.range = curveRange(r.F); }
         else if (r.kind === 'fn' || r.kind === 'field') { r.kind = 'fn';
           if (r.F.params.length === 2) for (const xy of [[0.37, 0.61], [1.3, -0.7], [-2.1, 1.9]]) { const v = callUserN(r, xy); if (Array.isArray(v)) { r.kind = 'field'; break; } if (isFinite(v)) break; } }
         if (typeof r.val === 'number' && !isFinite(r.val)) throw new E('Ergebnis undefiniert');
       } catch (e) { r.err = e instanceof E ? e.message : 'Fehler: ' + e.message; r.perr = true; }
     });
+    // Gaussian plane (axes Re / Im) as soon as anything complex is in the input
+    P.complex = P.lines.some(r => !r.err && (['cpt', 'cvec', 'fig', 'cfn'].includes(r.kind) || isC(r.val) || (r.kind === 'curve' && (() => { try { return isC(callUser0(r, (r.range[0] + r.range[1]) / 2)); } catch (e) { return false; } })())));
   }
   const callUser0 = (r, x) => { depth = 0; const F = r.F, loc = { [F.params[0]]: x }; if (F.dom && !F.dom.every(c => c(loc))) return NaN; return ev(F.ast, loc); };
   const callUserN = (r, xs) => { depth = 0; const F = r.F, loc = {}; F.params.forEach((q, i) => { loc[q] = xs[i]; }); if (F.dom && !F.dom.every(c => c(loc))) return NaN; return ev(F.ast, loc); };
-  const vecOf = r => (...xs) => { try { const v = callUserN(r, xs); return Array.isArray(v) && isFinite(v[0]) && isFinite(v[1]) ? v : null; } catch (e) { return null; } };
+  const vecOf = r => (...xs) => { try { let v = callUserN(r, xs); if (isC(v)) v = [v.re, v.im]; return Array.isArray(v) && isFinite(v[0]) && isFinite(v[1]) ? v : null; } catch (e) { return null; } };
   const fnOf = r => x => { try { const v = callUser0(r, x); return typeof v === 'number' ? v : NaN; } catch (e) { return NaN; } };
 
+  // ---------- complex figures: values ----------
+  const num = (v, what) => { v = realOf(v); if (typeof v !== 'number' || !isFinite(v)) throw new E(what + ' muss eine reelle Zahl sein'); return v; };
+  const cxv = (v, what) => { if (Array.isArray(v)) return new Cx(v[0], v[1]); if (typeof v === 'number') return new Cx(v, 0);
+    if (!isC(v) || !isFinite(v.re) || !isFinite(v.im)) throw new E(what + ' undefiniert'); return v; };
+  const intArg = (v, lo, hi, what) => { v = num(v, what); if (!Number.isInteger(Math.round(v)) || Math.abs(v - Math.round(v)) > 1e-9 || v < lo || v > hi) throw new E(what + ' muss eine ganze Zahl von ' + lo + ' bis ' + hi + ' sein'); return Math.round(v); };
+  // complex function by name (or a compiled F with parameter z): z -> Cx or null
+  const cfnOf = F => z => { try { depth = 0; const v = ev(F.ast, { [F.params[0]]: z }); return isC(v) ? (isFinite(v.re) && isFinite(v.im) ? v : null) : typeof v === 'number' && isFinite(v) ? new Cx(v, 0) : null; } catch (e) { return null; } };
+  const mapOf = name => { const F = P.fns[name]; if (!F) throw new E('„' + name + '“ ist nicht definiert'); if (F.params.length !== 1) throw new E(name + ' muss genau eine Variable haben: ' + name + '(z) = …'); return cfnOf(F); };
+  function evalFig(r) {
+    const a = (r.args || []).map(x => ev(x, {}));
+    switch (r.fig) {
+      case 'wurzeln': { const c = cxv(a[0], 'c'), n = intArg(a[1], 1, 60, 'n'), rad = Math.pow(CX.abs(c), 1 / n), t0 = CX.arg(c);
+        if (CX.abs(c) === 0) throw new E('c = 0 hat nur die Lösung z = 0');
+        return { c, n, rad, roots: Array.from({ length: n }, (_, k) => CX.polar(rad, (t0 + 2 * PI * k) / n)) }; }
+      case 'potenzen': { const z = cxv(a[0], 'z'), n = intArg(a[1], 1, 60, 'n'), pts = [new Cx(1, 0)]; for (let k = 1; k <= n; k++) pts.push(CX.mul(pts[k - 1], z)); return { z, n, pts }; }
+      case 'summe': { const z = cxv(a[0], 'z'), w = cxv(a[1], 'w'); return { z, w, res: CX.add(z, w) }; }
+      case 'produkt': { const z = cxv(a[0], 'z'), w = cxv(a[1], 'w'); return { z, w, res: CX.mul(z, w) }; }
+      case 'kehrwert': { const z = cxv(a[0], 'z'); if (!CX.abs(z)) throw new E('1/0 ist nicht definiert'); return { z, res: CX.div(new Cx(1, 0), z), bar: CX.conj(z) }; }
+      case 'einheitskreis': return { phi: a.length ? num(a[0], 'φ') : null };
+      case 'kreis': { const m = cxv(a[0], 'M'), rad = num(a[1], 'r'); if (!(rad > 0)) throw new E('Radius muss positiv sein'); return { m, rad }; }
+      case 'nullstellen': return polyRoots(r.fn ? mapOf(r.fn) : cfnOf(r.F));
+      case 'bild': { const f = mapOf(r.fn);
+        if (r.C) return { f, curve: true, range: r.ranged ? curveRange(r.C) : null };
+        const z = cxv(ev(r.ast, {}), 'Punkt'), w = f(z); if (!w) throw new E(r.fn + '(z) ist dort nicht definiert'); return { f, z, w }; }
+      case 'netz': { const f = mapOf(r.fn), R = a.length ? num(a[0], 'r') : 2, st = a.length > 1 ? num(a[1], 'Schritt') : R / 4;
+        if (!(R > 0 && st > 0 && R / st <= 40)) throw new E('netz(f, r, schritt) mit r > 0 und höchstens 40 Linien pro Richtung'); return { f, R, st }; }
+      case 'menge': return {};
+    }
+  }
+  // polynomial from samples on the unit circle (inverse DFT), then all roots at once (Durand–Kerner) and multiplicities
+  function polyRoots(g) {
+    const N = 64, ws = Array.from({ length: N }, (_, j) => CX.polar(1, 2 * PI * j / N)), vs = ws.map(g);
+    if (vs.some(v => !v)) throw new E('kein Polynom: auf dem Einheitskreis nicht überall definiert');
+    let coef = Array.from({ length: N }, (_, k) => { let s = new Cx(0, 0); vs.forEach((v, j) => { s = CX.add(s, CX.mul(v, CX.polar(1, -2 * PI * j * k / N))); }); return new Cx(s.re / N, s.im / N); });
+    const big = Math.max(...coef.map(CX.abs)); if (!(big > 0)) throw new E('das Nullpolynom hat überall Nullstellen');
+    coef = coef.map(c => new Cx(Math.abs(c.re) < 1e-10 * big ? 0 : c.re, Math.abs(c.im) < 1e-10 * big ? 0 : c.im));
+    let d = N - 1; while (d > 0 && CX.abs(coef[d]) === 0) d--;
+    const pe = (z, c = coef, n = d) => { let s = new Cx(0, 0); for (let k = n; k >= 0; k--) s = CX.add(CX.mul(s, z), c[k]); return s; };
+    // check far from the unit circle too: there a truncated power series (sin z, e^z) gives itself away
+    const size = z => coef.slice(0, d + 1).reduce((t, c, k) => t + CX.abs(c) * Math.pow(CX.abs(z), k), 0);
+    for (const z of [new Cx(0.37, 0.71), new Cx(-1.3, 0.4), new Cx(2.1, -1.7), new Cx(12, 0), new Cx(-9, 7)]) { const v = g(z), q = pe(z); if (!v || CX.abs(CX.sub(v, q)) > 1e-7 * (1 + CX.abs(v) + size(z))) throw new E('kein Polynom (oder Grad über ' + (N / 2) + ')'); }
+    if (d > N / 2) throw new E('Grad über ' + (N / 2));
+    if (d === 0) throw new E('konstantes Polynom ≠ 0: keine Nullstellen');
+    const lead = coef[d], mon = coef.slice(0, d + 1).map(c => CX.div(c, lead));
+    const R = 1 + Math.max(...mon.slice(0, d).map(CX.abs)); let zs = Array.from({ length: d }, (_, k) => CX.mul(new Cx(R, 0), CX.pow(new Cx(0.4, 0.9), new Cx(k, 0))));
+    for (let it = 0; it < 800; it++) { let moved = 0;
+      zs = zs.map((z, i) => { let den = new Cx(1, 0); zs.forEach((w, j) => { if (j !== i) den = CX.mul(den, CX.sub(z, w)); });
+        const step = CX.div(pe(z, mon), den); if (!isFinite(step.re) || !isFinite(step.im)) return CX.add(z, new Cx(1e-6, 1e-6)); moved = Math.max(moved, CX.abs(step)); return CX.sub(z, step); });
+      if (moved < 1e-15) break; }
+    // group close roots (a k-fold root comes out as k points about eps^(1/k) apart)
+    const groups = []; zs.forEach(z => { const gr = groups.find(G => CX.abs(CX.sub(G.c, z)) < 2e-3 * (1 + CX.abs(z))); if (gr) { gr.zs.push(z); gr.c = gr.zs.reduce((s, x) => CX.add(s, x), new Cx(0, 0)); gr.c = new Cx(gr.c.re / gr.zs.length, gr.c.im / gr.zs.length); } else groups.push({ c: z, zs: [z] }); });
+    const clean = x => Math.abs(x) < 1e-9 ? 0 : Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : x;
+    const real = coef.every(c => c.im === 0);
+    const roots = groups.map(G => ({ z: new Cx(clean(G.c.re), real && Math.abs(G.c.im) < 1e-6 ? 0 : clean(G.c.im)), m: G.zs.length }))
+      .sort((p, q) => (Math.abs(p.z.im) > 0) - (Math.abs(q.z.im) > 0) || p.z.re - q.z.re || q.z.im - p.z.im);   // real roots first
+    return { coef: coef.slice(0, d + 1), d, lead, roots, real };
+  }
+  // ---------- complex numbers as text ----------
+  const fmc = (x, d) => fmt(x, d ?? 4).replace(/^-/, '−');
+  const cart = z => { const a = +z.re.toPrecision(10), b = +z.im.toPrecision(10), A = fmc(a), B = fmc(Math.abs(b));
+    if (Math.abs(b) < 5e-5 * Math.max(1, Math.abs(a))) return A; const ib = (B === '1' ? '' : B) + 'i';
+    if (Math.abs(a) < 5e-5 * Math.max(1, Math.abs(b))) return (b < 0 ? '−' : '') + ib; return A + (b < 0 ? ' − ' : ' + ') + ib; };
+  const rText = r => { const q = r * r, n = Math.round(q); if (Math.abs(r - Math.round(r)) > 1e-9 && Math.abs(q - n) < 1e-9 && n > 1 && n <= 200) return '√' + n; return fmc(r); };
+  const angText = t => { if (Math.abs(t) < 1e-12) return '0'; const q = t / PI;
+    for (let d = 1; d <= 12; d++) { const n = Math.round(q * d); if (Math.abs(q * d - n) < 1e-9) { const g = (a, b) => b ? g(b, a % b) : a, k = g(Math.abs(n), d), nn = n / k, dd = d / k;
+      return (nn < 0 ? '−' : '') + (Math.abs(nn) === 1 ? '' : Math.abs(nn)) + 'π' + (dd === 1 ? '' : '/' + dd); } }
+    return fmc(t); };
+  const polar = z => { const r = CX.abs(z); if (r < 1e-12) return '0'; const t = CX.arg(z); return (Math.abs(r - 1) < 1e-12 ? '' : rText(r) + '·') + 'e^(i·' + angText(t) + ')'; };
+  const deg = t => fmc(t * 180 / PI, 2) + '°';
+  const cxText = (z, nm = 'z') => cart(z) + '  =  ' + polar(z) + '     |' + nm + '| = ' + rText(CX.abs(z)) + ', arg = ' + angText(CX.arg(z)) + (/π/.test(angText(CX.arg(z))) || CX.abs(z) < 1e-12 ? '' : ' (' + deg(CX.arg(z)) + ')');
+  // worked steps (Rechenweg) for the result rows
+  function polarSteps(z, nm) { const a = z.re, b = z.im, r = CX.abs(z), out = [];
+    out.push(nm + ' = ' + cart(z) + ':  a = ' + fmc(a) + ', b = ' + fmc(b));
+    out.push('|' + nm + '| = √(a² + b²) = √(' + fmc(a * a) + ' + ' + fmc(b * b) + ') = ' + rText(r));
+    if (r < 1e-12) { out.push('für z = 0 ist kein Winkel definiert'); return out; }
+    if (Math.abs(a) < 1e-12) out.push('a = 0:  φ = ' + (b > 0 ? 'π/2' : '−π/2'));
+    else { const t = Math.atan(b / a); out.push('arctan(b/a) = arctan(' + fmc(b / a) + ') = ' + angText(t));
+      if (a < 0) out.push('a < 0 (' + (b >= 0 ? '2.' : '3.') + ' Quadrant):  φ = arctan(b/a) ' + (b >= 0 ? '+ π' : '− π') + ' = ' + angText(CX.arg(z)) + '   (Hauptwert in (−π, π])'); }
+    out.push(nm + ' = ' + polar(z) + ' = ' + rText(r) + '·(cos(' + angText(CX.arg(z)) + ') + i·sin(' + angText(CX.arg(z)) + '))');
+    return out; }
+  function divSteps(p, q) { const c = CX.conj(q), num = CX.mul(p, c), d = q.re * q.re + q.im * q.im;
+    return ['mit dem konjugierten Nenner erweitern: (' + cart(p) + ')/(' + cart(q) + ') · (' + cart(c) + ')/(' + cart(c) + ')',
+      'Zähler: (' + cart(p) + ')(' + cart(c) + ') = ' + cart(num), 'Nenner: |' + cart(q) + '|² = ' + fmc(q.re * q.re) + ' + ' + fmc(q.im * q.im) + ' = ' + fmc(d),
+      '= (' + cart(num) + ')/' + fmc(d) + ' = ' + cart(CX.div(p, q))]; }
+  // for the top operation of a line, when both sides are complex: how it was computed
+  function opSteps(ast) {
+    if (!ast || ast.t !== 'bin') return [];
+    let a, b; try { a = ev(ast.a, {}); b = ev(ast.b, {}); } catch (e) { return []; }
+    if (!isC(a) && !isC(b)) return []; a = cx(a); b = cx(b);
+    if (ast.op !== '^' && (a.im === 0 || b.im === 0)) return [];   // a real factor or divisor needs no worked steps
+    if (ast.op === '/') return divSteps(a, b);
+    if (ast.op === '*') { const p = CX.mul(a, b); return ['ausmultiplizieren mit i² = −1: (' + cart(a) + ')(' + cart(b) + ') = ' + cart(p),
+      'in Polarform: Beträge multiplizieren, Argumente addieren', '|·| = ' + rText(CX.abs(a)) + ' · ' + rText(CX.abs(b)) + ' = ' + rText(CX.abs(p)) + ',  arg = ' + angText(CX.arg(a)) + ' + ' + angText(CX.arg(b)) + ' = ' + angText(CX.arg(a) + CX.arg(b)) + (Math.abs(CX.arg(a) + CX.arg(b) - CX.arg(p)) > 1e-9 ? '  (Hauptwert ' + angText(CX.arg(p)) + ')' : '')]; }
+    if (ast.op === '^' && b.im === 0 && Number.isInteger(b.re)) { const n = b.re, p = CX.pow(a, b);
+      return ['Polarform: ' + cart(a) + ' = ' + polar(a), '(' + polar(a) + ')^' + n + ' = ' + rText(CX.abs(a)) + '^' + n + '·e^(i·' + n + '·' + angText(CX.arg(a)) + ')  (Moivre)', '= ' + polar(p) + ' = ' + cart(p)]; }
+    return [];
+  }
+
   // ---------- view ----------
-  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), ro = document.getElementById('ro');
+  let cv = document.getElementById('cv'), ctx = cv.getContext('2d'); const ro = document.getElementById('ro');
   let W = 0, H = 0;
   const DEF = { cx: 0, cy: 0, sx: 50, sy: 50 };   // center in world coords, pixels per unit
-  const view = { ...DEF };
+  let view = { ...DEF };
   const eqEl = document.getElementById('eq'), piEl = document.getElementById('piAx');
   const X = x => W / 2 + (x - view.cx) * view.sx, Y = y => H / 2 - (y - view.cy) * view.sy;
   const iX = px => view.cx + (px - W / 2) / view.sx, iY = py => view.cy - (py - H / 2) / view.sy;
   function resetView() { const s = Math.max(30, Math.min(W, H) / 12); Object.assign(view, { cx: 0, cy: 0, sx: s, sy: s }); }
-  let raf = 0, mouse = null;
+  let raf = 0, mouse = null, wantFit = false;   // wantFit: fit the view again when the canvas changes size (w-plane appears) until the user moves it
   const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
   new ResizeObserver(() => { const dpr = window.devicePixelRatio || 1, b = cv.getBoundingClientRect(); const first = !W;
     W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (first && !initView) resetView(); redraw(); }).observe(cv);
+    if (first && !initView) { resetView(); wantFit = true; } if (wantFit && P && P.complex) fitView(); redraw(); }).observe(cv);
   // ---------- light / dark (shared with the other widgets, see lib/core.js) ----------
   MW.theme.button(document.getElementById('theme'));
   MW.snap.button(document.getElementById('snap'), () => cv, '2d-plotter');
@@ -408,30 +699,11 @@
     if (!W) return; const C = { fg: MW.css('--fg'), muted: MW.css('--muted'), grid: MW.css('--grid'), line: MW.css('--line'), bg: MW.css('--bg') };
     ctx.clearRect(0, 0, W, H);
     ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    // grid
-    const x0 = iX(0), x1 = iX(W), y0 = iY(H), y1 = iY(0);
-    const usePi = piEl.checked;
-    let stx = usePi ? niceStepPi(90 / view.sx) : niceStep(90 / view.sx), sty = niceStep(70 / view.sy);
-    const minor = (st, n) => st / n;
-    ctx.lineWidth = 1;
-    const vlines = (st, col) => { ctx.strokeStyle = col; ctx.beginPath(); for (let k = Math.ceil(x0 / st); k * st <= x1; k++) { const px = Math.round(X(k * st)) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, H); } ctx.stroke(); };
-    const hlines = (st, col) => { ctx.strokeStyle = col; ctx.beginPath(); for (let k = Math.ceil(y0 / st); k * st <= y1; k++) { const py = Math.round(Y(k * st)) + 0.5; ctx.moveTo(0, py); ctx.lineTo(W, py); } ctx.stroke(); };
-    ctx.globalAlpha = 0.5; vlines(minor(stx, usePi ? 2 : 5), C.grid); hlines(minor(sty, 5), C.grid); ctx.globalAlpha = 1;
-    vlines(stx, C.line); hlines(sty, C.line);
-    // axes
-    const ax = Math.min(Math.max(Y(0), 0), H), ay = Math.min(Math.max(X(0), 0), W);
-    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, ax); ctx.lineTo(W, ax); ctx.moveTo(ay, 0); ctx.lineTo(ay, H); ctx.stroke();
-    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const lblY = ax > H - 18 ? ax - 16 : ax + 4;
-    for (let k = Math.ceil(x0 / stx); k * stx <= x1; k++) { if (k === 0) continue; const v = k * stx, px = X(v); if (px > W - 18 || px < 12) continue;
-      const t = usePi ? piText(v) : tickText(v); halo(t, px, lblY, C.bg); }
-    ctx.textAlign = ay < 30 ? 'left' : 'right'; ctx.textBaseline = 'middle';
-    for (let k = Math.ceil(y0 / sty); k * sty <= y1; k++) { if (k === 0) continue; const v = k * sty, py = Y(v); if (py < 12 || py > H - 12) continue; halo(tickText(v), ay < 30 ? ay + 5 : ay - 5, py, C.bg); }
-    ctx.textAlign = 'right'; ctx.textBaseline = 'top'; halo('0', ay - 4, ax + 4, C.bg);
-    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = C.fg; ctx.fillText('x', W - 6, ax - 4); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('y', ay + 6, 4);
+    const vis = P.lines.filter(r => !r.err && r.col && !hidden.has(r.key));
+    vis.filter(r => r.kind === 'fig' && r.fig === 'menge').forEach(r => drawSet(r, true));   // shaded sets under the grid
+    drawAxes(C, P.complex);
 
     // objects
-    const vis = P.lines.filter(r => !r.err && r.col && !hidden.has(r.key));
     vis.forEach(r => {
       ctx.strokeStyle = r.col; ctx.fillStyle = r.col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if (r.kind === 'graph') plot(fnOf(r));
@@ -447,6 +719,9 @@
         const a = [X(A[0]), Y(A[1])], b = [X(A[0] + w[0]), Y(A[1] + w[1])]; arrow(a, b, 2.4, 11);
         if (r.name) { ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
           halo(r.name, (a[0] + b[0]) / 2 + 6, (a[1] + b[1]) / 2 - 4, C.bg, r.col); ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'; } }
+      else if (r.kind === 'cpt' || (r.kind === 'value' && isC(r.val))) cDot(r.val, r.name || short(r.src), C, r.col);
+      else if (r.kind === 'cvec') cArrow(ZERO, r.val, r.name, C, r.col);
+      else if (r.kind === 'fig') drawFig(r, C);
     });
     // graph labels at the right edge
     ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
@@ -454,7 +729,15 @@
       for (let px = W - 46; px > W * 0.4; px -= 12) { const v = f(iX(px)), py = Y(v); if (isFinite(py) && py > 18 && py < H - 6) { halo(r.name, px, py - 5, C.bg, r.col); break; } } });
     ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     // trace
-    if (mouse && !drag) {
+    hoverZ = null;
+    if (mouse && !drag && P.complex) {
+      const z = new Cx(iX(mouse[0]), iY(mouse[1])), rows = ['z = ' + cart(z)]; hoverZ = z;
+      maps().forEach(m => { const w = m.f(z); rows.push([m.name + '(z)', w ? cart(w) : 'nicht definiert', m.col]); });
+      vis.filter(r => r.kind === 'graph').forEach(r => { const v = fnOf(r)(z.re); rows.push([r.name ? r.name + '(x)' : r.label, isFinite(v) ? fmt(v) : 'nicht definiert', r.col]); });
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(mouse[0], mouse[1], 5, 0, 2 * PI); ctx.stroke();
+      ro.innerHTML = ''; rows.forEach(t => { const s = document.createElement('span'); if (Array.isArray(t)) { s.textContent = t[0] + ' = ' + t[1]; s.style.color = t[2]; } else s.textContent = t; ro.appendChild(s); });
+      ro.style.display = 'block';
+    } else if (mouse && !drag) {
       const x = iX(mouse[0]); const rows = ['x = ' + fmt(x)];
       ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.5; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mouse[0] + 0.5, 0); ctx.lineTo(mouse[0] + 0.5, H); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
       vis.filter(r => r.kind === 'graph').forEach(r => { const v = fnOf(r)(x); rows.push([r.name ? r.name + '(x)' : r.label, isFinite(v) ? fmt(v) : 'nicht definiert', r.col]);
@@ -462,6 +745,181 @@
       ro.innerHTML = ''; rows.forEach(t => { const s = document.createElement('span'); if (Array.isArray(t)) { s.textContent = t[0] + ' = ' + t[1]; s.style.color = t[2]; } else s.textContent = t; ro.appendChild(s); });
       ro.style.display = 'block';
     } else ro.style.display = 'none';
+    draw2();
+  }
+  // ---------- complex drawing ----------
+  const ZERO = new Cx(0, 0), FONT = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', BOLD = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  const short = t => t.length > 18 ? t.slice(0, 17) + '…' : t;
+  const SUP = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+  let hoverZ = null;
+  function label(t, z, C, col, dx = 7, dy = -4) { if (!t) return; ctx.font = BOLD; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; halo(t, X(z.re) + dx, Y(z.im) + dy, C.bg, col); ctx.font = FONT; }
+  function cDot(z, t, C, col, rad = 4.5, ring = false) { const px = X(z.re), py = Y(z.im); if (!isFinite(px + py)) return;
+    ctx.fillStyle = ring ? C.bg : col; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, rad, 0, 2 * PI); ctx.fill(); if (ring) ctx.stroke(); label(t, z, C, col); }
+  function cArrow(a, b, t, C, col, w = 2.4) { ctx.strokeStyle = col; ctx.fillStyle = col; arrow([X(a.re), Y(a.im)], [X(b.re), Y(b.im)], w, 11);
+    if (t) label(t, new Cx((a.re + b.re) / 2, (a.im + b.im) / 2), C, col, 6, -4); }
+  function seg(a, b, col, dash) { ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash(dash ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(X(a.re), Y(a.im)); ctx.lineTo(X(b.re), Y(b.im)); ctx.stroke(); ctx.setLineDash([]); }
+  function circ(m, rad, col, dash, w = 1.4) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash ? [5, 4] : []); ctx.beginPath(); ctx.ellipse(X(m.re), Y(m.im), rad * view.sx, rad * view.sy, 0, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]); }
+  // angle arc around 0 from angle a to b (radians, counter-clockwise positive), radius in px
+  function arc0(a, b, px, col, t, C) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X(0), Y(0), px, px * view.sy / view.sx, 0, -a, -b, b > a); ctx.stroke();
+    if (t) { const m = (a + b) / 2; ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; halo(t, X(0) + (px + 12) * Math.cos(m), Y(0) - (px + 12) * Math.sin(m), C.bg, col); } }
+  // polyline in world coordinates; breaks at undefined points and big jumps
+  function poly(pts, col, w = 2.4, dash) { const lim = Math.max(W, H); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash ? [6, 5] : []); ctx.beginPath(); let pen = false, q0 = null;
+    for (const z of pts) { if (!z) { pen = false; continue; } const q = [X(z.re), Y(z.im)]; if (!isFinite(q[0] + q[1]) || Math.abs(q[0]) > 20 * lim || Math.abs(q[1]) > 20 * lim) { pen = false; continue; }
+      if (pen && Math.hypot(q[0] - q0[0], q[1] - q0[1]) > lim * 0.6) pen = false; pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; q0 = q; }
+    ctx.stroke(); ctx.setLineDash([]); }
+  const mix = (col, a) => { const h = toHex(col); return h + Math.round(a * 255).toString(16).padStart(2, '0'); };
+  // sample points of a bild() curve: on the given range, or over all of ℝ (t = tan u)
+  function curvePts(r, f) { const C0 = r.C, out = [], N = 1600;
+    const at = t => { try { depth = 0; const loc = { t }; if (C0.dom && !C0.dom.every(c => c(loc))) return null; const v = ev(C0.ast, loc); return isC(v) ? v : typeof v === 'number' ? new Cx(v, 0) : Array.isArray(v) ? new Cx(v[0], v[1]) : null; } catch (e) { return null; } };
+    for (let i = 0; i <= N; i++) { const t = r.val.range ? r.val.range[0] + (r.val.range[1] - r.val.range[0]) * i / N : Math.tan(-PI / 2 + PI * (i + 0.5) / (N + 1)) * 2; const z = at(t); out.push(z && f ? f(z) : z); }
+    return out; }
+  function netLines(v, f) { const out = [], n = Math.round(v.R / v.st), M = 240;
+    for (let k = -n; k <= n; k++) { const c = k * v.st, h = [], vv = [];
+      for (let i = 0; i <= M; i++) { const u = -v.R + 2 * v.R * i / M; h.push(f ? f(new Cx(u, c)) : new Cx(u, c)); vv.push(f ? f(new Cx(c, u)) : new Cx(c, u)); }
+      out.push({ h: true, pts: h }, { h: false, pts: vv }); }
+    return out; }
+  // the mappings w = f(z) in the input: bild() and netz() lines
+  function maps() { const seen = new Set(), out = []; P.lines.forEach(r => { if (r.err || r.kind !== 'fig' || hidden.has(r.key) || !(r.fig === 'bild' || r.fig === 'netz') || seen.has(r.fn)) return; seen.add(r.fn); out.push({ name: r.fn, f: r.val.f, col: r.col }); }); return out; }
+  function drawFig(r, C) {
+    const v = r.val, col = r.col;
+    switch (r.fig) {
+      case 'wurzeln': { circ(ZERO, v.rad, mix(col, 0.55), true); if (v.n > 1) poly([...v.roots, v.roots[0]], col, 1.6);
+        cDot(v.c, '', C, col, 4.5, true); v.roots.forEach((z, k) => cDot(z, v.n <= 12 ? 'z' + k : '', C, col, k === 0 ? 6 : 4.5)); break; }
+      case 'potenzen': { poly(v.pts, mix(col, 0.6), 1.6); v.pts.forEach((z, k) => cDot(z, k === 0 ? '1' : k <= 10 ? 'z' + (k > 1 ? SUP(k) : '') : '', C, col, k === 1 ? 6 : 4)); break; }
+      case 'summe': { const s2 = v.res; cArrow(ZERO, v.z, 'z', C, mix(col, 0.7), 2); cArrow(ZERO, v.w, 'w', C, mix(col, 0.7), 2);
+        seg(v.z, s2, col, true); seg(v.w, s2, col, true); cArrow(ZERO, s2, 'z + w', C, col, 2.8); break; }
+      case 'produkt': { const p = v.res, az = CX.arg(v.z), aw = CX.arg(v.w);
+        cArrow(ZERO, v.z, 'z', C, mix(col, 0.7), 2); cArrow(ZERO, v.w, 'w', C, mix(col, 0.7), 2); cArrow(ZERO, p, 'z·w', C, col, 2.8);
+        arc0(0, az, 26, mix(col, 0.8), 'arg z', C); arc0(az, az + aw, 44, col, 'arg w', C); break; }
+      case 'kehrwert': { circ(ZERO, 1, mix(col, 0.5), true); cArrow(ZERO, v.z, 'z', C, mix(col, 0.7), 2); seg(v.z, v.bar, mix(col, 0.6), true);
+        cDot(v.bar, 'z̄', C, mix(col, 0.8), 4, true); cArrow(ZERO, v.res, '1/z', C, col, 2.8); break; }
+      case 'einheitskreis': { circ(ZERO, 1, col, false, 2); if (v.phi === null) break; const z = CX.polar(1, v.phi);
+        seg(ZERO, z, col); seg(z, new Cx(z.re, 0), mix(col, 0.7), true); seg(z, new Cx(0, z.im), mix(col, 0.7), true);
+        arc0(0, v.phi, 24, col, 'φ', C); cDot(z, 'e^(iφ)', C, col, 5);
+        ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; halo('cos φ', X(z.re), Y(0) + 16, C.bg, col);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; halo('sin φ', X(0) - 8, Y(z.im), C.bg, col); break; }
+      case 'kreis': circ(v.m, v.rad, col, false, 2.2); break;
+      case 'nullstellen': { if (v.real) v.roots.forEach(o => { if (o.z.im > 0) seg(o.z, CX.conj(o.z), mix(col, 0.6), true); });
+        v.roots.forEach((o, k) => cDot(o.z, 'z' + (k + 1) + (o.m > 1 ? ' (' + o.m + '×)' : ''), C, col, 5.5)); break; }
+      case 'bild': if (v.curve) poly(curvePts(r), mix(col, 0.75), 2, true); else cDot(v.z, '', C, col, 6, true); break;
+      case 'netz': netLines(v).forEach(L => poly(L.pts, mix(col, L.h ? 0.85 : 0.45), 1.3)); break;
+      case 'menge': drawSet(r, false); break;
+    }
+  }
+  // a set from conditions: inequalities are shaded (under the grid), equations drawn as curves (marching squares)
+  function drawSet(r, under) {
+    const cs = r.conds, ineq = cs.filter(c => !c.eq), eqs = cs.filter(c => c.eq), cell = 4, nx = Math.ceil(W / cell) + 1, ny = Math.ceil(H / cell) + 1;
+    const loc = (px, py) => { const x = iX(px), y = iY(py); return { z: new Cx(x, y), x, y }; };
+    const inside = L => { try { depth = 0; return ineq.every(c => c.c(L)); } catch (e) { return false; } };
+    if (under) { if (!ineq.length || eqs.length) { if (!ineq.length) return; }
+      const oc = document.createElement('canvas'); oc.width = nx; oc.height = ny; const ox = oc.getContext('2d'), img = ox.createImageData(nx, ny);
+      const h = toHex(r.col), rgb = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (inside(loc(i * cell, j * cell))) { const o = (j * nx + i) * 4; img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = eqs.length ? 40 : 70; }
+      ox.putImageData(img, 0, 0); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(oc, 0, 0, nx, ny, -cell / 2, -cell / 2, nx * cell, ny * cell); ctx.restore(); return; }
+    // boundary lines of the inequalities are part of the picture too: draw them as curves lhs − rhs = 0
+    ctx.strokeStyle = r.col; ctx.lineWidth = 2.4; ctx.beginPath();
+    eqs.forEach(c => {
+      const g = new Float64Array(nx * ny);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let v; try { depth = 0; v = c.g(loc(i * cell, j * cell)); } catch (e) { v = NaN; } g[j * nx + i] = typeof v === 'number' ? v : NaN; }
+      const ok = v => isFinite(v) && Math.abs(v) < 1e4;
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const a = g[j * nx + i], b = g[j * nx + i + 1], d = g[(j + 1) * nx + i], e = g[(j + 1) * nx + i + 1];
+        if (!(ok(a) && ok(b) && ok(d) && ok(e))) continue;
+        const ps = [], x0 = i * cell, y0 = j * cell, cut = (p, q) => p === q ? 0.5 : p / (p - q);
+        if ((a < 0) !== (b < 0)) ps.push([x0 + cell * cut(a, b), y0]);
+        if ((b < 0) !== (e < 0)) ps.push([x0 + cell, y0 + cell * cut(b, e)]);
+        if ((d < 0) !== (e < 0)) ps.push([x0 + cell * cut(d, e), y0 + cell]);
+        if ((a < 0) !== (d < 0)) ps.push([x0, y0 + cell * cut(a, d)]);
+        if (ps.length < 2) { if (a === 0 && b === 0) { ps.push([x0, y0], [x0 + cell, y0]); } else continue; }
+        for (let k = 0; k + 1 < ps.length; k += 2) { const m = [(ps[k][0] + ps[k + 1][0]) / 2, (ps[k][1] + ps[k + 1][1]) / 2];
+          if (ineq.length && !inside(loc(m[0], m[1]))) continue; ctx.moveTo(ps[k][0], ps[k][1]); ctx.lineTo(ps[k + 1][0], ps[k + 1][1]); }
+      }
+    });
+    ctx.stroke();
+  }
+  // ---------- second plane (w-plane) for bild() and netz() ----------
+  const P2 = { cv: document.getElementById('cv2'), W: 0, H: 0, view: { cx: 0, cy: 0, sx: 50, sy: 50 }, on: false, fitted: false };
+  P2.ctx = P2.cv.getContext('2d');
+  function onPlane(pl, fn) { const sv = { cv, ctx, W, H, view }; cv = pl.cv; ctx = pl.ctx; W = pl.W; H = pl.H; view = pl.view;
+    try { return fn(); } finally { ({ cv, ctx, W, H, view } = sv); } }
+  function draw2() {
+    const on = P && P.lines.some(r => !r.err && r.kind === 'fig' && (r.fig === 'bild' || r.fig === 'netz') && !hidden.has(r.key));
+    if (on !== P2.on) { P2.on = on; document.getElementById('stage2').hidden = !on; document.getElementById('stages').classList.toggle('two', on); document.getElementById('tag1').hidden = !on; }
+    if (!on || !P2.W) return;
+    // new mapping lines: fit the w-plane again (a slider in them keeps the view)
+    const sig = P.lines.filter(r => r.kind === 'fig' && (r.fig === 'bild' || r.fig === 'netz')).map(r => r.src).join('|');
+    if (sig !== P2.sig) { if (P2.sig !== undefined) P2.fitted = false; P2.sig = sig; }
+    if (!P2.fitted) fit2();
+    onPlane(P2, () => {
+      const C = { fg: MW.css('--fg'), muted: MW.css('--muted'), grid: MW.css('--grid'), line: MW.css('--line'), bg: MW.css('--bg') };
+      ctx.clearRect(0, 0, W, H); ctx.font = FONT; drawAxes(C, true);
+      P.lines.forEach(r => { if (r.err || r.kind !== 'fig' || hidden.has(r.key) || !r.col) return; const v = r.val;
+        if (r.fig === 'netz') netLines(v, v.f).forEach(L => poly(L.pts, mix(r.col, L.h ? 0.85 : 0.45), 1.3));
+        else if (r.fig === 'bild') { if (v.curve) poly(curvePts(r, v.f), r.col, 2.6); else cDot(v.w, r.fn + '(' + (r.ast.t === 'var' ? r.ast.v : 'z') + ')', C, r.col, 5.5); } });
+      if (hoverZ) maps().forEach(m => { const w = m.f(hoverZ); if (w) { ctx.strokeStyle = m.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(w.re), Y(w.im), 6, 0, 2 * PI); ctx.stroke(); label(m.name + '(z)', w, C, m.col, 8, -6); } });
+    });
+  }
+  // fit the z-plane to the complex objects (examples, reset)
+  function fitView() { const pts = [ZERO], add = z => z && isFinite(z.re) && isFinite(z.im) && pts.push(z), box = (m, r) => { add(new Cx(m.re - r, m.im - r)); add(new Cx(m.re + r, m.im + r)); };
+    P.lines.forEach(r => { if (r.err || hidden.has(r.key)) return; const v = r.val;
+      if (isC(v)) add(v);
+      else if (r.kind === 'curve') { const f = vecOf(r); for (let i = 0; i <= 200; i++) { const q = f(r.range[0] + (r.range[1] - r.range[0]) * i / 200); if (q) add(new Cx(q[0], q[1])); } }
+      else if (r.kind === 'fig') switch (r.fig) {
+        case 'wurzeln': v.roots.forEach(add); add(v.c); break; case 'potenzen': v.pts.forEach(add); break;
+        case 'summe': case 'produkt': add(v.z); add(v.w); add(v.res); break; case 'kehrwert': add(v.z); add(v.res); add(v.bar); box(ZERO, 1); break;
+        case 'einheitskreis': box(ZERO, 1); break; case 'kreis': box(v.m, v.rad); break; case 'nullstellen': v.roots.forEach(o => add(o.z)); break;
+        case 'netz': box(ZERO, v.R); break; case 'bild': if (v.curve && v.range) curvePts(r).forEach(add); else if (!v.curve) add(v.z); else box(ZERO, 2); break;
+        case 'menge': box(ZERO, 2.5); break; } });
+    if (pts.length < 2 || !W) return false;
+    const xs = pts.map(z => z.re), ys = pts.map(z => z.im), lo = [Math.min(...xs), Math.min(...ys)], hi = [Math.max(...xs), Math.max(...ys)];
+    const span = Math.max(hi[0] - lo[0], hi[1] - lo[1], 2) * 1.3, sc = Math.min(W, H) / span;
+    Object.assign(view, { cx: (lo[0] + hi[0]) / 2, cy: (lo[1] + hi[1]) / 2, sx: sc, sy: sc }); eqEl.checked = true; return true; }
+  // fit the w-plane to the images (robust: ignore the farthest few percent)
+  function fit2() { const pts = [];
+    P.lines.forEach(r => { if (r.err || r.kind !== 'fig' || hidden.has(r.key)) return; const v = r.val;
+      if (r.fig === 'netz') netLines(v, v.f).forEach(L => L.pts.forEach(z => z && pts.push(z)));
+      else if (r.fig === 'bild') { if (!v.curve) { pts.push(v.w); return; } const pre = curvePts(r), x0 = iX(0), x1 = iX(W), y0 = iY(H), y1 = iY(0);
+        pre.forEach(z => { if (z && (v.range || (z.re >= x0 && z.re <= x1 && z.im >= y0 && z.im <= y1))) { const w = v.f(z); if (w) pts.push(w); } }); } });
+    const ok = pts.filter(z => isFinite(z.re) && isFinite(z.im)); if (!ok.length || !P2.W) return;
+    const q = (arr, p) => { const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.round(p * (a.length - 1))))]; };
+    const xs = ok.map(z => z.re), ys = ok.map(z => z.im), lo = [q(xs, 0.02), q(ys, 0.02)], hi = [q(xs, 0.98), q(ys, 0.98)];
+    const w = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 1.25, s2 = Math.min(P2.W, P2.H) / w;
+    Object.assign(P2.view, { cx: (lo[0] + hi[0]) / 2, cy: (lo[1] + hi[1]) / 2, sx: s2, sy: s2 }); P2.fitted = true; }
+  new ResizeObserver(() => { const dpr = window.devicePixelRatio || 1, b = P2.cv.getBoundingClientRect(); if (!b.width) return;
+    P2.W = b.width; P2.H = b.height; P2.cv.width = Math.round(P2.W * dpr); P2.cv.height = Math.round(P2.H * dpr); P2.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw(); }).observe(P2.cv);
+  (() => { let d2 = null; const c2 = P2.cv, pos2 = e => { const b = c2.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const zoom2 = (px, py, k) => { const V = P2.view, wx = V.cx + (px - P2.W / 2) / V.sx, wy = V.cy - (py - P2.H / 2) / V.sy; V.sx = clampS(V.sx * k); V.sy = V.sx; V.cx = wx - (px - P2.W / 2) / V.sx; V.cy = wy + (py - P2.H / 2) / V.sy; redraw(); saveSoon(); };
+    c2.style.touchAction = 'none';
+    c2.addEventListener('pointerdown', e => { const p = pos2(e); d2 = { p, cx: P2.view.cx, cy: P2.view.cy }; c2.setPointerCapture(e.pointerId); });
+    c2.addEventListener('pointermove', e => { if (!d2) return; const p = pos2(e); P2.view.cx = d2.cx - (p[0] - d2.p[0]) / P2.view.sx; P2.view.cy = d2.cy + (p[1] - d2.p[1]) / P2.view.sy; redraw(); });
+    const up2 = () => { if (d2) saveSoon(); d2 = null; }; c2.addEventListener('pointerup', up2); c2.addEventListener('pointercancel', up2);
+    c2.addEventListener('wheel', e => { e.preventDefault(); const p = pos2(e), d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; zoom2(p[0], p[1], Math.exp(-d * (e.deltaMode ? 0.05 : 0.0015))); }, { passive: false });
+    document.getElementById('zin2').addEventListener('click', () => zoom2(P2.W / 2, P2.H / 2, 1.4));
+    document.getElementById('zout2').addEventListener('click', () => zoom2(P2.W / 2, P2.H / 2, 1 / 1.4));
+    document.getElementById('fit2').addEventListener('click', () => { fit2(); redraw(); saveSoon(); }); })();
+  // grid, axes and tick labels of the current plane; cplx: Re/Im axes with i on the imaginary axis
+  function drawAxes(C, cplx) {
+    // grid
+    const x0 = iX(0), x1 = iX(W), y0 = iY(H), y1 = iY(0);
+    const usePi = piEl.checked && !cplx;
+    let stx = usePi ? niceStepPi(90 / view.sx) : niceStep(90 / view.sx), sty = niceStep(70 / view.sy);
+    const minor = (st, n) => st / n;
+    ctx.lineWidth = 1;
+    const vlines = (st, col) => { ctx.strokeStyle = col; ctx.beginPath(); for (let k = Math.ceil(x0 / st); k * st <= x1; k++) { const px = Math.round(X(k * st)) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, H); } ctx.stroke(); };
+    const hlines = (st, col) => { ctx.strokeStyle = col; ctx.beginPath(); for (let k = Math.ceil(y0 / st); k * st <= y1; k++) { const py = Math.round(Y(k * st)) + 0.5; ctx.moveTo(0, py); ctx.lineTo(W, py); } ctx.stroke(); };
+    ctx.globalAlpha = 0.5; vlines(minor(stx, usePi ? 2 : 5), C.grid); hlines(minor(sty, 5), C.grid); ctx.globalAlpha = 1;
+    vlines(stx, C.line); hlines(sty, C.line);
+    // axes
+    const ax = Math.min(Math.max(Y(0), 0), H), ay = Math.min(Math.max(X(0), 0), W);
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, ax); ctx.lineTo(W, ax); ctx.moveTo(ay, 0); ctx.lineTo(ay, H); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const lblY = ax > H - 18 ? ax - 16 : ax + 4;
+    for (let k = Math.ceil(x0 / stx); k * stx <= x1; k++) { if (k === 0) continue; const v = k * stx, px = X(v); if (px > W - 18 || px < 12) continue;
+      const t = usePi ? piText(v) : tickText(v); halo(t, px, lblY, C.bg); }
+    ctx.textAlign = ay < 30 ? 'left' : 'right'; ctx.textBaseline = 'middle';
+    for (let k = Math.ceil(y0 / sty); k * sty <= y1; k++) { if (k === 0) continue; const v = k * sty, py = Y(v); if (py < 12 || py > H - 12) continue; halo(tickText(v) + (cplx ? 'i' : ''), ay < 30 ? ay + 5 : ay - 5, py, C.bg); }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top'; halo('0', ay - 4, ax + 4, C.bg);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = C.fg; ctx.fillText(cplx ? 'Re' : 'x', W - 6, ax - 4); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(cplx ? 'Im' : 'y', ay + 6, 4);
   }
   function halo(t, x, y, bg, col) { ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = bg; ctx.strokeText(t, x, y); ctx.restore(); if (col) { ctx.save(); ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore(); } else ctx.fillText(t, x, y); }
   function niceStepPi(raw) { const u = raw / PI; const cands = [1 / 12, 1 / 6, 1 / 4, 1 / 2, 1, 2, 4, 5, 10, 20, 50, 100]; for (const c of cands) if (c >= u) return c * PI; return niceStep(u) * PI; }
@@ -547,7 +1005,7 @@
   }
   function setCursor(p, touch) { if (touch) return; const a = drag && drag.axis ? drag.axis : !drag && p ? axisAt(p) : null;
     cv.style.cursor = a === 'x' ? 'ew-resize' : a === 'y' ? 'ns-resize' : drag && drag.moved ? 'grabbing' : 'crosshair'; }
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = pos(e), touch = e.pointerType !== 'mouse'; ptrs.set(e.pointerId, p);
+  cv.addEventListener('pointerdown', e => { wantFit = false; cv.setPointerCapture(e.pointerId); const p = pos(e), touch = e.pointerType !== 'mouse'; ptrs.set(e.pointerId, p);
     if (ptrs.size === 1) {
       const axis = axisAt(p, touch);
       drag = { p, cx: view.cx, cy: view.cy, sx: view.sx, sy: view.sy, moved: false, axis };
@@ -587,7 +1045,7 @@
   function zoomAt(px, py, k) { const wx = iX(px), wy = iY(py);
     view.sx = clampS(view.sx * k); view.sy = clampS(view.sy * k);
     view.cx = wx - (px - W / 2) / view.sx; view.cy = wy + (py - H / 2) / view.sy; redraw(); saveSoon(); }
-  cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e);
+  cv.addEventListener('wheel', e => { e.preventDefault(); wantFit = false; const p = pos(e);
     // Shift + wheel arrives as horizontal scrolling in most browsers, so take whichever delta is set
     const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX, k = Math.exp(-d * (e.deltaMode ? 0.05 : 0.0015));
     const axis = e.shiftKey ? 'x' : e.altKey ? 'y' : e.ctrlKey ? null : axisAt(p);
@@ -595,7 +1053,7 @@
   document.getElementById('zin').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.4));
   document.getElementById('zout').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.4));
   document.querySelectorAll('[data-ax]').forEach(b => b.addEventListener('click', () => { const a = b.dataset.ax; scaleAxis(a, +b.dataset.k, anchor(a)); }));
-  document.getElementById('reset').addEventListener('click', () => { resetView(); eqEl.checked = true; redraw(); saveSoon(); });
+  document.getElementById('reset').addEventListener('click', () => { resetView(); eqEl.checked = true; if (P.complex) { fitView(); wantFit = true; } P2.fitted = false; redraw(); saveSoon(); });
   eqEl.addEventListener('change', () => { if (eqEl.checked) { const c = [iX(W / 2), iY(H / 2)]; view.sy = view.sx; view.cx = c[0]; view.cy = c[1]; } redraw(); saveSoon(); });
   piEl.addEventListener('change', () => { redraw(); saveSoon(); });
 
@@ -610,8 +1068,8 @@
     P = run(srcEl.value); evaluate();
     let k = 0;
     P.lines.forEach(r => { r.key = r.name || ('#' + (r.kind === 'graph' ? 'g' + r.anon : r.no));
-      if (!r.err && ['graph', 'point', 'vector', 'vline', 'curve', 'field', 'arrow'].includes(r.kind)) { r.col = colors[r.key] || MW.css(PALETTE[k % PALETTE.length]); k++; } });
-    renderRows(); renderSliders(); save(); redraw();
+      if (!r.err && (['graph', 'point', 'vector', 'vline', 'curve', 'field', 'arrow', 'cpt', 'cvec', 'fig'].includes(r.kind) || (r.kind === 'value' && isC(r.val)))) { r.col = colors[r.key] || MW.css(PALETTE[k % PALETTE.length]); k++; } });
+    renderRows(); renderSliders(); bk.sync(); bk.results(); anim.sync(); save(); redraw();
   }
   function soft() { evaluate(); updateRows(); redraw(); }
   function valText(r) {
@@ -627,9 +1085,58 @@
       case 'point': return (r.name ? r.name + ' = ' : '') + '(' + r.val.map(fmt).join(', ') + ')';
       case 'slider': return r.name + ' = ' + fmt(r.val) + '   (Regler)';
       case 'const': return r.name + ' = ' + fmt(r.val);
-      case 'value': return r.src + ' = ' + (Array.isArray(r.val) ? '(' + r.val.map(fmt).join(', ') + ')' : fmt(r.val));
+      case 'value': return r.src + ' = ' + (isC(r.val) ? cxText(r.val) : Array.isArray(r.val) ? '(' + r.val.map(fmt).join(', ') + ')' : fmt(r.val));
+      case 'cpt': case 'cvec': return r.name + ' = ' + cxText(r.val, r.name);
+      case 'cfn': return r.src + '   (komplexe Funktion, für bild, netz, nullstellen)';
+      case 'fig': return figText(r);
     }
     return r.src;
+  }
+  function figText(r) {
+    const v = r.val, L = [];
+    switch (r.fig) {
+      case 'wurzeln': L.push('wurzeln: z' + SUP(v.n) + ' = ' + cart(v.c) + ' hat ' + v.n + ' Lösung' + (v.n > 1 ? 'en' : '') + ' auf dem Kreis |z| = ' + rText(v.rad) + (v.n > 2 ? ' (regelmässiges ' + v.n + '-Eck)' : ''));
+        v.roots.slice(0, 12).forEach((z, k) => L.push('  z' + k + ' = ' + polar(z) + ' = ' + cart(z) + (k === 0 ? '   (Hauptwert)' : ''))); if (v.n > 12) L.push('  …'); break;
+      case 'potenzen': L.push('potenzen: z = ' + cart(v.z) + ' = ' + polar(v.z)); v.pts.slice(2, 10).forEach((z, k) => L.push('  z' + SUP(k + 2) + ' = ' + cart(z) + ' = ' + polar(z))); if (v.n > 9) L.push('  …'); break;
+      case 'summe': L.push('z + w = ' + cart(v.z) + ' + (' + cart(v.w) + ') = ' + cart(v.res) + '   (Parallelogramm)'); break;
+      case 'produkt': L.push('z · w = ' + cart(v.res) + ' = ' + polar(v.res) + '   (Drehstreckung: |z·w| = |z|·|w|, arg(z·w) = arg z + arg w)'); break;
+      case 'kehrwert': L.push('1/z = z̄/|z|² = ' + cart(v.res) + ' = ' + polar(v.res) + '   |1/z| = 1/|z| = ' + rText(1 / CX.abs(v.z))); break;
+      case 'einheitskreis': L.push('Einheitskreis |z| = 1' + (v.phi === null ? '' : ':  e^(iφ) = cos φ + i·sin φ = ' + cart(CX.polar(1, v.phi)) + '  (φ = ' + angText(v.phi) + ')')); break;
+      case 'kreis': L.push('Kreis um ' + cart(v.m) + ' mit Radius ' + rText(v.rad)); break;
+      case 'nullstellen': L.push('Nullstellen (Grad ' + v.d + (v.real ? ', reelle Koeffizienten: nicht reelle Nullstellen in Paaren z, z̄' : '') + '):');
+        v.roots.forEach((o, k) => L.push('  z' + (k + 1) + ' = ' + cart(o.z) + (o.m > 1 ? '   (' + o.m + '-fach)' : '') + (Math.abs(o.z.im) > 1e-12 ? '  = ' + polar(o.z) : '')));
+        L.push('  Linearfaktoren: ' + factorText(v)); break;
+      case 'bild': L.push(v.curve ? 'Bild der Kurve ' + r.src.replace(/^.*?bild\s*\(\s*[^,]+,\s*/, '').replace(/\)\s*$/, '') + ' unter w = ' + r.fn + '(z)' + (v.range ? '' : ', t von −∞ bis ∞') + '  (gestrichelt: Urbild)'
+        : r.fn + '(' + cart(v.z) + ') = ' + cart(v.w) + ' = ' + polar(v.w)); break;
+      case 'netz': L.push('Koordinatennetz |Re z|, |Im z| ≤ ' + fmt(v.R) + ' (Abstand ' + fmt(v.st) + ') und sein Bild unter w = ' + r.fn + '(z); waagrechte Linien kräftig, senkrechte blass'); break;
+      case 'menge': L.push('Menge: ' + r.src.replace(/^.*?menge\s*\(/, '').replace(/\)\s*$/, '') + (r.conds.some(c => c.eq) ? '   (Gleichungen als Linie' + (r.conds.some(c => !c.eq) ? ', Ungleichungen schraffiert)' : ')') : '   (schraffiert)')); break;
+    }
+    return (r.name ? r.name + ' = ' : '') + L.join('\n');
+  }
+  // p(z) = a (z − z1)^m (z − z2) …
+  function factorText(v) { const lead = cart(v.lead); return (lead === '1' ? '' : (/[+−] /.test(lead) ? '(' + lead + ')' : lead) + '·') + v.roots.map(o => {
+    const z = cart(o.z), f = z === '0' ? 'z' : '(z ' + (/^−/.test(z) && !/ [+−] /.test(z) ? '+ ' + z.slice(1) : '− ' + (/ [+−] /.test(z) ? '(' + z + ')' : z)) + ')'; return f + (o.m > 1 ? SUP(o.m) : ''); }).join(''); }
+  // Rechenweg under a result row
+  function stepsOf(r) {
+    if (r.err) return [];
+    if (r.kind === 'cpt' || r.kind === 'cvec' || (r.kind === 'value' && isC(r.val))) { const ast = r.name ? P.consts[r.name] : r.ast;
+      return [...opSteps(ast), ...(opSteps(ast).length ? [''] : []), ...polarSteps(r.val, r.name || 'z')]; }
+    if (r.kind !== 'fig') return [];
+    const v = r.val;
+    switch (r.fig) {
+      case 'wurzeln': return ['1. Polarform von c: ' + cart(v.c) + ' = ' + polar(v.c), '   (beliebig viele Darstellungen: Winkel + 2πk)',
+        '2. z = r·e^(iφ) einsetzen: rⁿ·e^(inφ) = |c|·e^(i(arg c + 2πk))', '3. r = |c|^(1/n) = ' + rText(v.rad) + ',  φ_k = (arg c + 2πk)/n = (' + angText(CX.arg(v.c)) + ' + 2πk)/' + v.n + ',  k = 0, …, ' + (v.n - 1),
+        '4. k ≥ n gibt keine neuen Lösungen: die ' + v.n + ' Lösungen liegen gleichmässig verteilt (Winkelabstand 2π/' + v.n + ')'];
+      case 'kehrwert': return divSteps(new Cx(1, 0), v.z);
+      case 'produkt': return ['ausmultiplizieren mit i² = −1: z·w = (' + cart(v.z) + ')(' + cart(v.w) + ') = ' + cart(v.res), '|z·w| = ' + rText(CX.abs(v.z)) + ' · ' + rText(CX.abs(v.w)) + ' = ' + rText(CX.abs(v.res)), 'arg z + arg w = ' + angText(CX.arg(v.z)) + ' + ' + angText(CX.arg(v.w)) + ' = ' + angText(CX.arg(v.z) + CX.arg(v.w))];
+      case 'potenzen': return ['z = ' + polar(v.z) + ',  zᵏ = ' + rText(CX.abs(v.z)) + 'ᵏ·e^(i·k·' + angText(CX.arg(v.z)) + ')  (Moivre)', 'jede Potenz dreht um arg z weiter und streckt um |z|' + (Math.abs(CX.abs(v.z) - 1) < 1e-9 ? ' = 1: alle Punkte auf dem Einheitskreis' : CX.abs(v.z) > 1 ? ' > 1: Spirale nach aussen' : ' < 1: Spirale nach innen')];
+      case 'nullstellen': { if (!v.real) return ['komplexe Koeffizienten: die Nullstellen müssen nicht in Paaren z, z̄ auftreten']; const L = ['Als charakteristisches Polynom einer DGL (Ansatz y = e^(αx)) gehören dazu die reellen Basislösungen:'];
+        v.roots.forEach(o => { if (o.z.im < -1e-12) return; const a = fmc(o.z.re), b = fmc(Math.abs(o.z.im)), ex = o.z.re === 0 ? '' : 'e^(' + (a === '1' ? '' : a) + 'x)';
+          for (let j = 0; j < o.m; j++) { const xp = j === 0 ? '' : j === 1 ? 'x·' : 'x' + SUP(j) + '·';
+            if (Math.abs(o.z.im) < 1e-12) L.push('  ' + xp + (ex || '1')); else L.push('  ' + xp + (ex ? ex + '·' : '') + 'cos(' + (b === '1' ? '' : b) + 'x),  ' + xp + (ex ? ex + '·' : '') + 'sin(' + (b === '1' ? '' : b) + 'x)'); } });
+        return L; }
+    }
+    return [];
   }
   let rowEls = {};
   function renderRows() {
@@ -645,10 +1152,15 @@
         d.appendChild(cb); d.appendChild(col);
       }
       d.appendChild(elm('span', 'no', r.no)); const v = elm('span', 'v', valText(r)); d.appendChild(v);
-      rowEls[r.no] = { d, v, r }; resEl.appendChild(d);
+      const rw = elm('details', 'rw'), rs = elm('summary', '', 'Rechenweg'), rb = elm('div'); rw.appendChild(rs); rw.appendChild(rb);
+      const st = stepsOf(r); rb.textContent = st.join('\n'); rw.hidden = !st.length; if (openSteps.has(r.key)) rw.open = true;
+      rw.addEventListener('toggle', () => { rw.open ? openSteps.add(r.key) : openSteps.delete(r.key); }); d.appendChild(rw);
+      rowEls[r.no] = { d, v, r, rw, rb }; resEl.appendChild(d);
     });
   }
-  function updateRows() { P.lines.forEach(r => { const o = rowEls[r.no]; if (!o) return; o.v.textContent = valText(r); o.d.classList.toggle('err', !!r.err); }); }
+  function updateRows() { P.lines.forEach(r => { const o = rowEls[r.no]; if (!o) return; o.v.textContent = valText(r); o.d.classList.toggle('err', !!r.err);
+    if (o.rw.open || o.rw.hidden !== !stepsOf(r).length) { const st = stepsOf(r); o.rb.textContent = st.join('\n'); o.rw.hidden = !st.length; } }); bk.results(); }
+  const openSteps = new Set();
   function renderSliders() {
     const key = Object.entries(P.sl).map(([n, s]) => n + s.sig).join('|');
     if (key === sliderKey) { for (const [n, s] of Object.entries(P.sl)) sliderUI[n] && sliderUI[n].set(s.value); return; }
@@ -675,6 +1187,439 @@
         sliderUI[n] && sliderUI[n].set(s.value); }
       if (any) { soft(); tickRaf = requestAnimationFrame(step); } };
     tickRaf = requestAnimationFrame(step); }
+
+  // ---------- animation and GIF export ----------
+  // GIF89a encoder: one global palette (median cut over all frames), LZW per frame, endless loop
+  function gifEncode(frames, w, h, delayCs, matte) {
+    // transparent: alpha < 64 becomes the transparent index 255; the rest is mixed onto the matte colour (GIF has no partial alpha)
+    if (matte) for (const f of frames) for (let i = 0; i < f.length; i += 4) { const a = f[i + 3];
+      if (a < 64) { f[i + 3] = 0; continue; } const k = a / 255; for (let c = 0; c < 3; c++) f[i + c] = Math.round(f[i + c] * k + matte[c] * (1 - k)); f[i + 3] = 255; }
+    const hist = new Uint32Array(32768);
+    for (const f of frames) for (let i = 0; i < f.length; i += 4) if (f[i + 3]) hist[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)]++;
+    const cols = []; for (let c = 0; c < 32768; c++) if (hist[c]) cols.push(c);
+    const ch = (c, k) => (c >> (10 - 5 * k)) & 31;
+    let boxes = [cols];
+    const span = b => { let r = 0, ax = 0; for (let k = 0; k < 3; k++) { let lo = 31, hi = 0; for (const c of b) { const v = ch(c, k); if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo > r) { r = hi - lo; ax = k; } } return [r, ax]; };
+    while (boxes.length < (matte ? 255 : 256)) {
+      let bi = -1, best = 0, bax = 0;
+      boxes.forEach((b, i) => { if (b.length < 2) return; const [r, ax] = span(b); let n = 0; for (const c of b) n += hist[c]; const sc = r * Math.sqrt(n); if (sc > best) { best = sc; bi = i; bax = ax; } });
+      if (bi < 0) break;
+      const b = boxes[bi].sort((p, q) => ch(p, bax) - ch(q, bax)); let tot = 0; for (const c of b) tot += hist[c];
+      let acc = 0, cut = 1; for (let i = 0; i < b.length - 1; i++) { acc += hist[b[i]]; if (acc >= tot / 2) { cut = i + 1; break; } cut = i + 1; }
+      boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut));
+    }
+    const pal = boxes.map(b => { let n = 0, r = 0, g = 0, bl = 0; for (const c of b) { const m = hist[c]; n += m; r += m * (ch(c, 0) * 8 + 4); g += m * (ch(c, 1) * 8 + 4); bl += m * (ch(c, 2) * 8 + 4); } return [r / n, g / n, bl / n].map(Math.round); });
+    while (pal.length < 256) pal.push([0, 0, 0]);
+    const map = new Uint8Array(32768);
+    for (const c of cols) { const r = ch(c, 0) * 8 + 4, g = ch(c, 1) * 8 + 4, b = ch(c, 2) * 8 + 4; let bd = 1e9, bi = 0;
+      for (let i = 0; i < pal.length; i++) { const p = pal[i], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < bd) { bd = d; bi = i; } } map[c] = bi; }
+    const out = []; let buf = [];
+    const B = (...a) => { for (const x of a) buf.push(x & 255); }, W16 = x => B(x, x >> 8);
+    const flush = () => { out.push(new Uint8Array(buf)); buf = []; };
+    B(...[...'GIF89a'].map(c => c.charCodeAt(0))); W16(w); W16(h); B(0xF7, 0, 0);
+    pal.forEach(p => B(...p));
+    B(0x21, 0xFF, 11, ...[...'NETSCAPE2.0'].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);
+    const stamp = new Int32Array(4096 * 256), code = new Int16Array(4096 * 256); let gen = 0;
+    const idx = new Uint8Array(w * h);
+    for (const f of frames) {
+      for (let i = 0, j = 0; j < idx.length; i += 4, j++) idx[j] = matte && !f[i + 3] ? 255 : map[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)];
+      B(0x21, 0xF9, 4, matte ? 0x09 : 0, delayCs & 255, delayCs >> 8, matte ? 255 : 0, 0); B(0x2C); W16(0); W16(0); W16(w); W16(h); B(0, 8);
+      // LZW, min code size 8
+      const bytes = []; let cur = 0, nb = 0, size = 9, next = 258; gen++;
+      const emit = c => { cur |= c << nb; nb += size; while (nb >= 8) { bytes.push(cur & 255); cur >>>= 8; nb -= 8; } };
+      emit(256); let pre = idx[0];
+      for (let i = 1; i < idx.length; i++) { const k = idx[i], key = pre * 256 + k;
+        if (stamp[key] === gen) { pre = code[key]; continue; }
+        emit(pre);
+        if (next === 4096) { emit(256); size = 9; next = 258; gen++; }
+        else { if (next >= (1 << size)) size++; stamp[key] = gen; code[key] = next++; }
+        pre = k; }
+      emit(pre); emit(257); if (nb > 0) bytes.push(cur & 255);
+      for (let i = 0; i < bytes.length; i += 255) { const n = Math.min(255, bytes.length - i); buf.push(n); for (let j = 0; j < n; j++) buf.push(bytes[i + j]); }
+      B(0); flush();
+    }
+    B(0x3B); flush();
+    return new Blob(out, { type: 'image/gif' });
+  }
+
+  // APNG: RGBA frames with real alpha, deflate from the browser (CompressionStream)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  async function apngEncode(frames, w, h, fps) {
+    if (!window.CompressionStream) throw new Error('dieser Browser kann kein APNG erzeugen');
+    const parts = [], u32 = x => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255], u16 = x => [x >> 8 & 255, x & 255];
+    const chunk = (type, data) => { const td = new Uint8Array(4 + data.length); for (let i = 0; i < 4; i++) td[i] = type.charCodeAt(i); td.set(data, 4);
+      let c = 0xFFFFFFFF; for (let i = 0; i < td.length; i++) c = CRC[(c ^ td[i]) & 255] ^ (c >>> 8);
+      parts.push(new Uint8Array(u32(data.length)), td, new Uint8Array(u32((c ^ 0xFFFFFFFF) >>> 0))); };
+    const deflate = async raw => new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    parts.push(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+    chunk('IHDR', new Uint8Array([...u32(w), ...u32(h), 8, 6, 0, 0, 0]));
+    chunk('acTL', new Uint8Array([...u32(frames.length), ...u32(0)]));
+    let seq = 0; const dn = Math.max(1, Math.round(100 / fps));
+    for (let k = 0; k < frames.length; k++) {
+      const f = frames[k], stride = w * 4, raw = new Uint8Array((stride + 1) * h);
+      for (let y = 0; y < h; y++) { const o = y * (stride + 1), r = y * stride; raw[o] = 1; // filter "Sub"
+        for (let x = 0; x < stride; x++) raw[o + 1 + x] = (f[r + x] - (x >= 4 ? f[r + x - 4] : 0)) & 255; }
+      chunk('fcTL', new Uint8Array([...u32(seq++), ...u32(w), ...u32(h), ...u32(0), ...u32(0), ...u16(dn), ...u16(100), 0, 0]));
+      const z = await deflate(raw);
+      if (k === 0) chunk('IDAT', z); else { const d = new Uint8Array(4 + z.length); d.set(u32(seq++)); d.set(z, 4); chunk('fdAT', d); }
+    }
+    chunk('IEND', new Uint8Array(0));
+    return new Blob(parts, { type: 'image/apng' });
+  }
+  // WebM: the frames are played into a MediaRecorder in real time (VP9/VP8 keep alpha in Chromium browsers)
+  async function webmEncode(frames, w, h, fps, onStep) {
+    if (!window.MediaRecorder) throw new Error('dieser Browser kann keine Videos aufnehmen');
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    if (!mime) throw new Error('dieser Browser kann kein WebM aufnehmen (z. B. Safari); nimm APNG');
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    const stream = c.captureStream(0), track = stream.getVideoTracks()[0], chunks = [];
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 }); rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start();
+    const t0 = performance.now();
+    for (let k = 0; k < frames.length; k++) {
+      x.putImageData(new ImageData(new Uint8ClampedArray(frames[k]), w, h), 0, 0); track.requestFrame && track.requestFrame(); onStep(k);
+      const wait = t0 + (k + 1) * 1000 / fps - performance.now(); await new Promise(r => setTimeout(r, Math.max(0, wait)));
+    }
+    rec.stop(); await done; track.stop();
+    return new Blob(chunks, { type: 'video/webm' });
+  }
+
+  const anim = (() => {
+    const $ = id => document.getElementById(id), box = $('animSl'), msg = $('aMsg'), outEl = $('aOut');
+    const cfg = {}; // slider name -> {on, from, to}
+    let busy = false, stop = false;
+    const numv = (s, d) => { try { const v = realOf(ev(parse(lex(String(s)), new Set()), {})); return typeof v === 'number' && isFinite(v) ? v : d; } catch (e) { return d; } };
+    function sync() {
+      box.innerHTML = '';
+      const first = !Object.values(cfg).some(c => c.on);
+      for (const [n, s] of Object.entries(sliders)) {
+        const c = cfg[n] = cfg[n] || { on: first && !Object.keys(cfg).length, from: fmt(s.min), to: fmt(s.max) };
+        const d = elm('div', 'asl'), lb = elm('label'), cb = elm('input'); cb.type = 'checkbox'; cb.checked = c.on;
+        cb.addEventListener('change', () => c.on = cb.checked); lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + n + ' von'));
+        const a = elm('input', 'ex'), b = elm('input', 'ex'); a.value = c.from; b.value = c.to;
+        a.addEventListener('input', () => { c.from = a.value; c.on = cb.checked = true; }); b.addEventListener('input', () => { c.to = b.value; c.on = cb.checked = true; });
+        d.appendChild(lb); d.appendChild(a); d.appendChild(document.createTextNode('bis')); d.appendChild(b); box.appendChild(d);
+      }
+      for (const n in cfg) if (!sliders[n]) delete cfg[n];
+      if (!Object.keys(sliders).length) box.innerHTML = '<p class="help" style="margin:2px 0">Keine Regler in der Eingabe. Animiert werden Regler, z. B. <code>φ = regler(-pi, pi)</code>.</p>';
+    }
+    function plan() {
+      const dur = Math.min(30, Math.max(0.5, numv($('aDur').value, 4))), fps = Math.min(30, Math.max(2, numv($('aFps').value, 15)));
+      const ping = $('aPing').checked, ease = $('aEase').checked;
+      const sl = Object.entries(cfg).filter(([n, c]) => c.on && sliders[n]).map(([n, c]) => ({ s: sliders[n], a: numv(c.from, sliders[n].min), b: numv(c.to, sliders[n].max) }));
+      const N = Math.max(2, Math.round(dur * fps));
+      const set = u => { const s = ping ? (u < 0.5 ? 2 * u : 2 - 2 * u) : u, e = ease ? 0.5 - 0.5 * Math.cos(PI * s) : s; sl.forEach(o => o.s.value = o.a + (o.b - o.a) * e); };
+      return { N, fps, loop: ping, set, sl, u: i => ping ? i / N : i / (N - 1) };
+    }
+    function drawNow() { evaluate(); updateRows(); for (const [n, s] of Object.entries(P.sl)) sliderUI[n] && sliderUI[n].set(s.value); cancelAnimationFrame(raf); draw(); }
+    function begin() {
+      const saved = { vals: Object.fromEntries(Object.entries(sliders).map(([n, s]) => [n, s.value])), playing: Object.entries(sliders).filter(([n, s]) => s.playing).map(([n]) => n) };
+      Object.values(sliders).forEach(s => s.playing = false); cancelAnimationFrame(tickRaf); mouse = null;
+      busy = true; stop = false; $('aPrev').textContent = '■ Stopp'; return saved;
+    }
+    function end(saved) {
+      for (const [n, v] of Object.entries(saved.vals)) if (sliders[n]) sliders[n].value = v;
+      saved.playing.forEach(n => sliders[n] && (sliders[n].playing = true)); if (saved.playing.length) tick();
+      busy = false; $('aPrev').textContent = '▶ Vorschau'; renderSliders(); drawNow();
+    }
+    $('aPrev').addEventListener('click', () => {
+      if (busy) { stop = true; return; }
+      const Pl = plan(); if (!Pl.sl.length) { msg.textContent = 'Zuerst einen Regler ankreuzen.'; return; }
+      msg.textContent = ''; const saved = begin(), T = (Pl.loop ? Pl.N : Pl.N - 1) / Pl.fps * 1000; let t0 = 0;
+      const step = ts => { if (!t0) t0 = ts; const u = (ts - t0) / T;
+        if (stop || u > 1) { end(saved); return; } Pl.set(Math.min(u, 1)); drawNow(); requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    $('aGif').addEventListener('click', async () => {
+      if (busy) return;
+      const Pl = plan(); if (!Pl.sl.length) { msg.textContent = 'Zuerst einen Regler ankreuzen.'; return; }
+      // one frame = the z-plane, and next to it the w-plane if it is shown
+      const two = P2.on, c1 = document.getElementById('cv'), gap = two ? 8 : 0, srcW = c1.width + (two ? P2.cv.width + gap : 0), srcH = Math.max(c1.height, two ? P2.cv.height : 0);
+      const w = Math.round(Math.min(two ? 1400 : 960, Math.max(120, numv($('aW').value, 480)))) & ~1, h = Math.round(w * srcH / srcW) & ~1;
+      const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
+      const bg = getComputedStyle(document.body).backgroundColor || '#fff', fm = $('aFmt').value, tr = $('aTr').checked;
+      const saved = begin(), frames = [], fext = { gif: 'gif', apng: 'png', webm: 'webm' }[fm], FMT = { gif: 'GIF', apng: 'APNG', webm: 'WebM' }[fm];
+      try {
+        for (let i = 0; i < Pl.N; i++) {
+          if (stop) throw new Error('abgebrochen');
+          Pl.set(Pl.u(i)); drawNow();
+          ox.clearRect(0, 0, w, h); if (!tr) { ox.fillStyle = bg; ox.fillRect(0, 0, w, h); }
+          const k = w / srcW; ox.drawImage(c1, 0, 0, c1.width * k, c1.height * k); if (two) ox.drawImage(P2.cv, (c1.width + gap) * k, 0, P2.cv.width * k, P2.cv.height * k);
+          frames.push(ox.getImageData(0, 0, w, h).data);
+          msg.textContent = 'Bild ' + (i + 1) + ' von ' + Pl.N + ' …'; await new Promise(r => setTimeout(r, 0));
+        }
+        msg.textContent = FMT + ' wird erstellt …'; await new Promise(r => setTimeout(r, 20));
+        let blob;
+        if (fm === 'gif') blob = gifEncode(frames, w, h, Math.max(2, Math.round(100 / Pl.fps)), tr ? matteRGB() : null);
+        else if (fm === 'apng') blob = await apngEncode(frames, w, h, Pl.fps);
+        else { const reps = Pl.loop ? 3 : 1, all = Array.from({ length: reps }, () => frames).flat();
+          blob = await webmEncode(all, w, h, Pl.fps, k => msg.textContent = 'Video wird aufgenommen … ' + Math.round(100 * (k + 1) / all.length) + ' %'); }
+        const url = URL.createObjectURL(blob);
+        outEl.innerHTML = ''; const a = elm('a', '', FMT + ' herunterladen'); a.href = url; a.download = '2d-plotter.' + fext;
+        let pic; if (fm === 'webm') { pic = elm('video'); pic.muted = true; pic.loop = true; pic.autoplay = true; pic.playsInline = true; pic.controls = true; } else { pic = elm('img'); pic.alt = 'Animation'; }
+        pic.src = url; if (tr) pic.className = 'chk';
+        outEl.appendChild(a); outEl.appendChild(document.createTextNode('  ' + Pl.N + ' Bilder, ' + w + '×' + h + ' px, ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB' + (tr ? ', Hintergrund transparent (Karomuster)' : ''))); outEl.appendChild(pic);
+        msg.textContent = 'Fertig. Falls der Download im Notion-Embed nicht geht: Rechtsklick aufs ' + (fm === 'webm' ? 'Video' : 'Bild') + ', „… speichern unter“.';
+      } catch (e) { msg.textContent = e.message === 'abgebrochen' ? 'Abgebrochen.' : FMT + ' ging nicht: ' + e.message; }
+      finally { end(saved); }
+    });
+    function matteRGB() { const v = $('aMatte').value, c = v === 'own' ? $('aMatteC').value : v === 'page' ? null : v;
+      if (c) return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+      const m = (getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)').match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; }
+    const INFO = {
+      gif: [' GIF: überall abspielbar, bis 256 Farben.', ' GIF kennt nur ganz durchsichtig oder ganz deckend: Kanten werden auf die Randfarbe gemischt. Wähle die Farbe des Hintergrunds, auf dem das GIF später liegt.'],
+      apng: [' APNG: volle Farben, läuft in allen aktuellen Browsern; grössere Datei als GIF.', ' APNG hat echte Halbtransparenz: weiche Kanten auf jedem Hintergrund.'],
+      webm: [' WebM: kleines Video, z. B. für Folien. Wird in Echtzeit aufgenommen; in Safari geht das meist nicht.', ' WebM mit Alpha: Chrome und Edge zeigen die Transparenz, andere Programme evtl. einen schwarzen Hintergrund.'] };
+    const fmtUI = () => { const f = $('aFmt').value, tr = $('aTr').checked; $('aMatteL').hidden = !(f === 'gif' && tr); $('aMatteC').hidden = $('aMatte').value !== 'own'; $('aFmtInfo').textContent = INFO[f][0] + (tr ? INFO[f][1] : ''); };
+    ['aFmt', 'aTr', 'aMatte'].forEach(id => $(id).addEventListener('change', fmtUI)); fmtUI();
+    return { sync };
+  })();
+
+  // ---------- Bausteine: the same input as cards, for touch (as in the 3D-Plotter) ----------
+  const bk = (() => {
+    const $ = id => document.getElementById(id), host = $('bkList'), touch = matchMedia('(pointer: coarse)').matches, splitArgs = splitTop;
+    const NAME = '[\\p{L}_][\\p{L}\\p{N}_]*';
+    const FIGW = /^(regler|slider|wurzeln|potenzen|nullstellen|summe|produkt|kehrwert|einheitskreis|kreis|bild|netz|menge|pfeil|vektor)\s*\(/;
+    const range = (a, b, v) => a && b ? `, ${a} ≤ ${v} ≤ ${b}` : '';
+    // field kinds: nm (name), f (formula), n (number or expression), ch (choice), ref (a defined name, or a number), list (several formulas)
+    const T = {
+      regler:   { g: 'Grundlagen', ic: '⟷', l: 'Regler', d: 'Zahl zum Schieben, ▶ animiert', c: 'c4',
+        f: [['nm', 'name', 'Name'], ['n', 'min', 'von'], ['n', 'max', 'bis'], ['n', 'val', 'Start'], ['n', 'st', 'Schritt']],
+        gen: b => `${b.name} = regler(${b.min}, ${b.max}, ${b.val}${b.st ? ', ' + b.st : ''})`, def: () => ({ name: free('a'), min: '-3', max: '3', val: '1', st: '' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*regler\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length >= 2 && a.length <= 4 ? { name: m[1], min: a[0], max: a[1], val: a[2] || a[0], st: a[3] || '' } : null; } },
+      zahl:     { g: 'Grundlagen', ic: 'ℂ', l: 'Komplexe Zahl', d: 'a + bi oder r·e^(iφ)', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['ch', 'form', 'Form', ['a + bi', 'r·e^(iφ)']], ['n', 'a', 'a =', null, b => b.form === 'a + bi'], ['n', 'b', 'b =', null, b => b.form === 'a + bi'],
+          ['n', 'r', 'r =', null, b => b.form !== 'a + bi'], ['n', 'phi', 'φ =', null, b => b.form !== 'a + bi']],
+        gen: b => b.form === 'a + bi' ? `${b.name} = ${b.a} ${/^[-−]/.test(b.b) ? '− ' : '+ '}${b.b.replace(/^[-−]\s*/, '').replace(/^1$/, '')}i` : `${b.name} = ${b.r} e^(i ${b.phi})`,
+        def: () => ({ name: free('z'), form: 'a + bi', a: '1', b: '1', r: '1', phi: 'pi/4' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*(.+)$`, 'u'),
+        from: m => { const s = m[2].trim(); let k = s.match(/^([-−]?[^+\-−i(]+?)\s*([+\-−])\s*([^+\-−]*?)\s*\*?\s*i$/u);
+          if (k && !/[a-zA-Z]/.test(k[1].replace(/pi|sqrt/g, ''))) return { name: m[1], form: 'a + bi', a: k[1].trim(), b: (k[2] === '+' ? '' : '-') + (k[3].trim() || '1'), r: '1', phi: 'pi/4' };
+          k = s.match(/^(.+?)\s*\*?\s*e\^\(\s*i\s*\*?\s*(.+)\)$/u); if (k) return { name: m[1], form: 'r·e^(iφ)', r: k[1].trim(), phi: k[2].trim(), a: '1', b: '1' }; return null; } },
+      punkt:    { g: 'Grundlagen', ic: '•', l: 'Punkt / Vektor (x, y)', d: 'Grossbuchstabe = Punkt', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['n', 'x', 'x'], ['n', 'y', 'y']],
+        gen: b => `${b.name} = (${b.x}, ${b.y})`, def: () => ({ name: free('P'), x: '1', y: '2' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 2 ? { name: m[1], x: a[0], y: a[1] } : null; } },
+      pfeil:    { g: 'Grundlagen', ic: '↗', l: 'Pfeil', d: 'Vektor v mit Fusspunkt A', c: 'c3',
+        f: [['nm', 'name', 'Name'], ['f', 'A', 'ab'], ['f', 'v', 'Vektor']],
+        gen: b => `${b.name} = pfeil(${b.A}, ${b.v})`, def: () => ({ name: free('v'), A: lastOf('cz') || '(0, 0)', v: '(1, 1)' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*pfeil\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 2 ? { name: m[1], A: a[0], v: a[1] } : null; } },
+      wert:     { g: 'Grundlagen', ic: '=', l: 'Wert / Formel', d: 'Name = Ausdruck, z. B. w = z·i', c: 'muted',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '=']],
+        gen: b => `${b.name} = ${b.expr}`, def: () => ({ name: free('w'), expr: '2z' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*(.+)$`, 'u'), from: m => FIGW.test(m[2]) ? null : { name: m[1], expr: m[2] } },
+      funktion: { g: 'Funktionen und Kurven', ic: 'ƒ', l: 'Funktion f(x)', d: 'Graph, Bereich optional', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '(x) ='], ['n', 'a', 'für x von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(x) = ${b.expr}${range(b.a, b.b, 'x')}`, def: () => ({ name: free('f'), expr: 'x^2 - 1', a: '', b: '' }),
+        rx: new RegExp(`^(${NAME})\\(x\\)\\s*=\\s*(.+?)(?:,\\s*([^,≤]+?)\\s*≤\\s*x\\s*≤\\s*([^,]+))?$`, 'u'), from: m => ({ name: m[1], expr: m[2], a: m[3] || '', b: m[4] || '' }) },
+      kurve:    { g: 'Funktionen und Kurven', ic: '∿', l: 'Kurve r(t) = (x, y)', d: 'Parameterkurve', c: 'c5',
+        f: [['nm', 'name', 'Name'], ['f', 'x', '(t) = ( x:'], ['f', 'y', 'y:'], ['n', 'a', ') für t von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(t) = (${b.x}, ${b.y})${range(b.a, b.b, 't')}`, def: () => ({ name: free('r'), x: 'cos(t)', y: 'sin(t)', a: '0', b: '2pi' }),
+        rx: new RegExp(`^(${NAME})\\(t\\)\\s*=\\s*\\((.+)\\)(?:,\\s*([^,≤]+?)\\s*≤\\s*t\\s*≤\\s*([^,]+))?$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 2 ? { name: m[1], x: a[0], y: a[1], a: m[3] || '', b: m[4] || '' } : null; } },
+      zkurve:   { g: 'Funktionen und Kurven', ic: '➰', l: 'Komplexe Kurve z(t)', d: 'z. B. (1 + i) t e^(i t)', c: 'c5',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '(t) ='], ['n', 'a', 'für t von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(t) = ${b.expr}${range(b.a, b.b, 't')}`, def: () => ({ name: free('z'), expr: 'e^(i t)', a: '0', b: '2pi' }),
+        rx: new RegExp(`^(${NAME})\\(t\\)\\s*=\\s*(.+?)(?:,\\s*([^,≤]+?)\\s*≤\\s*t\\s*≤\\s*([^,]+))?$`, 'u'), from: m => ({ name: m[1], expr: m[2], a: m[3] || '', b: m[4] || '' }) },
+      kfunktion: { g: 'Komplexe Zahlen', ic: 'w', l: 'Komplexe Funktion f(z)', d: 'für Bild, Netz, Nullstellen', c: 'c1',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '(z) =']],
+        gen: b => `${b.name}(z) = ${b.expr}`, def: () => ({ name: free('f'), expr: 'z^2' }),
+        rx: new RegExp(`^(${NAME})\\(z\\)\\s*=\\s*(.+)$`, 'u'), from: m => ({ name: m[1], expr: m[2] }) },
+      konstruktion: { g: 'Komplexe Zahlen', ic: '⊕', l: 'Rechnen geometrisch', d: 'Summe, Produkt, Kehrwert', c: 'c3',
+        f: [['ch', 'art', 'Art', ['summe', 'produkt', 'kehrwert']], ['ref', 'z', 'z', 'cz'], ['ref', 'w', 'w', 'cz', b => b.art !== 'kehrwert']],
+        gen: b => b.art === 'kehrwert' ? `kehrwert(${b.z})` : `${b.art}(${b.z}, ${b.w})`, def: () => { const n = names('cz'); return { art: 'produkt', z: n[0] || '1 + i', w: n[1] || '2i' }; },
+        rx: /^(summe|produkt|kehrwert)\((.*)\)$/u, from: m => { const a = splitArgs(m[2]); return (m[1] === 'kehrwert' ? a.length === 1 : a.length === 2) ? { art: m[1], z: a[0], w: a[1] || '' } : null; } },
+      wurzeln:  { g: 'Komplexe Zahlen', ic: 'ⁿ√', l: 'n-te Wurzeln', d: 'alle Lösungen von zⁿ = c', c: 'c3',
+        f: [['ref', 'c', 'c', 'cz'], ['ref', 'n', 'n', 'zahl']],
+        gen: b => `wurzeln(${b.c}, ${b.n})`, def: () => ({ c: lastOf('cz') || '-3 + 3i', n: lastOf('zahl') || '3' }),
+        rx: /^wurzeln\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length === 2 ? { c: a[0], n: a[1] } : null; } },
+      potenzen: { g: 'Komplexe Zahlen', ic: 'zⁿ', l: 'Potenzen z, z², …', d: 'Spirale, Moivre', c: 'c3',
+        f: [['ref', 'z', 'z', 'cz'], ['ref', 'n', 'bis n', 'zahl']],
+        gen: b => `potenzen(${b.z}, ${b.n})`, def: () => ({ z: lastOf('cz') || '1.1 e^(i pi/6)', n: '12' }),
+        rx: /^potenzen\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length === 2 ? { z: a[0], n: a[1] } : null; } },
+      einheitskreis: { g: 'Komplexe Zahlen', ic: '◯', l: 'Einheitskreis', d: 'e^(iφ) = cos φ + i sin φ', c: 'c3',
+        f: [['ref', 'phi', 'φ (leer = ohne Punkt)', 'zahl']],
+        gen: b => b.phi ? `einheitskreis(${b.phi})` : 'einheitskreis', def: () => ({ phi: lastOf('zahl') || '' }),
+        rx: /^einheitskreis(?:\((.*)\))?$/u, from: m => ({ phi: (m[1] || '').trim() }) },
+      nullstellen: { g: 'Komplexe Zahlen', ic: '✕', l: 'Nullstellen', d: 'Polynom in z, mit Vielfachheit', c: 'c1',
+        f: [['f', 'p', 'Polynom']],
+        gen: b => `nullstellen(${b.p})`, def: () => ({ p: lastOf('kfn') || 'z^3 - 1' }),
+        rx: /^nullstellen\((.*)\)$/u, from: m => ({ p: m[1] }) },
+      kreis:    { g: 'Komplexe Zahlen', ic: '○', l: 'Kreis', d: 'um M mit Radius r', c: 'c5',
+        f: [['ref', 'm', 'M', 'cz'], ['n', 'r', 'r']],
+        gen: b => `kreis(${b.m}, ${b.r})`, def: () => ({ m: lastOf('cz') || '0', r: '1' }),
+        rx: /^kreis\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length === 2 ? { m: a[0], r: a[1] } : null; } },
+      bild:     { g: 'Abbildungen und Mengen', ic: '↦', l: 'Bild einer Kurve', d: 'w = f(z), z. B. Gerade t + i', c: 'c1',
+        f: [['ref', 'fn', 'f', 'kfn'], ['f', 'c', 'Kurve in t (oder Punkt)'], ['n', 'a', 't von (leer = ganz)'], ['n', 'b', 'bis']],
+        gen: b => `bild(${b.fn}, ${b.c})${range(b.a, b.b, 't')}`, def: () => ({ fn: lastOf('kfn') || 'f', c: 't + i', a: '', b: '' }),
+        rx: /^bild\((.*?)\)(?:,\s*(.+?)\s*≤\s*t\s*≤\s*(.+))?$/u, from: m => { const a = splitArgs(m[1]); if (a.length === 2) return { fn: a[0], c: a[1], a: m[2] || '', b: m[3] || '' };
+          const r = !m[2] && a.length === 3 && a[2].match(/^(.+?)\s*≤\s*t\s*≤\s*(.+)$/u); return r ? { fn: a[0], c: a[1], a: r[1], b: r[2] } : null; } },
+      netz:     { g: 'Abbildungen und Mengen', ic: '▦', l: 'Koordinatennetz abbilden', d: 'Netz in z und sein Bild', c: 'c1',
+        f: [['ref', 'fn', 'f', 'kfn'], ['n', 'R', 'bis |Re|, |Im| ≤'], ['n', 'st', 'Abstand']],
+        gen: b => `netz(${b.fn}, ${b.R}, ${b.st})`, def: () => ({ fn: lastOf('kfn') || 'f', R: '2', st: '0.5' }),
+        rx: /^netz\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length >= 1 && a.length <= 3 ? { fn: a[0], R: a[1] || '2', st: a[2] || '0.5' } : null; } },
+      menge:    { g: 'Abbildungen und Mengen', ic: '▨', l: 'Menge in der Ebene', d: 'Ungleichungen, Gleichungen', c: 'c4',
+        f: [['list', 'cs', 'Bedingungen']],
+        gen: b => `menge(${b.cs.join(', ')})`, def: () => ({ cs: ['|z| ≤ 1'] }),
+        rx: /^menge\((.*)\)$/u, from: m => ({ cs: splitArgs(m[1]) }) },
+      text:     { g: 'Sonstiges', ic: '✎', l: 'Textzeile', d: 'beliebige Zeile, z. B. Kommentar', c: 'muted',
+        f: [['f', 'src', '']], gen: b => b.src, def: () => ({ src: '# Notiz' }) },
+    };
+    const PARSE = ['regler', 'funktion', 'kurve', 'zkurve', 'kfunktion', 'konstruktion', 'wurzeln', 'potenzen', 'einheitskreis', 'nullstellen', 'kreis', 'bild', 'netz', 'menge', 'pfeil', 'punkt', 'zahl', 'wert'];
+    const PAL = ['regler', 'zahl', 'punkt', 'pfeil', 'wert', 'funktion', 'kurve', 'zkurve', 'kfunktion', 'konstruktion', 'wurzeln', 'potenzen', 'einheitskreis', 'kreis', 'nullstellen', 'bild', 'netz', 'menge', 'text'];
+    let blocks = [], mode = 'b', made = null; // made: the text the cards last produced
+    const names = kind => blocks.filter(b => b.name && (
+      kind === 'kfn' ? b.t === 'kfunktion' : kind === 'zahl' ? b.t === 'regler' : kind === 'cz' ? ['zahl', 'wert'].includes(b.t) : true)).map(b => b.name);
+    const lastOf = k => names(k).slice(-1)[0];
+    const free = base => { const used = new Set(blocks.map(b => b.name)); if (!used.has(base)) return base; let i = 2; while (used.has(base + i)) i++; return base + i; };
+    const gen = b => b.t === 'leer' ? '' : T[b.t].gen(b) + (b.cm || '');
+    const text = () => blocks.map(gen).join('\n');
+    function fromText(src) {
+      return src.split('\n').map(line => {
+        const l = line.trim(); if (!l) return { t: 'leer' };
+        if (!l.startsWith('#')) {
+          const cm = l.match(/^(.*?)(\s+#.*)$/u), body = cm ? cm[1] : l; // an inline comment stays with its line
+          for (const t of PARSE) { const d = T[t], m = body.match(d.rx); if (m) { const v = d.from(m); if (v) return { t, ...v, cm: cm ? cm[2] : '' }; } }
+        }
+        return { t: 'text', src: l };
+      });
+    }
+    function push() { made = srcEl.value = text(); clearTimeout(srcEl._t); srcEl._t = setTimeout(render, 150); }
+    // ---------- cards ----------
+    let cards = [];
+    function draw() {
+      host.innerHTML = ''; cards = [];
+      blocks.forEach((b, i) => {
+        if (b.t === 'leer') { cards.push(null); return; }
+        const d = T[b.t], card = elm('div', 'blk'); const strip = elm('div', 'strip'); strip.style.background = `var(--${d.c})`; card.appendChild(strip);
+        const inn = elm('div', 'in'); card.appendChild(inn);
+        const hd = elm('div', 'bhd'), grip = elm('span', 'grip', '⠿'); grip.title = 'ziehen zum Verschieben'; grip.onpointerdown = e => startDrag(e, card); hd.appendChild(grip);
+        card.dataset.i = i; hd.appendChild(elm('span', 'ty', d.ic + '  ' + d.l));
+        const mb = elm('button', '', '⋯'); mb.title = 'Karte verschieben, als Text bearbeiten, löschen'; mb.onclick = () => openMenu(i); hd.appendChild(mb); inn.appendChild(hd);
+        const fl = elm('div', 'fl'); inn.appendChild(fl);
+        const changed = () => { card.querySelector('.gen').textContent = gen(b); push(); };
+        const formula = (val, set, title, k) => { const inp = elm('input', 'fv' + (k === 'f' ? ' f' : '')); inp.value = val; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off');
+          if (touch) inp.inputMode = 'none';
+          inp.oninput = () => { set(inp.value); changed(); }; inp.onfocus = () => openKb(inp, title, k); return inp; };
+        d.f.forEach(([k, key, lab, opt, show]) => {
+          if (show && !show(b)) return;
+          const fd = elm('label', 'fd'); if (lab) fd.appendChild(elm('span', '', lab));
+          if (k === 'nm') { const inp = elm('input', 'fv nm'); inp.value = b[key]; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off'); inp.oninput = () => { b[key] = inp.value.trim(); changed(); }; inp.onchange = draw; fd.appendChild(inp); }
+          else if (k === 'f' || k === 'n') { fd.appendChild(formula(b[key], v => b[key] = v, (!lab || lab.startsWith('(') ? d.l : lab.replace(/[(=:]+\s*$/, '').trim() || d.l), k)); if (k === 'f') fd.classList.add('wide'); }
+          else if (k === 'ch' || k === 'ref') {
+            const cs = elm('span', 'chips'), list = k === 'ch' ? opt : [...new Set([...names(opt), b[key]])].filter(Boolean);
+            list.forEach(o => { const bt = elm('button', o === b[key] ? 'on' : '', o); bt.type = 'button'; bt.onclick = e => { e.preventDefault(); b[key] = o; push(); draw(); }; cs.appendChild(bt); });
+            if (opt === 'zahl' || opt === 'cz') { const bt = elm('button', '', '123…'); bt.type = 'button'; bt.title = 'Zahl oder Ausdruck eingeben';
+              bt.onclick = e => { e.preventDefault(); const inp = formula(b[key], v => b[key] = v, lab, 'n'); bt.replaceWith(inp); inp.focus(); }; cs.appendChild(bt); }
+            fd.appendChild(cs); }
+          else if (k === 'list') { fd.classList.add('wide', 'col');
+            b[key].forEach((c, j) => { const r = elm('div', 'fl'); r.appendChild(formula(c, v => b[key][j] = v, 'Bedingung ' + (j + 1), 'f'));
+              const x = elm('button', '', '−'); x.type = 'button'; x.title = 'Bedingung entfernen'; x.onclick = e => { e.preventDefault(); b[key].splice(j, 1); push(); draw(); }; r.appendChild(x); fd.appendChild(r); });
+            const ad = elm('button', '', '＋ Bedingung'); ad.type = 'button'; ad.onclick = e => { e.preventDefault(); b[key].push('Re(z) ≥ 0'); push(); draw(); }; fd.appendChild(ad); }
+          fl.appendChild(fd);
+        });
+        inn.appendChild(elm('div', 'bres'));
+        const g = elm('div', 'gen', gen(b)); if (b.t === 'text') g.hidden = true; inn.appendChild(g);
+        host.appendChild(card); cards.push(card);
+      });
+      showResults();
+    }
+    // drag and drop: the card follows the finger (or mouse) through the list; on release the lines take the new order
+    let dragging = false;
+    function startDrag(e, card) {
+      if (e.cancelable) e.preventDefault(); dragging = true; try { getSelection().removeAllRanges(); } catch (er) {}
+      card.classList.add('drag'); document.body.classList.add('bk-dragging'); let lastY = e.clientY, scrollT = 0;
+      const place = y => { const others = [...host.children].filter(c => c !== card);
+        const before = others.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; });
+        if (before) { if (card.nextSibling !== before) host.insertBefore(card, before); } else if (host.lastChild !== card) host.appendChild(card); };
+      const edge = () => { const h = window.innerHeight, d = lastY < 70 ? -12 : lastY > h - 70 ? 12 : 0; if (d) { window.scrollBy(0, d); place(lastY); } scrollT = requestAnimationFrame(edge); };
+      scrollT = requestAnimationFrame(edge);
+      const move = ev => { lastY = ev.clientY; place(ev.clientY); };
+      const up = () => { cancelAnimationFrame(scrollT); dragging = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        card.classList.remove('drag'); document.body.classList.remove('bk-dragging');
+        const groups = new Map(); let pend = [];
+        blocks.forEach((b, i) => { if (b.t === 'leer') pend.push(b); else { groups.set(String(i), [...pend, b]); pend = []; } });
+        const order = [...host.children].map(c => c.dataset.i), nb = order.flatMap(k => groups.get(k)).concat(pend);
+        const same = nb.every((b, i) => b === blocks[i]); blocks = nb; if (!same) push(); draw(); };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    // result of each line under its card (same text as in "Objekte und Ergebnisse")
+    function showResults() {
+      if (!P) return;
+      cards.forEach((c, i) => { if (!c) return; const r = P.lines.find(x => x.no === i + 1), el = c.querySelector('.bres');
+        const t = r ? (r.err ? '⚠ ' + r.err : valText(r)) : ''; el.textContent = t.length > 400 ? t.slice(0, 400) + ' …' : t; el.classList.toggle('bad', !!(r && r.err)); });
+    }
+    // ---------- sheets ----------
+    let openSheet = null, kbTarget = null;
+    function show(id) { if (openSheet && openSheet !== id) $(openSheet).classList.remove('open'); openSheet = id; $(id).classList.add('open'); document.body.classList.add('bk-sheet'); }
+    function hide() { if (openSheet) $(openSheet).classList.remove('open'); openSheet = null; kbTarget = null; document.body.classList.remove('bk-sheet'); }
+    document.querySelectorAll('.bks [data-close]').forEach(b => b.onclick = hide);
+    (() => { const body = $('bkPalBody'), groups = {};
+      PAL.forEach(t => (groups[T[t].g] = groups[T[t].g] || []).push(t));
+      for (const [g, ts] of Object.entries(groups)) { body.appendChild(elm('h3', '', g)); const tl = elm('div', 'tiles');
+        ts.forEach(t => { const d = T[t], b = elm('button', 'tile'); b.appendChild(elm('span', 'ic', d.ic)); b.appendChild(elm('b', '', d.l)); b.appendChild(elm('small', '', d.d));
+          b.style.borderLeftColor = `var(--${d.c})`;
+          const add = () => { while (blocks.length && blocks[blocks.length - 1].t === 'leer') blocks.pop(); blocks.push({ t, ...d.def() }); hide(); push(); draw(); return cards[cards.length - 1]; };
+          let held = false, timer = 0, p0 = null;
+          b.onclick = () => { if (held) { held = false; return; } const c = add(); if (c) { c.classList.add('flash'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+          const lift = e => { clearTimeout(timer); if (held) return; held = true; const c = add(); if (c) startDrag(e, c); };
+          b.addEventListener('pointerdown', e => { held = false; p0 = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') e.preventDefault(); if (e.pointerType !== 'mouse') timer = setTimeout(() => lift(e), 380); });
+          b.addEventListener('pointermove', e => { if (!p0 || held) return; const dd = Math.hypot(e.clientX - p0[0], e.clientY - p0[1]);
+            if (e.pointerType === 'mouse' && e.buttons === 1 && dd > 8) lift(e); else if (e.pointerType !== 'mouse' && dd > 10) clearTimeout(timer); });
+          b.addEventListener('pointerup', () => { clearTimeout(timer); p0 = null; }); b.addEventListener('pointercancel', () => { clearTimeout(timer); p0 = null; });
+          b.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+          b.addEventListener('contextmenu', e => e.preventDefault());
+          tl.appendChild(b); });
+        body.appendChild(tl); } })();
+    $('bkAdd').onclick = () => { if (mode === 't') setMode('b'); show('bkPal'); };
+    function openMenu(i) { const b = blocks[i], body = $('bkMenuBody'); body.innerHTML = ''; $('bkMenuT').textContent = T[b.t].l + (b.name ? ' ' + b.name : '');
+      const it = (l, f) => { const bt = elm('button', '', l); bt.onclick = () => { f(); hide(); push(); draw(); }; body.appendChild(bt); };
+      const step = dir => { let j = i + dir; while (blocks[j] && blocks[j].t === 'leer') j += dir; return blocks[j] ? j : -1; };
+      const up = step(-1), dn = step(1);
+      if (up >= 0) it('↑ nach oben', () => blocks.splice(up, 0, blocks.splice(i, 1)[0]));
+      if (dn >= 0) it('↓ nach unten', () => blocks.splice(dn, 0, blocks.splice(i, 1)[0]));
+      it('⧉ duplizieren', () => { const c = JSON.parse(JSON.stringify(b)); if (c.name) c.name = free(c.name); blocks.splice(i + 1, 0, c); });
+      if (b.t !== 'text') it('✎ als Text bearbeiten', () => blocks[i] = { t: 'text', src: gen(b) });
+      it('🗑 löschen', () => blocks.splice(i, 1));
+      show('bkMenu'); }
+    // math keyboard (touch only; with a real keyboard the fields are plain text boxes)
+    const KEYS = [
+      ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'x', 'i', '1', '2', '3', '−', 'z', 't', '0', '.', ',', '+', 'π', '^', '←', '→', '⌫', 'x²', '√', 'fertig'],
+      ['sin(', 'cos(', 'tan(', 'exp(', 'ln(', 'abs(', 'asin(', 'acos(', 'atan(', 'sqrt(', '^', '/', '(', ')', 'x', 'y', 'z', 't', '←', '→', '⌫', 'π', 'e', 'fertig'],
+      ['≤', '≥', '<', '>', '=', ',', '(', ')', 'x', 'y', 'z', 't', '^2', '+', '−', '×', '/', 'π', '←', '→', '⌫', '√', '0', 'fertig'],
+      ['i', 'z', 't', 'e^(i', 'conj(', 'arg(', 'Re(', 'Im(', 'abs(', '|', 'π', '^', '(', ')', '+', '−', '×', '/', '←', '→', '⌫', '√', 'e', 'fertig']];
+    const INS = { '÷': '/', '×': '*', '−': '-', 'π': 'pi', 'x²': '^2', '√': 'sqrt(', '≤': ' ≤ ', '≥': ' ≥ ', 'e^(i': 'e^(i ' };
+    let kbTab = 0;
+    function openKb(inp, title) { if (!touch) return; kbTarget = inp; $('bkKbT').textContent = title || 'Formel';
+      kbTab = /≤|≥|Bedingung/.test(title + inp.value) ? 2 : /\bi\b|ℂ|komplex|z\b|Kurve|Polynom/.test(title + inp.value) ? 3 : 0; drawKb();
+      const nm = $('bkKbNames'); nm.innerHTML = ''; names().filter(n => n !== inp.value).forEach(n => { const b = elm('button', '', n); b.onpointerdown = e => e.preventDefault(); b.onclick = () => ins(n); nm.appendChild(b); });
+      show('bkKb'); setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 230); }
+    function drawKb() { const k = $('bkKbKeys'); k.innerHTML = '';
+      document.querySelectorAll('#bkKbTabs button').forEach(b => b.classList.toggle('on', +b.dataset.k === kbTab));
+      KEYS[kbTab].forEach(t => { const b = elm('button', t === 'fertig' ? 'ok' : (/^[0-9.]$/.test(t) ? '' : 'op'), t === 'fertig' ? 'Fertig' : (t.length > 1 && t !== 'e^(i' ? t.replace(/\($/, '') : t));
+        b.onpointerdown = e => e.preventDefault(); b.onclick = () => key(t); k.appendChild(b); }); }
+    document.querySelectorAll('#bkKbTabs button').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { kbTab = +b.dataset.k; drawKb(); }; });
+    function ins(s) { const i = kbTarget; if (!i) return; const a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a; i.setRangeText(s, a, z, 'end'); i.focus(); i.dispatchEvent(new Event('input')); }
+    function key(t) { const i = kbTarget; if (!i) return;
+      if (t === 'fertig') { i.blur(); hide(); draw(); return; }
+      if (t === '⌫') { const a = i.selectionStart, z = i.selectionEnd; if (a === z && a > 0) i.setRangeText('', a - 1, a, 'end'); else i.setRangeText('', a, z, 'end'); i.focus(); i.dispatchEvent(new Event('input')); return; }
+      if (t === '←' || t === '→') { const p = Math.max(0, Math.min(i.value.length, i.selectionStart + (t === '→' ? 1 : -1))); i.focus(); i.setSelectionRange(p, p); return; }
+      ins(INS[t] ?? t); }
+    // ---------- mode ----------
+    function setMode(m) { mode = m; try { localStorage.setItem('plotter-modus', m); } catch (e) {}
+      if (m === 'b') { blocks = fromText(srcEl.value); made = srcEl.value; draw(); }
+      host.hidden = m !== 'b'; srcEl.hidden = m === 'b'; $('ops').hidden = m === 'b';
+      document.querySelectorAll('#bkMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); hide(); }
+    document.querySelectorAll('#bkMode button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+    let m0 = null; try { m0 = localStorage.getItem('plotter-modus'); } catch (e) {}
+    mode = m0 || (touch ? 'b' : 't');
+    return {
+      // called by render(): rebuild the cards when the text changed elsewhere (example, link)
+      sync() { if (mode !== 'b') return; if (srcEl.value !== made) { blocks = fromText(srcEl.value); made = srcEl.value; if (!document.activeElement || !host.contains(document.activeElement)) draw(); } },
+      results() { if (mode === 'b') showResults(); },
+      start() { setMode(mode); },
+      fromText, // for tests
+    };
+  })();
 
   // ---------- examples ----------
   const EX = [
@@ -736,26 +1681,71 @@ z(t) = (t - sin(t), 1 - cos(t)), -2pi ≤ t ≤ 4pi`],
     ['Vektorfeld', `F(x, y) = (-y, x)
 r(t) = 2 (cos(t), sin(t))`],
     ['Leeres Blatt', ``],
+    // complex numbers (Kap. A); appended so that ?beispiel=N links stay valid
+    ['Rechnen und Polarform (A.1)', `# Zahl mit i, Polarform mit e^(i φ); ⚙ Rechenweg in den Ergebnissen
+z = 1.5 + i
+φ = regler(-pi, pi, pi/3)
+w = 1.2 e^(i φ)
+produkt(z, w)          # Beträge multiplizieren, Winkel addieren
+Q = (3 + 2i)/(4 - i)   # Division: mit konjugiertem Nenner erweitern`, 'c'],
+    ['Summe, Konjugation, Kehrwert (A.1)', `z = 2 + 1.5i
+w = -1 + 2i
+summe(z, w)
+kehrwert(z)            # 1/z = z̄/|z|², liegt im Einheitskreis
+K = z̄`, 'c'],
+    ['Euler-Formel am Einheitskreis (A.2)', `φ = regler(-pi, pi, 1)
+einheitskreis(φ)       # e^(iφ) = cos φ + i sin φ
+Re(e^(-i))             # = cos(1)`, 'c'],
+    ['Potenzen und Moivre (A.2)', `r = regler(0.8, 1.2, 1.05)
+φ = regler(0, pi, pi/6)
+z = r e^(i φ)
+potenzen(z, 12)
+(-sqrt(3) + i sqrt(3))^10    # Skript: = −6⁵ i`, 'c'],
+    ['n-te Wurzeln (A.2)', `# alle Lösungen von z^n = c: regelmässiges n-Eck
+c = -3 + 3i
+n = regler(2, 8, 3, 1)
+wurzeln(c, n)`, 'c'],
+    ['Nullstellen von Polynomen (A.3)', `nullstellen(z^4 - z)        # nicht „dreifach 1“
+p(z) = z^2 + 2i z - 4 + 4i
+nullstellen(p)
+nullstellen(z^2 - 2z + 2)    # ⚙: Basislösungen der DGL y'' − 2y' + 2y = 0`, 'c'],
+    ['Abbildung z ↦ z² (Netz und Gerade)', `f(z) = z^2
+netz(f)
+b = regler(-2, 2, 1)
+bild(f, t + b i)       # Parallele zur reellen Achse → Parabel`, 'c'],
+    ['Abbildung z ↦ 1/z (Prüfung FS 1995)', `f(z) = 1/z
+bild(f, t + i)                      # Gerade → Kreis
+bild(f, 2 e^(i t)), 0 ≤ t ≤ 2pi     # Kreis um 0 → Kreis`, 'c'],
+    ['Abbildung z ↦ e^z (Strahlen und Kreise)', `f(z) = exp(z)
+netz(f, 2, 0.5)`, 'c'],
+    ['Mengen in der Ebene (Prüfung HS 2000)', `menge(Re(z) ≤ |z|^2/2)
+menge(Im(z + 1/z) = 0)        # wo ist z + 1/z reell?`, 'c'],
+    ['Komplexe Kurve z(t) (Prüfung FS 2001)', `z(t) = (1 + i) t e^(i t), -2pi ≤ t ≤ 2pi
+t0 = regler(-3, 3, 0)
+P = z(t0)
+v = pfeil(P, z'(t0))     # Tangente; Steigung = Im/Re`, 'c'],
   ];
   const exSel = document.getElementById('ex');
   const o0 = elm('option', '', '– Beispiel wählen –'); o0.value = ''; exSel.appendChild(o0);
-  EX.forEach(([n], i) => { const o = elm('option', '', n); o.value = i; exSel.appendChild(o); });
+  const og = [elm('optgroup'), elm('optgroup')]; og[0].label = 'Funktionen, Kurven, Vektoren'; og[1].label = 'Komplexe Zahlen (Kap. A)';
+  EX.forEach(([n, , g], i) => { const o = elm('option', '', n); o.value = i; og[g === 'c' ? 1 : 0].appendChild(o); }); og.forEach(o => exSel.appendChild(o));
   exSel.addEventListener('change', () => { if (exSel.value === '') return; srcEl.value = EX[+exSel.value][1];
-    for (const k in sliders) delete sliders[k]; hidden.clear(); colors = {}; resetView(); render(); });
+    for (const k in sliders) delete sliders[k]; hidden.clear(); colors = {}; resetView(); P2.fitted = false; wantFit = true; render(); if (P.complex && fitView()) redraw(); });
   const opsEl = document.getElementById('ops');
-  [['·', ' · '], ['π', 'pi'], ['√', 'sqrt('], ['|a|', 'abs('], ['x²', '^2'], ['≤', ' ≤ '], ["f'", "'"], ['ω', 'ω'], ['φ', 'φ']].forEach(([l, ins]) =>
+  [['·', ' · '], ['π', 'pi'], ['√', 'sqrt('], ['|a|', 'abs('], ['x²', '^2'], ['≤', ' ≤ '], ["f'", "'"], ['ω', 'ω'], ['φ', 'φ'], ['i', 'i'], ['z̄', 'conj('], ['arg', 'arg('], ['Re', 'Re('], ['Im', 'Im('], ['e^(iφ)', 'e^(i ']].forEach(([l, ins]) =>
     MW.button(opsEl, l, () => { const a = srcEl.selectionStart, b = srcEl.selectionEnd; srcEl.setRangeText(ins, a, b, 'end'); srcEl.focus(); render(); }));
   let tt = 0; srcEl.addEventListener('input', () => { clearTimeout(tt); tt = setTimeout(render, 150); });
 
   // ---------- persistence & sharing ----------
   const enc = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const dec = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-  const state = () => ({ v: [view.cx, view.cy, view.sx, view.sy].map(x => +x.toPrecision(6)), eq: eqEl.checked, pi: piEl.checked,
+  const state = () => ({ v: [view.cx, view.cy, view.sx, view.sy].map(x => +x.toPrecision(6)), ...(P2.on ? { v2: [P2.view.cx, P2.view.cy, P2.view.sx].map(x => +x.toPrecision(6)) } : {}), eq: eqEl.checked, pi: piEl.checked,
     sl: Object.fromEntries(Object.entries(sliders).map(([n, s]) => [n, +s.value.toPrecision(6)])), hid: [...hidden], col: colors, ...(MW.theme.get() ? { th: MW.theme.get() } : {}) });
   function save() { try { localStorage.setItem('plotter-src', srcEl.value); localStorage.setItem('plotter-state', JSON.stringify(state())); } catch (e) {} }
   let st = 0; const saveSoon = () => { clearTimeout(st); st = setTimeout(save, 300); };
   function applyState(o) { if (!o) return false;
     if (o.v && o.v.length === 4 && o.v.every(isFinite)) [view.cx, view.cy, view.sx, view.sy] = o.v;
+    if (o.v2 && o.v2.length === 3 && o.v2.every(isFinite)) { [P2.view.cx, P2.view.cy, P2.view.sx] = o.v2; P2.view.sy = P2.view.sx; P2.fitted = true; }
     eqEl.checked = o.eq !== false; piEl.checked = !!o.pi; (o.hid || []).forEach(k => hidden.add(k)); colors = o.col || {};
     pendingSl = o.sl || {}; if (o.th) linkTheme = o.th; return !!o.v; }
   let pendingSl = {}, linkTheme = null;
@@ -778,6 +1768,7 @@ r(t) = 2 (cos(t), sin(t))`],
   // first run creates sliders; then apply saved slider values
   P = run(srcEl.value); for (const [n, v] of Object.entries(pendingSl)) if (sliders[n] && isFinite(v)) sliders[n].value = Math.min(Math.max(v, sliders[n].min), sliders[n].max);
   render();
+  bk.start();
   window.plotterTest = { values: () => P.lines.map(r => [r.no, r.kind, r.err || (r.val == null ? null : r.val)]), setSrc: s => { srcEl.value = s; render(); }, f: (i, x) => fnOf(P.lines[i])(x) };
 })();
 </script>
