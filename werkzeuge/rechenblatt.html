@@ -103,6 +103,7 @@
             <tr><td><code>strecke(A, B)</code>, <code>hilfslinie(A, B)</code></td><td>Verbindung; Hilfslinie gestrichelt und halb transparent</td></tr>
             <tr><td colspan="2"><b>Flächen und Körper</b> (Skript Kap. III §9–12; Flächen aus Analysis II). ⚙ bei einem Körper zeigt den Rechenweg.</td></tr>
             <tr><td><code>rotation(f, x)</code>, <code>rotation(f, y)</code>, <code>rotation(f, z)</code></td><td>Gebiet zwischen dem Graphen von f und der x-Achse dreht um die Achse (f braucht einen Bereich: <code>f(x) = sqrt(x), 0 ≤ x ≤ 4</code>). Um z: Profil z = f(x) in der xz-Ebene. Liste: Volumen, Mantelfläche, Schwerpunkt, Trägheitsmoment (ρ = 1)</td></tr>
+            <tr><td><code>rotation(f, y = 2)</code>, <code>rotation(f, x = −1)</code>, <code>rotation(f, gerade(A, v))</code></td><td>beliebige Drehachse: parallel zur x- bzw. y-Achse oder eine Gerade im Raum (auch mit Namen: <code>a = gerade(…)</code>, <code>rotation(f, a)</code>)</td></tr>
             <tr><td><code>rotation(f, g, x)</code></td><td>Gebiet zwischen f und g (Ring, „Unterlegscheiben“)</td></tr>
             <tr><td><code>rotation(f, x, φ)</code></td><td>nur bis zum Winkel φ aufdrehen (mit Regler und ▶)</td></tr>
             <tr><td><code>rotation(k, x)</code> mit <code>k(t) = (…, …)</code></td><td>Kurve in Parameterform drehen (Torus, Kugelzone); auch Raumkurven, Polygone (<code>polygon(A, B, …)</code>) und <code>bahn(…)</code></td></tr>
@@ -441,17 +442,20 @@
     if (!isFinite(v)) return '= –';
     for (const [k, nm] of [[1, ''], [PI, 'π'], [PI * PI, 'π²']]) { const q = v / k;
       for (let d = 1; d <= 12; d++) { const n = Math.round(q * d);
-        if (n !== 0 && Math.abs(n) <= 2000 && Math.abs(q * d - n) < 2e-7 * Math.max(1, Math.abs(n))) { const g = gcd(Math.abs(n), d), N = n / g, D = d / g;
+        if (n !== 0 && Math.abs(n) <= 2000 && Math.abs(q * d - n) < 3e-6 * Math.max(1, Math.abs(n))) { const g = gcd(Math.abs(n), d), N = n / g, D = d / g;
           if (!nm) return D === 1 ? '= ' + N : '= ' + N + '/' + D + ' ≈ ' + fmt(v);
           return '= ' + (N === 1 ? '' : N === -1 ? '−' : N) + nm + (D === 1 ? '' : '/' + D) + ' ≈ ' + fmt(v); } } }
     return '≈ ' + fmt(v);
   }
   const numArg = (s, env, what) => { const v = ev(parse(lex(s)), env); if (!isN(v)) throw new E(what + ' muss eine Zahl sein'); return v; };
   // rotate p about the coordinate axis ax by angle t; profile point in the drawing plane (axial a, distance r)
-  const rot = (p, ax, t) => { const c = Math.cos(t), s = Math.sin(t), [x, y, z] = p;
-    return ax === 0 ? [x, y * c - z * s, y * s + z * c] : ax === 1 ? [x * c + z * s, y, -x * s + z * c] : [x * c - y * s, x * s + y * c, z]; };
-  const plane = (ax, a, r) => ax === 0 ? [a, r, 0] : ax === 1 ? [r, a, 0] : [r, 0, a];
-  const meri = (p, ax) => ax === 0 ? [p[0], Math.hypot(p[1], p[2])] : ax === 1 ? [p[1], Math.hypot(p[0], p[2])] : [p[2], Math.hypot(p[0], p[1])];
+  // ax: 0, 1, 2 for the coordinate axes, or {A, u} for any line through A with unit direction u (Rodrigues)
+  const rot = (p, ax, t) => { const c = Math.cos(t), s = Math.sin(t);
+    if (typeof ax !== 'number') { const q = V.sub(p, ax.A), u = ax.u; return V.add(ax.A, V.add(V.add(V.mul(q, c), V.mul(V.cross(u, q), s)), V.mul(u, V.dot(u, q) * (1 - c)))); }
+    const [x, y, z] = p; return ax === 0 ? [x, y * c - z * s, y * s + z * c] : ax === 1 ? [x * c + z * s, y, -x * s + z * c] : [x * c - y * s, x * s + y * c, z]; };
+  const plane = (ax, a, r) => typeof ax !== 'number' ? V.add(ax.A, V.mul(ax.u, a)) : ax === 0 ? [a, r, 0] : ax === 1 ? [r, a, 0] : [r, 0, a];
+  const meri = (p, ax) => { if (typeof ax !== 'number') { const q = V.sub(p, ax.A), a = V.dot(q, ax.u); return [a, V.norm(V.sub(q, V.mul(ax.u, a)))]; }
+    return ax === 0 ? [p[0], Math.hypot(p[1], p[2])] : ax === 1 ? [p[1], Math.hypot(p[0], p[2])] : [p[2], Math.hypot(p[0], p[1])]; };
   // one face: points, centroid, unit normal (Newell), grid-edge flags (1: edge p0→p1, 8: edge p3→p0)
   function face(p, g = 0) { const n = [0, 0, 0], c = [0, 0, 0], k = p.length;
     for (let i = 0; i < k; i++) { const a = p[i], b = p[(i + 1) % k]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); c[0] += a[0]; c[1] += a[1]; c[2] += a[2]; }
@@ -565,11 +569,13 @@
     throw new E('„' + names[0] + '“: erwartet eine Funktion f(x) mit Bereich, eine Kurve r(t) oder ein Polygon');
   }
   // closed meridian polygon (axial, distance) for any profile, used for V/O/… and for inside tests
+  // graph points in the drawing plane: xz-plane for the z-axis, otherwise xy-plane
+  const gpt = (ax, x, v) => ax === 2 ? [x, 0, v] : [x, v, 0];
   function sampleGraph(G, ax, n = 160) { const { f, g, a, b } = G, F = [], Gs = [];
-    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, fv = f(x), gv = g(x); if (isFinite(fv) && isFinite(gv)) { F.push(plane(ax, ax === 0 ? x : fv, ax === 0 ? fv : x)); Gs.push(plane(ax, ax === 0 ? x : gv, ax === 0 ? gv : x)); } }
+    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, fv = f(x), gv = g(x); if (isFinite(fv) && isFinite(gv)) { F.push(gpt(ax, x, fv)); Gs.push(gpt(ax, x, gv)); } }
     if (F.length < 2) throw new E('f ist im Bereich nicht definiert'); return { F, G: Gs }; }
-  function boundary(prof, ax) {
-    if (prof.kind === 'graph') { const { F, G } = sampleGraph(prof, ax); return { P: [...F, ...G.reverse()], closed: true, fN: F.length }; }
+  function boundary(prof, ax, n) {
+    if (prof.kind === 'graph') { const { F, G } = sampleGraph(prof, ax, n); return { P: [...F, ...G.reverse()], closed: true, fN: F.length }; }
     if (prof.closed) { const P = prof.P, dup = P.length > 3 && V.norm(V.sub(P[0], P[P.length - 1])) < 1e-9; return { P: dup ? P.slice(0, -1) : P, closed: true }; }
     return { P: prof.P, closed: false };
   }
@@ -582,10 +588,12 @@
     const sg = Vs < 0 ? -1 : 1; return { V: Vs * sg, as: Vs ? Ms / Vs : NaN, Th: Th * sg, O };
   }
   // Gauss–Legendre (3 points, 200 pieces) for the graph formulas
-  function gl(a, b, n = 200) { const xs = [], ws = [], d = (b - a) / n, r = Math.sqrt(0.6);
-    for (let i = 0; i < n; i++) { const m = a + (i + 0.5) * d; for (const [t, w] of [[-r, 5 / 9], [0, 8 / 9], [r, 5 / 9]]) { xs.push(m + t * d / 2); ws.push(w * d / 2); } } return { xs, ws }; }
+  // nodes are graded towards the ends (x = a + (b − a)(3t² − 2t³)), so that f′ = ∞ at an end (√x at 0) costs no accuracy
+  function gl(a, b, n = 240) { const xs = [], ws = [], d = 1 / n, r = Math.sqrt(0.6);
+    for (let i = 0; i < n; i++) { const m = (i + 0.5) * d; for (const [q, w] of [[-r, 5 / 9], [0, 8 / 9], [r, 5 / 9]]) { const t = m + q * d / 2;
+      xs.push(a + (b - a) * t * t * (3 - 2 * t)); ws.push(w * d / 2 * (b - a) * 6 * t * (1 - t)); } } return { xs, ws }; }
   function graphValues(G, ax) {
-    const { f, g, a, b } = G, { xs, ws } = gl(a, b), e = 1e-6 * (b - a), der = (h, x) => { const x1 = Math.min(b, x + e), x0 = Math.max(a, x - e); return (h(x1) - h(x0)) / (x1 - x0); };
+    const { f, g, a, b } = G, { xs, ws } = gl(a, b), der = (h, x) => { const e = 1e-4 * Math.max(1e-12, Math.min(x - a, b - x, 0.01 * (b - a))); return (h(x + e) - h(x - e)) / (2 * e); };
     const S = fn => { let s = 0; xs.forEach((x, i) => { const v = fn(x, f(x), g(x)); if (isFinite(v)) s += v * ws[i]; }); return s; };
     const warn = [];
     if (ax === 0) {
@@ -623,10 +631,56 @@
   }
   const I = (a, b) => `∫<sub>${esc(fmt(a))}</sub><sup>${esc(fmt(b))}</sup>`;
   const F_ = (s) => `<div class="f">${s}</div>`;
+  // axis argument: x, y, z; y = c (parallel to the x-axis), x = c (parallel to the y-axis); gerade(A, v) or a named line
+  function axisOf(s, env) { s = s.trim();
+    if (/^[xyz]$/.test(s)) return { ax: AX[s], an: s, al: 'die ' + s + '-Achse' };
+    const eq = splitEq(s); if (eq && /^[xy]$/.test(eq[0])) { const c = numArg(eq[1], env, 'Lage der Achse');
+      return eq[0] === 'y' ? { ax: { A: [0, c, 0], u: [1, 0, 0] }, an: 'x', al: 'die Gerade y = ' + fmt(c), c, par: 0 } : { ax: { A: [c, 0, 0], u: [0, 1, 0] }, an: 'y', al: 'die Gerade x = ' + fmt(c), c, par: 1 }; }
+    const o = /^gerade\s*\(/.test(s) ? ev(parse(lex(s)), env) : env[s];
+    if (!o || o.draw !== 'line') throw new E('Achse: x, y, z, y = 2, x = −1 oder gerade(A, v)');
+    return { ax: { A: o.A, u: V.unit(o.v) }, an: 'a', al: 'die Gerade durch (' + o.A.map(fmt).join(', ') + ') mit Richtung (' + o.v.map(fmt).join(', ') + ')' };
+  }
+  // rotation about any line: values from the meridian (axial coordinate a, distance ρ), two resolutions extrapolated
+  function rotationLine(L, env, A, ai, ax, an, al, prof) {
+    let phi = A[ai + 1] !== undefined ? numArg(A[ai + 1], env, 'Winkel') : 2 * PI; phi = Math.max(0, Math.min(2 * PI, phi));
+    const X = axisOf(A[ai], env), bd = boundary(prof, ax, 320), faces = phi > 1e-6 ? revolve(bd.P, ax, phi, bd.closed) : [];
+    const rich = (P, Q, closed) => { const m1 = meridianValues(P, ax, closed), m2 = meridianValues(Q, ax, closed); const r = { ...m1 }; for (const k of ['V', 'Th', 'O']) r[k] = (4 * m1[k] - m2[k]) / 3; return r; };
+    let R, steps = '', warn = [];
+    if (prof.kind === 'graph') { const b2 = boundary(prof, ax, 160); R = rich(bd.P, b2.P, true);
+      const f1 = sampleGraph(prof, ax, 320).F, f2 = sampleGraph(prof, ax, 160).F; R.Ot = R.O; R.O = rich(f1, f2, false).O;
+      // axis parallel to x or y: same integrals as for the coordinate axis, with the profile shifted (Gauss–Legendre, more exact)
+      if (X.par !== undefined) { const c = X.c, sh = X.par === 0 ? { ...prof, f: x => prof.f(x) - c, g: x => prof.g(x) - c } : { ...prof, f: x => prof.f(x + c), g: x => prof.g(x + c), a: prof.a - c, b: prof.b - c };
+        const G = graphValues(sh, X.par); R = { V: G.V, O: G.Of, Ot: G.Of + G.Og + G.caps, Th: G.Th, as: G.as }; }
+      const { a, b } = prof, f = esc(prof.fs + '(x)'), g = esc((prof.gs || '0') + (prof.gs ? '(x)' : '')), c = X.c;
+      if (X.par === 0) { if ([...Array(41)].some((_, i) => { const x = a + (b - a) * i / 40; return (prof.f(x) - c) * (prof.g(x) - c) < -1e-12; })) warn.push('Das Gebiet liegt auf beiden Seiten der Achse: die Werte gelten so nicht.');
+        steps += '<b>Volumen</b> (Scheiben mit Loch, Radien |f − c| und |g − c|)' + F_(`V = π ${I(a, b)} |(${f} − ${esc(fmt(c))})² − (${g} − ${esc(fmt(c))})²| dx ${nice(R.V)}`);
+        steps += '<b>Mantelfläche</b> von ' + esc(prof.fs) + F_(`O = 2π ${I(a, b)} |${f} − ${esc(fmt(c))}| √(1 + ${esc(prof.fs)}′(x)²) dx ${nice(R.O)}`); }
+      else if (X.par === 1) { if (a < c && b > c) warn.push('Die Achse x = ' + fmt(c) + ' schneidet das Gebiet: die Werte gelten so nicht.');
+        steps += '<b>Volumen</b> (Zylinderschalen mit Radius |x − c|)' + F_(`V = 2π ${I(a, b)} |x − ${esc(fmt(c))}| · |${f} − ${g}| dx ${nice(R.V)}`);
+        steps += '<b>Mantelfläche</b> von ' + esc(prof.fs) + F_(`O = 2π ${I(a, b)} |x − ${esc(fmt(c))}| √(1 + ${esc(prof.fs)}′(x)²) dx ${nice(R.O)}`); }
+      else { steps += '<b>Volumen</b> (Meridian: a = Lage entlang der Achse, ρ = Abstand zur Achse)' + F_(`V = π |∮ ρ² da| ${nice(R.V)}`) + '<b>Mantelfläche</b> von ' + esc(prof.fs) + F_(`O = 2π ∫ ρ ds ${nice(R.O)}`); }
+      steps += 'Gesamte Oberfläche (mit Deck- bzw. Seitenflächen)' + F_(nice(R.Ot));
+    } else {
+      const half = bd.P.filter((_, i) => i % 2 === 0); R = prof.smooth ? rich(bd.P, half, bd.closed) : meridianValues(bd.P, ax, bd.closed);
+      steps += 'Meridian: a = Lage entlang der Achse, ρ = Abstand zur Achse' + F_(`V = π |∫ ρ² da| ${nice(R.V)}`) + '<b>Oberfläche</b>' + F_(`O = 2π ∫ ρ ds ${nice(R.O)}`);
+    }
+    const sP = plane(ax, R.as, 0);
+    steps += '<b>Schwerpunkt</b> (auf der Achse)' + F_(`S ≈ (${sP.map(v => esc(fmt(v))).join(', ')})`) + '<b>Trägheitsmoment</b> um die Achse (ρ = 1)' + F_(`Θ = ½π ∫ ρ⁴ da ${nice(R.Th)}`);
+    if (warn.length) steps = '<p class="warn">' + warn.map(esc).join(' ') + '</p>' + steps;
+    steps += '<span class="src">Wie Skript Kap. III §9–12, mit dem Abstand zur Drehachse als Radius</span>';
+    const prim = prof.kind === 'graph' ? sampleGraph(prof, ax).F : prof.P, bb = bbox([...facePts(faces), ...bd.P]) || [[-1, 1], [-1, 1], [-1, 1]];
+    const a0 = Math.min(...bd.P.map(p => meri(p, ax)[0])), a1 = Math.max(...bd.P.map(p => meri(p, ax)[0])), pad = (a1 - a0) * 0.25 + 0.3;
+    const what = prof.kind === 'graph' ? (prof.gs ? 'Gebiet zwischen ' + prof.fs + ' und ' + prof.gs : 'Gebiet unter ' + prof.fs) : prof.kind === 'poly' ? 'Polygon ' + prof.name : 'Kurve ' + prof.name;
+    const desc = `Rotationskörper (${what}) um ${al}: V ${nice(R.V)}, ${prof.kind === 'graph' ? 'Mantel' : 'Oberfläche'} O ${nice(R.O)}, Schwerpunkt (${sP.map(fmt).join(', ')}), Θ ≈ ${fmt(R.Th)} (ρ = 1)` +
+      (phi < 2 * PI - 1e-6 ? `; gezeigt bis φ = ${fmt(phi)}` : '') + (warn.length ? ' ⚠' : '');
+    return { draw: 'rot', faces, lines: [prim], axisSeg: [plane(ax, a0 - pad, 0), plane(ax, a1 + pad, 0)], dots: isFinite(R.as) ? [[sP, 'S']] : [], pts: corners(bb), box: bb, s: meridianS(bd.P, ax, bd.closed), ax, V: R.V, desc, steps, labelAt: prim[Math.floor(prim.length * 0.6)] };
+  }
   function rotation(L, env) {
-    const A = L.args, ai = A.findIndex(s => /^[xyz]$/.test(s.trim()));
-    if (ai < 1 || ai > 2 || A.length > ai + 2) throw new E('rotation(f, x), rotation(f, g, x), rotation(Kurve, z) oder mit Winkel: rotation(f, x, φ)');
-    const ax = AX[A[ai].trim()], an = AXN[ax], prof = profileOf(A.slice(0, ai), env);
+    const A = L.args, isAx = s => { s = s.trim(); return /^[xyz]$/.test(s) || /^[xy]\s*=[^=]/.test(s) || /^gerade\s*\(/.test(s) || (env[s] && env[s].draw === 'line'); };
+    const ai = A.findIndex((s, i) => i > 0 && isAx(s));
+    if (ai < 1 || ai > 2 || A.length > ai + 2) throw new E('rotation(f, x), rotation(f, g, x), rotation(f, y = 2), rotation(f, gerade(A, v)) oder mit Winkel: rotation(f, x, φ)');
+    const { ax, an, al } = axisOf(A[ai], env), prof = profileOf(A.slice(0, ai), env);
+    if (typeof ax !== 'number') return rotationLine(L, env, A, ai, ax, an, al, prof);
     let phi = A[ai + 1] !== undefined ? numArg(A[ai + 1], env, 'Winkel') : 2 * PI; phi = Math.max(0, Math.min(2 * PI, phi));
     const bd = boundary(prof, ax), faces = phi > 1e-6 ? revolve(bd.P, ax, phi, bd.closed) : [];
     let R, steps = '';
@@ -976,7 +1030,7 @@
     shown.forEach(r => { const x = r.val, S = styleOf(r), c = rgba(S.color, S.alpha), cs = rgba(S.color, Math.max(S.alpha, 0.75)), W = S.width;
       const dash = DASH[S.dash] && DASH[S.dash].map(q => q * Math.max(1, W)), lab = S.label ? (r.name || '') : '', fl = f => rgba(S.color, f);
       const T = (p, t, dx, dy, sz, bold) => { if (S.label && t) v.text(p, t, cs, dx, dy, sz, bold); };
-      if (x.faces || x.draw === 'segs') { (x.lines || []).forEach(P => v.poly(P, cs, 2.4 * W, dash));
+      if (x.faces || x.draw === 'segs') { (x.lines || []).forEach(P => v.poly(P, cs, 2.4 * W, dash)); if (x.axisSeg) v.line(x.axisSeg[0], x.axisSeg[1], C.fg, 1.3, [7, 4, 2, 4]);
         (x.segs || []).forEach(([p, q]) => v.line(p, q, cs, (x.draw === 'segs' ? 2.6 : 1.6) * W));
         (x.dots || []).forEach(([p, t]) => { v.dot(p, cs, 4.5 * W); if (t) T(p, t, 7, -7, 12, true); });
         const at = x.labelAt || (x.pts && (x.pts[7] || x.pts[0])); if (at) T(at, lab, 6, -6, 13, true); return; }
@@ -1211,6 +1265,13 @@ T = tangentialebene(g, (1, 2))`],
     ['Prüfung Herbst 1988: Gerade um die z-Achse', `# Gerade durch (1, 0, 0) mit Richtung (0, 1, 2)
 g(t) = (1, t, 2t), -1.5 ≤ t ≤ 1.5
 H = rotation(g, z)`],
+    ['Drehachse frei wählen: y = c, x = c, schiefe Gerade', `f(x) = sqrt(x), 0 ≤ x ≤ 4
+c = regler(-1, 4, 2.5)
+K1 = rotation(f, y = c, 4.7)       # Achse parallel zur x-Achse
+K2 = rotation(f, x = -1.5, 4.7)    # Achse parallel zur y-Achse
+# beliebige Gerade im Raum:
+a = gerade((0, -2, 0), (1, 0, 1))
+K3 = rotation(f, a, 3)`],
     ['Flächen: Graph, Parameterfläche, Gleichung', `f(x, y) = x^2 - y^2, -1.5 ≤ x ≤ 1.5, -1.5 ≤ y ≤ 1.5
 S(u, v) = (cos(u) * sin(v), sin(u) * sin(v), cos(v)) + (0, 0, 3), 0 ≤ u ≤ 2pi, 0 ≤ v ≤ pi
 x^2/4 + y^2 = 1, -1 ≤ z ≤ 1
