@@ -93,7 +93,7 @@
   .bks .keys button { padding: 11px 0; font-size: 17px; border-radius: 9px; touch-action: manipulation; } .bks .keys button.op { background: var(--panel); }
   body.bk-sheet .wrap { padding-bottom: 60vh; }
   .anim summary { cursor: pointer; } .anim .num { width: 4.5em; } .anim .asl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; margin: 3px 0; }
-  .anim .asl .ex { width: 6em; } #aOut img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; display: block; }
+  .anim .asl .ex { width: 6em; } #aOut .chk { background: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 16px 16px; } #aOut img, #aOut video { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; display: block; }
   .ln .rw .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
   .ln .rw .warn { color: var(--warn); margin: 0 0 6px; }
   optgroup { font-style: normal; }
@@ -187,7 +187,12 @@
             <label class="help">Breite (px) <input class="ex num" id="aW" value="480"></label>
             <label class="help"><input type="checkbox" id="aPing" checked> hin und zurück</label>
             <label class="help"><input type="checkbox" id="aEase" checked> weich</label></div>
-          <div class="row"><button id="aPrev">▶ Vorschau</button><button id="aGif">GIF erstellen</button><span class="help" id="aMsg"></span></div>
+          <div class="row"><label class="help">Format <select id="aFmt"><option value="gif">GIF</option><option value="apng">APNG (animiertes PNG, weiche Ränder)</option><option value="webm">WebM-Video</option></select></label>
+            <label class="help"><input type="checkbox" id="aTr"> transparenter Hintergrund</label>
+            <label class="help" id="aMatteL">Randfarbe <select id="aMatte"><option value="page">wie die Seite</option><option value="#ffffff">Weiss</option><option value="#191919">Dunkel (Notion)</option><option value="#000000">Schwarz</option><option value="own">eigene …</option></select>
+              <input type="color" id="aMatteC" value="#f6f7f9" hidden></label></div>
+          <div class="help" id="aFmtInfo"></div>
+          <div class="row"><button id="aPrev">▶ Vorschau</button><button id="aGif">Animation erstellen</button><span class="help" id="aMsg"></span></div>
           <div id="aOut"></div>
         </details>
       </div>
@@ -1142,14 +1147,17 @@
 
   // ---------- animation and GIF export ----------
   // GIF89a encoder: one global palette (median cut over all frames), LZW per frame, endless loop
-  function gifEncode(frames, w, h, delayCs) {
+  function gifEncode(frames, w, h, delayCs, matte) {
+    // transparent: alpha < 64 becomes the transparent index 255; the rest is mixed onto the matte colour (GIF has no partial alpha)
+    if (matte) for (const f of frames) for (let i = 0; i < f.length; i += 4) { const a = f[i + 3];
+      if (a < 64) { f[i + 3] = 0; continue; } const k = a / 255; for (let c = 0; c < 3; c++) f[i + c] = Math.round(f[i + c] * k + matte[c] * (1 - k)); f[i + 3] = 255; }
     const hist = new Uint32Array(32768);
-    for (const f of frames) for (let i = 0; i < f.length; i += 4) hist[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)]++;
+    for (const f of frames) for (let i = 0; i < f.length; i += 4) if (f[i + 3]) hist[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)]++;
     const cols = []; for (let c = 0; c < 32768; c++) if (hist[c]) cols.push(c);
     const ch = (c, k) => (c >> (10 - 5 * k)) & 31;
     let boxes = [cols];
     const span = b => { let r = 0, ax = 0; for (let k = 0; k < 3; k++) { let lo = 31, hi = 0; for (const c of b) { const v = ch(c, k); if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo > r) { r = hi - lo; ax = k; } } return [r, ax]; };
-    while (boxes.length < 256) {
+    while (boxes.length < (matte ? 255 : 256)) {
       let bi = -1, best = 0, bax = 0;
       boxes.forEach((b, i) => { if (b.length < 2) return; const [r, ax] = span(b); let n = 0; for (const c of b) n += hist[c]; const sc = r * Math.sqrt(n); if (sc > best) { best = sc; bi = i; bax = ax; } });
       if (bi < 0) break;
@@ -1171,8 +1179,8 @@
     const stamp = new Int32Array(4096 * 256), code = new Int16Array(4096 * 256); let gen = 0;
     const idx = new Uint8Array(w * h);
     for (const f of frames) {
-      for (let i = 0, j = 0; j < idx.length; i += 4, j++) idx[j] = map[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)];
-      B(0x21, 0xF9, 4, 0, delayCs & 255, delayCs >> 8, 0, 0); B(0x2C); W16(0); W16(0); W16(w); W16(h); B(0, 8);
+      for (let i = 0, j = 0; j < idx.length; i += 4, j++) idx[j] = matte && !f[i + 3] ? 255 : map[((f[i] >> 3) << 10) | ((f[i + 1] >> 3) << 5) | (f[i + 2] >> 3)];
+      B(0x21, 0xF9, 4, matte ? 0x09 : 0, delayCs & 255, delayCs >> 8, matte ? 255 : 0, 0); B(0x2C); W16(0); W16(0); W16(w); W16(h); B(0, 8);
       // LZW, min code size 8
       const bytes = []; let cur = 0, nb = 0, size = 9, next = 258; gen++;
       const emit = c => { cur |= c << nb; nb += size; while (nb >= 8) { bytes.push(cur & 255); cur >>>= 8; nb -= 8; } };
@@ -1189,6 +1197,48 @@
     }
     B(0x3B); flush();
     return new Blob(out, { type: 'image/gif' });
+  }
+
+  // APNG: RGBA frames with real alpha, deflate from the browser (CompressionStream)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  async function apngEncode(frames, w, h, fps) {
+    if (!window.CompressionStream) throw new Error('dieser Browser kann kein APNG erzeugen');
+    const parts = [], u32 = x => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255], u16 = x => [x >> 8 & 255, x & 255];
+    const chunk = (type, data) => { const td = new Uint8Array(4 + data.length); for (let i = 0; i < 4; i++) td[i] = type.charCodeAt(i); td.set(data, 4);
+      let c = 0xFFFFFFFF; for (let i = 0; i < td.length; i++) c = CRC[(c ^ td[i]) & 255] ^ (c >>> 8);
+      parts.push(new Uint8Array(u32(data.length)), td, new Uint8Array(u32((c ^ 0xFFFFFFFF) >>> 0))); };
+    const deflate = async raw => new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    parts.push(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+    chunk('IHDR', new Uint8Array([...u32(w), ...u32(h), 8, 6, 0, 0, 0]));
+    chunk('acTL', new Uint8Array([...u32(frames.length), ...u32(0)]));
+    let seq = 0; const dn = Math.max(1, Math.round(100 / fps));
+    for (let k = 0; k < frames.length; k++) {
+      const f = frames[k], stride = w * 4, raw = new Uint8Array((stride + 1) * h);
+      for (let y = 0; y < h; y++) { const o = y * (stride + 1), r = y * stride; raw[o] = 1; // filter "Sub"
+        for (let x = 0; x < stride; x++) raw[o + 1 + x] = (f[r + x] - (x >= 4 ? f[r + x - 4] : 0)) & 255; }
+      chunk('fcTL', new Uint8Array([...u32(seq++), ...u32(w), ...u32(h), ...u32(0), ...u32(0), ...u16(dn), ...u16(100), 0, 0]));
+      const z = await deflate(raw);
+      if (k === 0) chunk('IDAT', z); else { const d = new Uint8Array(4 + z.length); d.set(u32(seq++)); d.set(z, 4); chunk('fdAT', d); }
+    }
+    chunk('IEND', new Uint8Array(0));
+    return new Blob(parts, { type: 'image/apng' });
+  }
+  // WebM: the frames are played into a MediaRecorder in real time (VP9/VP8 keep alpha in Chromium browsers)
+  async function webmEncode(frames, w, h, fps, onStep) {
+    if (!window.MediaRecorder) throw new Error('dieser Browser kann keine Videos aufnehmen');
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    if (!mime) throw new Error('dieser Browser kann kein WebM aufnehmen (z. B. Safari); nimm APNG');
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    const stream = c.captureStream(0), track = stream.getVideoTracks()[0], chunks = [];
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 }); rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start();
+    const t0 = performance.now();
+    for (let k = 0; k < frames.length; k++) {
+      x.putImageData(new ImageData(new Uint8ClampedArray(frames[k]), w, h), 0, 0); track.requestFrame && track.requestFrame(); onStep(k);
+      const wait = t0 + (k + 1) * 1000 / fps - performance.now(); await new Promise(r => setTimeout(r, Math.max(0, wait)));
+    }
+    rec.stop(); await done; track.stop();
+    return new Blob(chunks, { type: 'video/webm' });
   }
 
   anim = (() => {
@@ -1264,26 +1314,41 @@
       const P = plan(); if (!P.sl.length && !P.useCam) { msg.textContent = 'Zuerst einen Regler oder die Kamera ankreuzen.'; return; }
       const cv = $('cv'), w = Math.round(Math.min(960, Math.max(120, num($('aW').value, 480)))), h = Math.round(w * cv.height / cv.width) & ~1;
       const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
-      const bg = getComputedStyle(document.body).backgroundColor || '#fff';
-      const saved = begin(), frames = [];
+      const bg = getComputedStyle(document.body).backgroundColor || '#fff', fm = $('aFmt').value, tr = $('aTr').checked;
+      const saved = begin(), frames = [], fext = { gif: 'gif', apng: 'png', webm: 'webm' }[fm], FMT = { gif: 'GIF', apng: 'APNG', webm: 'WebM' }[fm];
       try {
         for (let i = 0; i < P.N; i++) {
           if (stop) throw new Error('abgebrochen');
           P.set(P.u(i)); drawNow();
-          ox.fillStyle = bg; ox.fillRect(0, 0, w, h); ox.drawImage(cv, 0, 0, w, h);
+          ox.clearRect(0, 0, w, h); if (!tr) { ox.fillStyle = bg; ox.fillRect(0, 0, w, h); } ox.drawImage(cv, 0, 0, w, h);
           frames.push(ox.getImageData(0, 0, w, h).data);
           msg.textContent = 'Bild ' + (i + 1) + ' von ' + P.N + ' …'; await new Promise(r => setTimeout(r, 0));
         }
-        msg.textContent = 'GIF wird kodiert …'; await new Promise(r => setTimeout(r, 20));
-        const blob = gifEncode(frames, w, h, Math.max(2, Math.round(100 / P.fps)));
+        msg.textContent = FMT + ' wird erstellt …'; await new Promise(r => setTimeout(r, 20));
+        let blob;
+        if (fm === 'gif') blob = gifEncode(frames, w, h, Math.max(2, Math.round(100 / P.fps)), tr ? matteRGB() : null);
+        else if (fm === 'apng') blob = await apngEncode(frames, w, h, P.fps);
+        else { const reps = P.loop ? 3 : 1, all = Array.from({ length: reps }, () => frames).flat(); // a few loops, since videos don't repeat by themselves everywhere
+          blob = await webmEncode(all, w, h, P.fps, k => msg.textContent = 'Video wird aufgenommen … ' + Math.round(100 * (k + 1) / all.length) + ' %'); }
         const url = URL.createObjectURL(blob);
-        outEl.innerHTML = ''; const a = elm('a', '', 'GIF herunterladen'); a.href = url; a.download = '3d-plotter.gif';
-        const img = elm('img'); img.src = url; img.alt = 'Animation';
-        outEl.appendChild(a); outEl.appendChild(document.createTextNode('  ' + P.N + ' Bilder, ' + w + '×' + h + ' px, ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB')); outEl.appendChild(img);
-        msg.textContent = 'Fertig. Falls der Download im Notion-Embed nicht geht: Rechtsklick aufs Bild, „Bild speichern unter“.';
-      } catch (e) { msg.textContent = e.message === 'abgebrochen' ? 'Abgebrochen.' : 'GIF ging nicht: ' + e.message; }
+        outEl.innerHTML = ''; const a = elm('a', '', FMT + ' herunterladen'); a.href = url; a.download = '3d-plotter.' + fext;
+        let pic; if (fm === 'webm') { pic = elm('video'); pic.muted = true; pic.loop = true; pic.autoplay = true; pic.playsInline = true; pic.controls = true; } else { pic = elm('img'); pic.alt = 'Animation'; }
+        pic.src = url; if (tr) pic.className = 'chk';
+        outEl.appendChild(a); outEl.appendChild(document.createTextNode('  ' + P.N + ' Bilder, ' + w + '×' + h + ' px, ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB' + (tr ? ', Hintergrund transparent (Karomuster)' : ''))); outEl.appendChild(pic);
+        msg.textContent = 'Fertig. Falls der Download im Notion-Embed nicht geht: Rechtsklick aufs ' + (fm === 'webm' ? 'Video' : 'Bild') + ', „… speichern unter“.';
+      } catch (e) { msg.textContent = e.message === 'abgebrochen' ? 'Abgebrochen.' : FMT + ' ging nicht: ' + e.message; }
       finally { end(saved); }
     });
+    // matte colour for the GIF edges, and the hints per format
+    function matteRGB() { const v = $('aMatte').value, c = v === 'own' ? $('aMatteC').value : v === 'page' ? null : v;
+      if (c) return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+      const m = (getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)').match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; }
+    const INFO = {
+      gif: [' GIF: überall abspielbar, bis 256 Farben.', ' GIF kennt nur ganz durchsichtig oder ganz deckend: Kanten und halbtransparente Füllungen werden auf die Randfarbe gemischt. Wähle die Farbe des Hintergrunds, auf dem das GIF später liegt.'],
+      apng: [' APNG: volle Farben, läuft in allen aktuellen Browsern; grössere Datei als GIF.', ' APNG hat echte Halbtransparenz: weiche Kanten auf jedem Hintergrund.'],
+      webm: [' WebM: kleines Video, z. B. für Folien. Wird in Echtzeit aufgenommen; in Safari geht das meist nicht.', ' WebM mit Alpha: Chrome und Edge zeigen die Transparenz, andere Programme evtl. einen schwarzen Hintergrund.'] };
+    const fmtUI = () => { const f = $('aFmt').value, tr = $('aTr').checked; $('aMatteL').hidden = !(f === 'gif' && tr); $('aMatteC').hidden = $('aMatte').value !== 'own'; $('aFmtInfo').textContent = INFO[f][0] + (tr ? INFO[f][1] : ''); };
+    ['aFmt', 'aTr', 'aMatte'].forEach(id => $(id).addEventListener('change', fmtUI)); fmtUI();
     showCam();
     return { sync };
   })();
