@@ -47,12 +47,17 @@
   .zoom { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
   .zoom button { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; }
   .xs button { padding: 1px 8px; }
+  .ln .rw { margin-top: 6px; font-size: 13px; line-height: 1.5; }
+  .ln .rw .f { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 14.5px; margin: 1px 0 6px 10px; overflow-wrap: anywhere; }
+  .ln .rw .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .ln .rw .warn { color: var(--warn); margin: 0 0 6px; }
+  optgroup { font-style: normal; }
 </style>
 </head>
 <body>
 <div class="wrap wide">
   <h1>3D-Plotter</h1>
-  <p class="sub">Vektoren, Punkte und Kurven im Raum, wie in GeoGebra: eine Zeile pro Definition, z. B. <code>ω = (0, 1, 1)</code> oder <code>v_E = v_A + ω × r_AE</code>. Alles wird sofort berechnet; Vektoren, Punkte, Geraden, Ebenen, Parallelogramme und Spate erscheinen in 3D. Kurven als Funktion: <code>r(t) = (cos(t), sin(t), t/4)</code>. Dasselbe in der Ebene: <a href="funktionsplotter.html">2D-Plotter</a>; Rechenwege Schritt für Schritt: <a href="vektorrechner.html">Vektorrechner</a>.</p>
+  <p class="sub">Vektoren, Punkte, Kurven, Flächen und Körper im Raum, wie in GeoGebra: eine Zeile pro Definition, z. B. <code>ω = (0, 1, 1)</code> oder <code>v_E = v_A + ω × r_AE</code>. Alles wird sofort berechnet; Vektoren, Punkte, Geraden, Ebenen, Parallelogramme und Spate erscheinen in 3D. Kurven als Funktion: <code>r(t) = (cos(t), sin(t), t/4)</code>. Flächen und Körper: <code>z = x^2 − y^2</code>, <code>rotation(f, x)</code> mit Volumen und Mantelfläche, <code>koerper(…)</code> aus Ungleichungen. Dasselbe in der Ebene: <a href="funktionsplotter.html">2D-Plotter</a>; Rechenwege Schritt für Schritt: <a href="vektorrechner.html">Vektorrechner</a>.</p>
   <div class="grid2">
     <div>
       <div class="card">
@@ -96,6 +101,20 @@
             <tr><td><code>dreieck(A, B, C)</code>, <code>polygon(P1, P2, …)</code></td><td>gefüllte Fläche durch die Punkte (selbst definieren)</td></tr>
             <tr><td><code>bahn(M, 0, 4)</code></td><td>Bahnkurve von M für t von 0 bis 4 (M darf über mehrere Zeilen von t abhängen; geht auch direkt: <code>bahn(zyl(1, t, t/4), 0, 4pi)</code>, <code>bahn(sph(1, θ(t), ψ(t)), …)</code>). Ist t nirgends definiert, entsteht ein Regler automatisch</td></tr>
             <tr><td><code>strecke(A, B)</code>, <code>hilfslinie(A, B)</code></td><td>Verbindung; Hilfslinie gestrichelt und halb transparent</td></tr>
+            <tr><td colspan="2"><b>Flächen und Körper</b> (Skript Kap. III §9–12; Flächen aus Analysis II). ⚙ bei einem Körper zeigt den Rechenweg.</td></tr>
+            <tr><td><code>rotation(f, x)</code>, <code>rotation(f, y)</code>, <code>rotation(f, z)</code></td><td>Gebiet zwischen dem Graphen von f und der x-Achse dreht um die Achse (f braucht einen Bereich: <code>f(x) = sqrt(x), 0 ≤ x ≤ 4</code>). Um z: Profil z = f(x) in der xz-Ebene. Liste: Volumen, Mantelfläche, Schwerpunkt, Trägheitsmoment (ρ = 1)</td></tr>
+            <tr><td><code>rotation(f, g, x)</code></td><td>Gebiet zwischen f und g (Ring, „Unterlegscheiben“)</td></tr>
+            <tr><td><code>rotation(f, x, φ)</code></td><td>nur bis zum Winkel φ aufdrehen (mit Regler und ▶)</td></tr>
+            <tr><td><code>rotation(k, x)</code> mit <code>k(t) = (…, …)</code></td><td>Kurve in Parameterform drehen (Torus, Kugelzone); auch Raumkurven, Polygone (<code>polygon(A, B, …)</code>) und <code>bahn(…)</code></td></tr>
+            <tr><td><code>scheiben(f, x, n)</code>, <code>schalen(f, y, n)</code></td><td>n Scheiben bzw. Zylinderschalen als Riemann-Summe, mit Fehler zum exakten Volumen; am Ende optional <code>links</code>, <code>mitte</code>, <code>rechts</code></td></tr>
+            <tr><td><code>koerper(x^2 + y^2 ≤ 1, 0 ≤ z ≤ 2 − x)</code></td><td>Körper aus Ungleichungen in x, y, z, mit Volumen (numerisch)</td></tr>
+            <tr><td><code>schnitt(K, x = 0.5)</code></td><td>Querschnitt des Körpers K mit der Ebene x = 0.5 (auch y, z), mit Fläche F</td></tr>
+            <tr><td><code>z = x^2 − y^2</code>, <code>f(x, y) = …</code></td><td>Fläche als Graph über −2…2; Bereich: <code>f(x, y) = …, 0 ≤ x ≤ 1, 0 ≤ y ≤ 2</code> oder <code>z = …, x^2 + y^2 ≤ 1</code></td></tr>
+            <tr><td><code>S(u, v) = (…, …, …), 0 ≤ u ≤ 2pi, 0 ≤ v ≤ pi</code></td><td>Parameterfläche</td></tr>
+            <tr><td><code>x^2 + y^2 + z^2 = 4</code>, <code>flaeche(…)</code></td><td>Fläche als Gleichung (in −3…3; begrenzen mit <code>, 0 ≤ z ≤ 2</code>); mit Namen: <code>K = flaeche(x^2 + y^2 = 1)</code></td></tr>
+            <tr><td><code>schnittkurve(S1, S2)</code></td><td>Schnittkurve zweier Flächen (eine davon als Gleichung, Ebene oder Körper), mit Länge</td></tr>
+            <tr><td><code>tangentialebene(f, (x0, y0))</code></td><td>Tangentialebene an z = f(x, y); an eine Gleichungsfläche: <code>tangentialebene(K, P)</code>; an S(u, v): <code>tangentialebene(S, u0, v0)</code></td></tr>
+            <tr><td><code>wenn(x ≤ 1, a, b)</code></td><td>stückweise definiert, z. B. <code>f(x) = wenn(x ≤ 1, x, 1), 0 ≤ x ≤ 3</code></td></tr>
             <tr><td><code># Kommentar</code></td><td>wird ignoriert; Zeilen ohne <code>=</code> werden nur ausgewertet</td></tr>
           </table>
           <p class="help">Namen mit Grossbuchstaben (<code>A</code>, <code>P1</code>, <code>M</code>) werden als Punkte gezeichnet, kleingeschriebene (<code>a</code>, <code>v_A</code>, <code>ω</code>) als Pfeile vom Ursprung. Implizite Multiplikation geht nach Zahlen: <code>2pi</code>, <code>3(1,0,0)</code>. Namen dürfen griechische Buchstaben, Ziffern und <code>_</code> enthalten (<code>v_A</code>, <code>ω</code>, <code>r_BZ</code>). Später definierte Zeilen dürfen frühere benutzen.</p>
@@ -105,7 +124,7 @@
     <div class="sticky">
       <div class="stage"><canvas id="cv" style="height:520px"></canvas><div class="hint">Ziehen: drehen · Shift-/Rechtsklick-Ziehen oder zwei Finger: verschieben · Mausrad/zwei Finger: zoomen</div>
         <div class="zoom"><button id="zin" title="hineinzoomen">+</button><button id="zout" title="herauszoomen">−</button></div></div>
-      <div class="row"><button id="reset">Ansicht zurücksetzen</button><button id="snap"></button><button id="theme"></button><label class="help"><input type="checkbox" id="grid" checked> Bodengitter</label></div>
+      <div class="row"><button id="reset">Ansicht zurücksetzen</button><button id="snap"></button><button id="theme"></button><label class="help"><input type="checkbox" id="grid" checked> Bodengitter</label><label class="help"><input type="checkbox" id="mesh" checked> Gitternetz auf Flächen</label></div>
     </div>
   </div>
 </div>
@@ -134,6 +153,8 @@
       const map = { '−': '-', '⋅': '·', '•': '·', '∗': '*', '÷': '/', '√': 'sqrt', '²': '^2', '³': '^3' };
       if (c === '√') { t.push({ k: 'op', v: '√' }); i++; continue; }
       if (c === '²' || c === '³') { t.push({ k: 'op', v: '^' }); t.push({ k: 'n', v: c === '²' ? 2 : 3 }); i++; continue; }
+      if (c === '<' || c === '>') { const q = s[i + 1] === '='; t.push({ k: 'op', v: c === '<' ? (q ? '≤' : '<') : (q ? '≥' : '>') }); i += q ? 2 : 1; continue; }
+      if (c === '≤' || c === '≥') { t.push({ k: 'op', v: c }); i++; continue; }
       const o = map[c] || c;
       if ('+-*/^×·(),[]=|'.includes(o)) { t.push({ k: 'op', v: o }); i++; continue; }
       throw new E('Zeichen „' + c + '“ unbekannt');
@@ -147,7 +168,7 @@
     const peek = () => tokens[p], next = () => tokens[p++];
     const isOp = (v) => peek() && peek().k === 'op' && peek().v === v;
     const expect = v => { if (!isOp(v)) throw new E('„' + v + '“ erwartet'); p++; };
-    const BIN = { '+': 1, '-': 1, '*': 2, '/': 2, '×': 2, '·': 2 };
+    const BIN = { '<': 0.5, '>': 0.5, '≤': 0.5, '≥': 0.5, '+': 1, '-': 1, '*': 2, '/': 2, '×': 2, '·': 2 };
     function expr(minP = 0, inAbs = false) {
       let left = unary(inAbs);
       for (;;) {
@@ -247,6 +268,7 @@
         desc: `Spat, (a × b) · c = ${fmt(Vs)} (${ori}); Grundfläche |a × b| = ${fmt(F)}, Höhe h = ${fmt(F > 1e-12 ? Math.abs(Vs) / F : 0)}` }; }],
     strecke: [2, (A, B) => ({ draw: 'seg', A: vv(A, 'strecke'), B: vv(B, 'strecke'), dash: false, pts: [A, B], desc: 'Strecke, Länge ' + fmt(V.norm(V.sub(B, A))) })],
     hilfslinie: [2, (A, B) => ({ draw: 'seg', A: vv(A, 'hilfslinie'), B: vv(B, 'hilfslinie'), dash: true, pts: [A, B], desc: 'Hilfslinie, Länge ' + fmt(V.norm(V.sub(B, A))) })],
+    wenn: [3, () => 0], falls: [3, () => 0],
     regler: [-1, () => { throw new E('regler() nur als eigene Zeile: t = regler(0, 2pi)'); }],
     slider: [-1, () => { throw new E('slider() nur als eigene Zeile: t = slider(0, 2pi)'); }],
   };
@@ -263,7 +285,8 @@
       case 'vec': { const it = n.items.map(x => ev(x, env)); if (!it.every(isN)) throw new E('Vektorkomponenten müssen Zahlen sein'); return it.length === 2 ? [...it, 0] : it; }
       case 'neg': { const a = ev(n.a, env); if (isN(a)) return -a; if (isV(a)) return V.mul(a, -1); throw new E('kann nicht negiert werden'); }
       case 'ucall': return callU(n.f, n.d, n.args.map(x => ev(x, env)), env);
-      case 'call': { const [ar, f] = FUN[n.f];
+      case 'call': { if (n.f === 'wenn' || n.f === 'falls') { if (n.args.length !== 3) throw new E('wenn(Bedingung, dann, sonst)'); const c = ev(n.args[0], env); if (!isN(c)) throw new E('Bedingung muss eine Zahl sein (1 = wahr)'); return ev(n.args[c ? 1 : 2], env); }
+        const [ar, f] = FUN[n.f];
         if (POS[n.f]) POS[n.f].forEach(k => { const g = n.args[k]; if (g && g.t === 'var') consumed.add(g.v); }); const a = n.args.map(x => ev(x, env));
         if (ar >= 0 && a.length !== ar) throw new E(n.f + '() braucht ' + ar + ' Argument' + (ar === 1 ? '' : 'e'));
         if (a.some(isD)) throw new E('Zeichenobjekte können nicht weiterverrechnet werden');
@@ -272,6 +295,7 @@
         const a = ev(n.a, env), b = ev(n.b, env);
         if (isD(a) || isD(b)) throw new E('Zeichenobjekte können nicht weiterverrechnet werden');
         const op = n.op;
+        if (isN(a) && isN(b) && '<>≤≥'.includes(op)) return +(op === '<' ? a < b : op === '>' ? a > b : op === '≤' ? a <= b : a >= b);
         if (isN(a) && isN(b)) { if (op === '×' || op === '·') throw new E('„' + op + '“ ist für Vektoren; für Zahlen * nehmen');
           const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? a / b : Math.pow(a, b);
           if (!isFinite(r)) throw new E(op === '/' ? 'Division durch 0' : 'Ergebnis undefiniert'); return r; }
@@ -312,6 +336,7 @@
     const prog = [];
     UF = new Set(); UFN = {};
     src.split('\n').forEach(raw => { const m = raw.replace(/#.*$/, '').trim().match(FN_RE); if (m && !FUN[m[1]] && !(m[1] in CONST)) UF.add(m[1]); });
+    const DEF = new Set(); src.split('\n').forEach(raw => { const m = raw.replace(/#.*$/, '').trim().match(NAME_RE); if (m) DEF.add(m[1]); });
     src.split('\n').forEach((raw, i) => {
       const line = raw.replace(/#.*$/, '').trim(); if (!line) return;
       const L = { line: i + 1, src: line };
@@ -320,19 +345,25 @@
         if (fm && UF.has(fm[1])) { // f(x) = …  or  r(t) = (x, y, z), a ≤ t ≤ b
           const params = fm[2].split(',').map(x => x.trim()).filter(Boolean); if (!params.length) throw new E('Parameter fehlt: ' + fm[1] + '(t) = …');
           if (UFN[fm[1]]) throw new E(fm[1] + ' ist schon definiert');
-          const g = splitArgs(fm[3]); let t0 = { t: 'num', v: 0 }, t1 = { t: 'num', v: 2 * PI };
-          if (g.length > 1 && /[<>≤≥]/.test(g[g.length - 1])) { const c = g.pop().replace(/<=/g, '≤').replace(/>=/g, '≥').split(/[<>≤≥]/).map(x => x.trim());
-            if (c.length !== 3 || c[1] !== params[0]) throw new E('Bereich so angeben: ' + fm[1] + '(' + params[0] + ') = …, 0 ≤ ' + params[0] + ' ≤ 2pi');
-            t0 = parse(lex(c[0])); t1 = parse(lex(c[2])); }
+          const g = splitArgs(fm[3]), ranges = {};
+          while (g.length > 1 && /[<>≤≥]/.test(g[g.length - 1])) { const c = g.pop().replace(/<=/g, '≤').replace(/>=/g, '≥').split(/[<>≤≥]/).map(x => x.trim());
+            if (c.length !== 3 || !params.includes(c[1])) throw new E('Bereich so angeben: ' + fm[1] + '(' + params.join(', ') + ') = …, 0 ≤ ' + params[0] + ' ≤ 2pi');
+            ranges[c[1]] = [parse(lex(c[0])), parse(lex(c[2]))]; }
+          const t0 = ranges[params[0]] ? ranges[params[0]][0] : { t: 'num', v: 0 }, t1 = ranges[params[0]] ? ranges[params[0]][1] : { t: 'num', v: 2 * PI };
           const body = g.join(', '); if (!body.trim()) throw new E('rechte Seite fehlt');
-          UFN[fm[1]] = { params, ast: parse(lex(body)) };
+          UFN[fm[1]] = { params, ast: parse(lex(body)), ranges, src: body };
           Object.assign(L, { kind: 'fn', name: fm[1], params, t0, t1 }); prog.push(L); return; }
         let name = null, rhs = line; const m = line.match(NAME_RE);
+        // surfaces written as equations: z = x^2 − y^2 or x^2 + y^2 + z^2 = 1 (optionally with conditions after commas)
+        if ((!m && splitEq(splitArgs(line)[0])) || (m && m[1] === 'z' && !DEF.has('x') && !DEF.has('y') && usesVar(splitArgs(m[2])[0], ['x', 'y']))) {
+          Object.assign(L, { kind: 'obj', fn: 'flaeche', name: null, args: splitArgs(line) }); prog.push(L); return; }
         if (m) { name = m[1]; rhs = m[2]; if (!rhs.trim()) throw new E('rechte Seite fehlt'); if (FUN[name]) throw new E('„' + name + '“ ist ein Funktionsname'); if (name in CONST && name !== 'e') throw new E('„' + name + '“ ist eine Konstante'); }
         L.name = name;
         const sm = rhs.match(/^\s*(regler|slider)\s*\((.*)\)\s*$/);
         const bm = rhs.match(/^\s*(bahn|kurve|curve)\s*\((.*)\)\s*$/);
-        if (sm) { if (!name) throw new E('Regler braucht einen Namen: t = regler(0, 1)'); L.kind = 'slider'; L.args = splitArgs(sm[2]).map(x => parse(lex(x)));
+        const om = rhs.match(/^\s*(rotation|scheiben|schalen|koerper|körper|flaeche|fläche|schnitt|schnittkurve|tangentialebene)\s*\((.*)\)\s*$/);
+        if (om) { L.kind = 'obj'; L.fn = om[1]; L.args = splitArgs(om[2]); }
+        else if (sm) { if (!name) throw new E('Regler braucht einen Namen: t = regler(0, 1)'); L.kind = 'slider'; L.args = splitArgs(sm[2]).map(x => parse(lex(x)));
           if (L.args.length < 2 || L.args.length > 3) throw new E('regler(min, max) oder regler(min, max, start)'); }
         else if (bm) { const g = splitArgs(bm[2]); if (g.length < 3 || g.length > 4) throw new E('bahn(Ortsvektor, t0, t1) oder bahn(Ortsvektor, t0, t1, Parametername)');
           L.kind = 'bahn'; L.expr = parse(lex(g[0])); L.t0 = parse(lex(g[1])); L.t1 = parse(lex(g[2]));
@@ -346,14 +377,14 @@
   // evaluate the program up to (excluding) index `upto`, with some names forced to values
   function replay(prog, upto, forced) {
     const env = { ...forced };
-    for (let k = 0; k < upto; k++) { const L = prog[k]; if (L.err || L.kind === 'bahn') continue;
+    for (let k = 0; k < upto; k++) { const L = prog[k]; if (L.err || L.kind === 'bahn' || L.kind === 'obj') continue;
       if (L.name && L.name in forced) continue;
       try { if (L.kind === 'slider') env[L.name] = sliders[L.name] ? sliders[L.name].value : ev(L.args[0], env);
         else { const v = ev(L.ast, env); if (L.name) env[L.name] = v; } } catch (e) { if (L.name) delete env[L.name]; } }
     return env;
   }
   function run(src) {
-    const prog = compileProgram(src), env = {}, out = [], used = new Set(); consumed = new Set();
+    const prog = compileProgram(src), env = {}, out = [], used = new Set(); consumed = new Set(); FSURF = {};
     // a path parameter that no line defines becomes an automatic slider
     const defined = new Set(prog.filter(L => L.name).map(L => L.name)), auto = [];
     prog.forEach(L => { if (L.kind === 'bahn' && !L.err && !defined.has(L.param) && !auto.some(a => a.name === L.param)) {
@@ -379,7 +410,9 @@
           let len = 0; for (let k = 1; k < pts.length; k++) len += V.norm(V.sub(pts[k], pts[k - 1]));
           r.val = { draw: 'path', pts, desc: `Bahn für ${L.param} ∈ [${fmt(t0)}, ${fmt(t1)}], Bogenlänge ≈ ${fmt(len)}` };
           if (L.name) env[L.name] = r.val; }
-        else if (L.kind === 'fn') { r.fn = L; r.val = 'Funktion ' + L.name + '(' + L.params.join(', ') + ')'; }
+        else if (L.kind === 'fn') { r.fn = L; r.val = 'Funktion ' + L.name + '(' + L.params.join(', ') + ')';
+          if (L.params.length === 2) { const o = fnSurface(L, env); if (o) { r.val = o; FSURF[L.name] = o; } } }
+        else if (L.kind === 'obj') { r.val = OBJ[L.fn](L, env); if (L.name) env[L.name] = r.val; }
         else { const v = ev(L.ast, env); if (L.name) env[L.name] = v; r.val = v; }
       } catch (e) { r.err = e instanceof E ? e.message : 'Fehler: ' + e.message; }
       out.push(r);
@@ -399,14 +432,420 @@
     return out;
   }
 
+  // ---------- Flächen und Körper (Skript Kap. III §9–12; Analysis II Kap. IV/VI) ----------
+  const AX = { x: 0, y: 1, z: 2 }, AXN = ['x', 'y', 'z'];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  // "= 8π ≈ 25.1327" when the value is a simple multiple of π or π², otherwise "≈ 25.1327"
+  function nice(v) {
+    if (!isFinite(v)) return '= –';
+    for (const [k, nm] of [[1, ''], [PI, 'π'], [PI * PI, 'π²']]) { const q = v / k;
+      for (let d = 1; d <= 12; d++) { const n = Math.round(q * d);
+        if (n !== 0 && Math.abs(n) <= 2000 && Math.abs(q * d - n) < 2e-7 * Math.max(1, Math.abs(n))) { const g = gcd(Math.abs(n), d), N = n / g, D = d / g;
+          if (!nm) return D === 1 ? '= ' + N : '= ' + N + '/' + D + ' ≈ ' + fmt(v);
+          return '= ' + (N === 1 ? '' : N === -1 ? '−' : N) + nm + (D === 1 ? '' : '/' + D) + ' ≈ ' + fmt(v); } } }
+    return '≈ ' + fmt(v);
+  }
+  const numArg = (s, env, what) => { const v = ev(parse(lex(s)), env); if (!isN(v)) throw new E(what + ' muss eine Zahl sein'); return v; };
+  // rotate p about the coordinate axis ax by angle t; profile point in the drawing plane (axial a, distance r)
+  const rot = (p, ax, t) => { const c = Math.cos(t), s = Math.sin(t), [x, y, z] = p;
+    return ax === 0 ? [x, y * c - z * s, y * s + z * c] : ax === 1 ? [x * c + z * s, y, -x * s + z * c] : [x * c - y * s, x * s + y * c, z]; };
+  const plane = (ax, a, r) => ax === 0 ? [a, r, 0] : ax === 1 ? [r, a, 0] : [r, 0, a];
+  const meri = (p, ax) => ax === 0 ? [p[0], Math.hypot(p[1], p[2])] : ax === 1 ? [p[1], Math.hypot(p[0], p[2])] : [p[2], Math.hypot(p[0], p[1])];
+  // one face: points, centroid, unit normal (Newell), grid-edge flags (1: edge p0→p1, 8: edge p3→p0)
+  function face(p, g = 0) { const n = [0, 0, 0], c = [0, 0, 0], k = p.length;
+    for (let i = 0; i < k; i++) { const a = p[i], b = p[(i + 1) % k]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); c[0] += a[0]; c[1] += a[1]; c[2] += a[2]; }
+    const L = Math.hypot(...n); return { p, g, c: c.map(v => v / k), n: L > 0 ? n.map(v => v / L) : [0, 0, 1], A: L / 2 }; }
+  function bbox(list) { const b = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]];
+    list.forEach(p => { for (let i = 0; i < 3; i++) { if (p[i] < b[i][0]) b[i][0] = p[i]; if (p[i] > b[i][1]) b[i][1] = p[i]; } });
+    return b.every(([a, c]) => isFinite(a) && isFinite(c)) ? b : null; }
+  const corners = b => { const r = []; for (const x of b[0]) for (const y of b[1]) for (const z of b[2]) r.push([x, y, z]); return r; };
+  const facePts = faces => { const r = []; faces.forEach(f => f.p.forEach(q => r.push(q))); return r; };
+
+  // ---------- compiled scalar expressions in x, y, z (fast, for grids) ----------
+  function cmp(n, env, vars) {
+    switch (n.t) {
+      case 'num': { const v = n.v; return () => v; }
+      case 'var': { const i = vars.indexOf(n.v); if (i >= 0) return p => p[i];
+        const v = n.v in env ? env[n.v] : CONST[n.v]; if (!isN(v)) throw new E('„' + n.v + '“ ist ' + (v === undefined ? 'nicht definiert' : 'keine Zahl')); return () => v; }
+      case 'neg': { const a = cmp(n.a, env, vars); return p => -a(p); }
+      case 'bin': { const a = cmp(n.a, env, vars), b = cmp(n.b, env, vars);
+        switch (n.op) { case '+': return p => a(p) + b(p); case '-': return p => a(p) - b(p); case '*': return p => a(p) * b(p); case '/': return p => a(p) / b(p);
+          case '^': return p => Math.pow(a(p), b(p)); case '<': return p => +(a(p) < b(p)); case '>': return p => +(a(p) > b(p)); case '≤': return p => +(a(p) <= b(p)); case '≥': return p => +(a(p) >= b(p));
+          default: throw new E('„' + n.op + '“ geht hier nicht (nur Zahlen)'); } }
+      case 'call': { const as = n.args.map(x => cmp(x, env, vars));
+        if (n.f === 'wenn' || n.f === 'falls') { if (as.length !== 3) throw new E('wenn(Bedingung, dann, sonst)'); const [c, t, e] = as; return p => c(p) ? t(p) : e(p); }
+        const [ar, f] = FUN[n.f]; if (ar >= 0 && as.length !== ar) throw new E(n.f + '() braucht ' + ar + ' Argument' + (ar === 1 ? '' : 'e'));
+        if (as.length === 1) { const a = as[0]; return p => { const v = f(a(p)); return isN(v) ? v : NaN; }; }
+        return p => { const v = f(...as.map(g => g(p))); return isN(v) ? v : NaN; }; }
+      case 'ucall': { const as = n.args.map(x => cmp(x, env, vars)), nm = n.f, d = n.d;
+        return p => { const v = callU(nm, d, as.map(g => g(p)), env); return isN(v) ? v : NaN; }; }
+      default: throw new E('Vektoren gehen hier nicht, nur Zahlen');
+    }
+  }
+  const safe = f => p => { try { const v = f(p); return isFinite(v) ? v : NaN; } catch (e) { return NaN; } };
+  const compileXYZ = (s, env) => safe(cmp(parse(lex(s)), env, ['x', 'y', 'z']));
+  const usesVar = (s, names) => { try { return lex(s).some(t => t.k === 'id' && names.includes(t.v)); } catch (e) { return false; } };
+  // "a ≤ x ≤ b", "x^2 + y^2 ≥ 1": list of g(p) ≤ 0, plus simple bounds {var: [lo, hi]}
+  function conds(list, env) {
+    const gs = [], bounds = {};
+    list.forEach(s => { const parts = s.replace(/<=/g, '≤').replace(/>=/g, '≥').split(/(≤|≥|<|>)/).map(x => x.trim());
+      if (parts.length < 3) throw new E('Bedingung „' + s + '“: Vergleich mit ≤ oder ≥ fehlt');
+      for (let k = 0; k + 2 < parts.length; k += 2) { const L = parts[k], op = parts[k + 1], R = parts[k + 2], le = op === '≤' || op === '<';
+        const fl = compileXYZ(L, env), fr = compileXYZ(R, env); gs.push(le ? p => fl(p) - fr(p) : p => fr(p) - fl(p));
+        const sv = v => /^[xyz]$/.test(v), cst = v => !usesVar(v, ['x', 'y', 'z']);
+        if (sv(L) && cst(R)) { const b = bounds[L] = bounds[L] || [-Infinity, Infinity], c = fr([0, 0, 0]); if (le) b[1] = Math.min(b[1], c); else b[0] = Math.max(b[0], c); }
+        if (sv(R) && cst(L)) { const b = bounds[R] = bounds[R] || [-Infinity, Infinity], c = fl([0, 0, 0]); if (le) b[0] = Math.max(b[0], c); else b[1] = Math.min(b[1], c); } } });
+    return { gs, bounds, ok: p => gs.every(g => !(g(p) > 1e-9)) };
+  }
+  const boxFrom = (bounds, L) => [0, 1, 2].map(i => { const b = bounds[AXN[i]] || [-Infinity, Infinity]; return [isFinite(b[0]) ? b[0] : -L, isFinite(b[1]) ? b[1] : L]; });
+
+  // ---------- surface nets: mesh of {s ≤ 0} on a grid; also volume by columns ----------
+  function nets(s, box, N) {
+    const M = N + 1, h = box.map(([a, b]) => (b - a) / N), val = new Float64Array(M * M * M), id = (i, j, k) => (i * M + j) * M + k;
+    const P = (i, j, k) => [box[0][0] + i * h[0], box[1][0] + j * h[1], box[2][0] + k * h[2]];
+    for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) for (let k = 0; k < M; k++) { const v = s(P(i, j, k)); val[id(i, j, k)] = isFinite(v) ? v : 1e9; }
+    const vert = new Map(), cid = (i, j, k) => (i * N + j) * N + k;
+    const E12 = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const cv = (i, j, k) => { const key = cid(i, j, k); if (vert.has(key)) return vert.get(key);
+      const c = []; for (let q = 0; q < 8; q++) c.push([i + (q >> 2 & 1), j + (q >> 1 & 1), k + (q & 1)]);
+      const sum = [0, 0, 0]; let n = 0;
+      for (const [a, b] of E12) { const va = val[id(...c[a])], vb = val[id(...c[b])]; if ((va <= 0) === (vb <= 0)) continue;
+        const t = Math.abs(va) > 1e8 || Math.abs(vb) > 1e8 ? 0.5 : va / (va - vb), pa = P(...c[a]), pb = P(...c[b]);
+        for (let d = 0; d < 3; d++) sum[d] += pa[d] + t * (pb[d] - pa[d]); n++; }
+      let v = n ? sum.map(x => x / n) : P(i + 0.5, j + 0.5, k + 0.5);
+      // pull the averaged point onto the surface (a few Newton steps, at most one cell)
+      const v0 = v, hm = Math.min(...h);
+      for (let it = 0; it < 3; it++) { const f0 = s(v); if (!isFinite(f0) || Math.abs(f0) < 1e-12) break; const e = hm * 1e-3, g = [0, 1, 2].map(d => { const a = [...v], b = [...v]; a[d] += e; b[d] -= e; return (s(a) - s(b)) / (2 * e); });
+        const g2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2]; if (!(g2 > 1e-18)) break; const w = V.sub(v, V.mul(g, f0 / g2)); if (V.norm(V.sub(w, v0)) > hm) break; v = w; }
+      vert.set(key, v); return v; };
+    // quads oriented outwards; the volume of the closed mesh follows from the divergence theorem (exact for the polyhedron)
+    const faces = []; let vol = 0;
+    const add = (q, flip) => { if (flip) q.reverse(); faces.push(face(q));
+      for (const [p0, p1, p2] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) vol += V.dot(p0, V.cross(p1, p2)) / 6; };
+    for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) for (let k = 0; k < M; k++) { const a = val[id(i, j, k)] <= 0;
+      if (i < N && j > 0 && k > 0 && j < N && k < N && a !== (val[id(i + 1, j, k)] <= 0)) add([cv(i, j - 1, k - 1), cv(i, j, k - 1), cv(i, j, k), cv(i, j - 1, k)], !a);
+      if (j < N && i > 0 && k > 0 && i < N && k < N && a !== (val[id(i, j + 1, k)] <= 0)) add([cv(i - 1, j, k - 1), cv(i, j, k - 1), cv(i, j, k), cv(i - 1, j, k)], a);
+      if (k < N && i > 0 && j > 0 && i < N && j < N && a !== (val[id(i, j, k + 1)] <= 0)) add([cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k)], !a); }
+    return { faces, vol: Math.abs(vol) };
+  }
+  // parametric mesh: S(u, v) → point (or null); grid lines every ku/kv steps
+  function paramMesh(S, u0, u1, v0, v1, Nu, Nv, keep) {
+    const G = []; for (let i = 0; i <= Nu; i++) { const row = []; for (let j = 0; j <= Nv; j++) { let p = null; try { p = S(u0 + (u1 - u0) * i / Nu, v0 + (v1 - v0) * j / Nv); } catch (e) {}
+      row.push(p && p.every(isFinite) ? p : null); } G.push(row); }
+    const faces = [], ku = Math.max(1, Math.round(Nu / 12)), kv = Math.max(1, Math.round(Nv / 12));
+    for (let i = 0; i < Nu; i++) for (let j = 0; j < Nv; j++) { const q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]];
+      if (q.some(x => !x)) continue; const f = face(q, (j % kv === 0 ? 1 : 0) | (i % ku === 0 ? 8 : 0)); if (keep && !keep(f.c)) continue; faces.push(f); }
+    return faces;
+  }
+
+  // ---------- rotation bodies ----------
+  // a 1-parameter user function: scalar → graph, vector → curve
+  function ufn1(name, env) { const F = UFN[name]; if (!F || F.params.length !== 1) return null;
+    const r = F.ranges[F.params[0]], call = x => callU(name, 0, [x], env);
+    let probe; try { probe = call(r ? ev(r[0], env) : 0); } catch (e) { probe = undefined; }
+    return { name, F, r, call, vec: isV(probe), src: F.src }; }
+  const rangeOf = (U, env, need) => { if (!U.r) { if (need) throw new E(U.name + ': Bereich fehlt, z. B. ' + U.name + '(x) = sqrt(x), 0 ≤ x ≤ 4'); return [0, 2 * PI]; }
+    const a = ev(U.r[0], env), b = ev(U.r[1], env); if (!isN(a) || !isN(b) || !(b > a)) throw new E(U.name + ': Bereich Anfang < Ende'); return [a, b]; };
+  // "f", "f, g", a curve or a polygon/path object → profile description
+  function profileOf(srcs, env) {
+    const names = srcs.map(s => s.trim());
+    const U = names.map(n => /^[A-Za-z_À-ÖØ-öø-ɏͰ-Ͽ][\wÀ-ÖØ-öø-ɏͰ-Ͽ]*$/.test(n) ? ufn1(n, env) : null);
+    if (U[0] && !U[0].vec) { if (names.length === 2 && !(U[1] && !U[1].vec)) throw new E('zweite Funktion „' + names[1] + '“ fehlt oder ist keine Funktion y = g(x)');
+      const [a, b] = rangeOf(U[0], env, true), num = U => x => { try { const v = U.call(x); return isN(v) && isFinite(v) ? v : NaN; } catch (e) { return NaN; } };
+      return { kind: 'graph', f: num(U[0]), g: U[1] ? num(U[1]) : () => 0, a, b, fs: names[0], gs: U[1] ? names[1] : null, fsrc: U[0].src, gsrc: U[1] ? U[1].src : '0' }; }
+    if (names.length !== 1) throw new E('rotation(f, g, x) braucht zwei Funktionen y = f(x) mit Bereich');
+    if (U[0] && U[0].vec) { const [a, b] = rangeOf(U[0], env, false), n = 800, P = [];
+      for (let i = 0; i <= n; i++) { let p = null; try { p = U[0].call(a + (b - a) * i / n); } catch (e) {} if (isV(p) && p.every(isFinite)) P.push(p); }
+      if (P.length < 3) throw new E('Kurve ' + names[0] + ' konnte nicht berechnet werden');
+      return { kind: 'curve', P, closed: V.norm(V.sub(P[0], P[P.length - 1])) < 1e-9, src: U[0].src, name: names[0], a, b, smooth: true }; }
+    const o = env[names[0]];
+    if (o && o.draw === 'poly') return { kind: 'poly', P: o.P, closed: true, name: names[0] };
+    if (o && o.draw === 'path') return { kind: 'curve', P: o.pts, closed: V.norm(V.sub(o.pts[0], o.pts[o.pts.length - 1])) < 1e-9, name: names[0], smooth: true };
+    throw new E('„' + names[0] + '“: erwartet eine Funktion f(x) mit Bereich, eine Kurve r(t) oder ein Polygon');
+  }
+  // closed meridian polygon (axial, distance) for any profile, used for V/O/… and for inside tests
+  function sampleGraph(G, ax, n = 160) { const { f, g, a, b } = G, F = [], Gs = [];
+    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, fv = f(x), gv = g(x); if (isFinite(fv) && isFinite(gv)) { F.push(plane(ax, ax === 0 ? x : fv, ax === 0 ? fv : x)); Gs.push(plane(ax, ax === 0 ? x : gv, ax === 0 ? gv : x)); } }
+    if (F.length < 2) throw new E('f ist im Bereich nicht definiert'); return { F, G: Gs }; }
+  function boundary(prof, ax) {
+    if (prof.kind === 'graph') { const { F, G } = sampleGraph(prof, ax); return { P: [...F, ...G.reverse()], closed: true, fN: F.length }; }
+    if (prof.closed) { const P = prof.P, dup = P.length > 3 && V.norm(V.sub(P[0], P[P.length - 1])) < 1e-9; return { P: dup ? P.slice(0, -1) : P, closed: true }; }
+    return { P: prof.P, closed: false };
+  }
+  // generic values from the meridian polygon (exact for straight pieces: cones/frusta)
+  function meridianValues(P, ax, closed) {
+    const M = P.map(p => meri(p, ax)); let Vs = 0, Ms = 0, Th = 0, O = 0; const n = M.length, segs = closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) { const [a1, r1] = M[i], [a2, r2] = M[(i + 1) % n], da = a2 - a1, am = (a1 + a2) / 2, rm = (r1 + r2) / 2;
+      Vs += PI * da * (r1 * r1 + r1 * r2 + r2 * r2) / 3; Ms += PI * da / 6 * (a1 * r1 * r1 + 4 * am * rm * rm + a2 * r2 * r2);
+      Th += PI / 2 * da * (r1 ** 4 + r1 ** 3 * r2 + r1 * r1 * r2 * r2 + r1 * r2 ** 3 + r2 ** 4) / 5; O += 2 * PI * Math.hypot(da, r2 - r1) * rm; }
+    const sg = Vs < 0 ? -1 : 1; return { V: Vs * sg, as: Vs ? Ms / Vs : NaN, Th: Th * sg, O };
+  }
+  // Gauss–Legendre (3 points, 200 pieces) for the graph formulas
+  function gl(a, b, n = 200) { const xs = [], ws = [], d = (b - a) / n, r = Math.sqrt(0.6);
+    for (let i = 0; i < n; i++) { const m = a + (i + 0.5) * d; for (const [t, w] of [[-r, 5 / 9], [0, 8 / 9], [r, 5 / 9]]) { xs.push(m + t * d / 2); ws.push(w * d / 2); } } return { xs, ws }; }
+  function graphValues(G, ax) {
+    const { f, g, a, b } = G, { xs, ws } = gl(a, b), e = 1e-6 * (b - a), der = (h, x) => { const x1 = Math.min(b, x + e), x0 = Math.max(a, x - e); return (h(x1) - h(x0)) / (x1 - x0); };
+    const S = fn => { let s = 0; xs.forEach((x, i) => { const v = fn(x, f(x), g(x)); if (isFinite(v)) s += v * ws[i]; }); return s; };
+    const warn = [];
+    if (ax === 0) {
+      if (xs.some(x => f(x) * g(x) < -1e-12)) warn.push('Das Gebiet liegt auf beiden Seiten der Achse: die Werte gelten so nicht.');
+      const A2 = (F, Gv) => F * Gv >= 0 ? Math.abs(F * F - Gv * Gv) : Math.max(F * F, Gv * Gv);
+      const Vv = PI * S((x, F, Gv) => A2(F, Gv)), Of = 2 * PI * S((x, F) => Math.abs(F) * Math.sqrt(1 + der(f, x) ** 2)), Og = G.gs ? 2 * PI * S((x, F, Gv) => Math.abs(Gv) * Math.sqrt(1 + der(g, x) ** 2)) : 0;
+      const cap = x => PI * Math.abs(f(x) ** 2 - g(x) ** 2);
+      return { V: Vv, Of, Og, caps: cap(a) + cap(b), as: PI * S((x, F, Gv) => x * A2(F, Gv)) / Vv, Th: PI / 2 * S((x, F, Gv) => Math.abs(F ** 4 - Gv ** 4)), warn };
+    }
+    if (a < 0 && b > 0) warn.push('Der Bereich enthält x = 0: das Gebiet liegt auf beiden Seiten der Drehachse, die Werte gelten so nicht.');
+    const Vv = 2 * PI * S((x, F, Gv) => Math.abs(x) * Math.abs(F - Gv)), Of = 2 * PI * S(x => Math.abs(x) * Math.sqrt(1 + der(f, x) ** 2)), Og = 2 * PI * S(x => Math.abs(x) * Math.sqrt(1 + der(g, x) ** 2));
+    const side = x => 2 * PI * Math.abs(x) * Math.abs(f(x) - g(x));
+    return { V: Vv, Of, Og, caps: side(a) + side(b), as: PI * S((x, F, Gv) => Math.abs(x) * (Math.max(F, Gv) ** 2 - Math.min(F, Gv) ** 2)) / Vv, Th: 2 * PI * S((x, F, Gv) => Math.abs(x) ** 3 * Math.abs(F - Gv)), warn };
+  }
+  // faces of the body: the closed or open profile P turned by 0…phi
+  function revolve(P, ax, phi, closed) {
+    const NT = Math.max(3, Math.ceil(48 * phi / (2 * PI))), n = P.length, ki = Math.max(1, Math.round(n / 12)), faces = [];
+    const ring = P.map(p => { const R = []; for (let j = 0; j <= NT; j++) R.push(rot(p, ax, phi * j / NT)); return R; });
+    for (let i = 0; i < (closed ? n : n - 1); i++) { const i2 = (i + 1) % n, A = ring[i], B = ring[i2];
+      if (meri(P[i], ax)[1] < 1e-9 && meri(P[i2], ax)[1] < 1e-9) continue;
+      for (let j = 0; j < NT; j++) faces.push(face([A[j], B[j], B[j + 1], A[j + 1]], (j % 4 === 0 ? 1 : 0) | (i % ki === 0 ? 8 : 0))); }
+    if (phi < 2 * PI - 1e-6) { const cut = closed ? P : [...P, plane(ax, meri(P[n - 1], ax)[0], 0), plane(ax, meri(P[0], ax)[0], 0)];
+      faces.push(face(cut.map(p => rot(p, ax, 0)))); faces.push(face(cut.map(p => rot(p, ax, phi)))); }
+    return faces;
+  }
+  // signed distance to the meridian region (negative inside): implicit form of the body
+  function meridianS(P, ax, closed) {
+    const M = P.map(p => meri(p, ax)); if (!closed) { M.push([M[M.length - 1][0], 0]); M.push([M[0][0], 0]); }
+    return p => { const [a, r] = meri(p, ax); let inside = false, d = Infinity;
+      for (let i = 0, j = M.length - 1; i < M.length; j = i++) { const [xa, ya] = M[i], [xb, yb] = M[j];
+        if ((ya > r) !== (yb > r) && a < (xb - xa) * (r - ya) / (yb - ya) + xa) inside = !inside;
+        const dx = xb - xa, dy = yb - ya, L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((a - xa) * dx + (r - ya) * dy) / L2)) : 0;
+        d = Math.min(d, Math.hypot(a - xa - t * dx, r - ya - t * dy)); }
+      return inside ? -d : d; };
+  }
+  const I = (a, b) => `∫<sub>${esc(fmt(a))}</sub><sup>${esc(fmt(b))}</sup>`;
+  const F_ = (s) => `<div class="f">${s}</div>`;
+  function rotation(L, env) {
+    const A = L.args, ai = A.findIndex(s => /^[xyz]$/.test(s.trim()));
+    if (ai < 1 || ai > 2 || A.length > ai + 2) throw new E('rotation(f, x), rotation(f, g, x), rotation(Kurve, z) oder mit Winkel: rotation(f, x, φ)');
+    const ax = AX[A[ai].trim()], an = AXN[ax], prof = profileOf(A.slice(0, ai), env);
+    let phi = A[ai + 1] !== undefined ? numArg(A[ai + 1], env, 'Winkel') : 2 * PI; phi = Math.max(0, Math.min(2 * PI, phi));
+    const bd = boundary(prof, ax), faces = phi > 1e-6 ? revolve(bd.P, ax, phi, bd.closed) : [];
+    let R, steps = '';
+    const ref = '<span class="src">Skript Kap. III: §9 Volumen (S. 45), §10 Oberfläche (S. 49), §11 Schwerpunkt (S. 54), §12 Trägheitsmoment (S. 58)</span>';
+    if (prof.kind === 'graph') {
+      R = graphValues(prof, ax); const { a, b } = prof, f = esc(prof.fs + '(x)'), g = prof.gs ? esc(prof.gs + '(x)') : null;
+      if (ax === 0) {
+        steps += '<b>Volumen</b> (Scheiben, Querschnitt F(x) = π' + (g ? '(' + f + '² − ' + g + '²)' : f + '²') + ')' + F_(`V = π ${I(a, b)} ${g ? '(' + f + '² − ' + g + '²)' : f + '²'} dx ${nice(R.V)}`);
+        steps += '<b>Mantelfläche</b> von ' + esc(prof.fs) + F_(`O = 2π ${I(a, b)} |${f}| √(1 + ${esc(prof.fs)}′(x)²) dx ${nice(R.Of)}`);
+        if (g) steps += 'Mantel von ' + esc(prof.gs) + F_(`O<sub>${esc(prof.gs)}</sub> ${nice(R.Og)}`);
+        steps += 'Deckflächen bei x = ' + esc(fmt(a)) + ' und x = ' + esc(fmt(b)) + F_(g ? `π|${f}² − ${g}²| an beiden Enden ${nice(R.caps)}` : `π${f}² an beiden Enden ${nice(R.caps)}`) + 'Gesamte Oberfläche' + F_(nice(R.Of + R.Og + R.caps));
+        steps += '<b>Schwerpunkt</b> (auf der x-Achse)' + F_(`x<sub>s</sub> = (1/V) · π ${I(a, b)} x · ${g ? '(' + f + '² − ' + g + '²)' : f + '²'} dx ${nice(R.as)}`);
+        steps += '<b>Trägheitsmoment</b> um die x-Achse (Dichte ρ = 1)' + F_(`Θ<sub>x</sub> = ½π ${I(a, b)} ${g ? '(' + f + '⁴ − ' + g + '⁴)' : f + '⁴'} dx ${nice(R.Th)}`);
+      } else {
+        const h = g ? '(' + f + ' − ' + g + ')' : f;
+        steps += `<b>Volumen</b> (Zylinderschalen um die ${an}-Achse)` + F_(`V = 2π ${I(a, b)} |x| · |${h}| dx ${nice(R.V)}`);
+        steps += '<b>Mantelfläche</b> von ' + esc(prof.fs) + F_(`O = 2π ${I(a, b)} |x| √(1 + ${esc(prof.fs)}′(x)²) dx ${nice(R.Of)}`);
+        steps += (g ? 'Mantel von ' + esc(prof.gs) : 'Grundfläche (Kreisring unter dem Graphen)') + F_(nice(R.Og)) + 'Seiten bei x = ' + esc(fmt(a)) + ' und x = ' + esc(fmt(b)) + F_(nice(R.caps)) + 'Gesamte Oberfläche' + F_(nice(R.Of + R.Og + R.caps));
+        steps += `<b>Schwerpunkt</b> (auf der ${an}-Achse)` + F_(`${an}<sub>s</sub> = (1/V) · π ${I(a, b)} |x| (${g ? f + '² − ' + g + '²' : f + '²'}) dx ${nice(R.as)}`);
+        steps += `<b>Trägheitsmoment</b> um die ${an}-Achse (ρ = 1)` + F_(`Θ<sub>${an}</sub> = 2π ${I(a, b)} |x|³ · |${h}| dx ${nice(R.Th)}`);
+      }
+      R.O = R.Of;
+    } else {
+      // curves: extrapolate two resolutions (Richardson) for smooth curves; polygons are exact
+      const mv = meridianValues(bd.P, ax, bd.closed);
+      if (prof.smooth) { const half = bd.P.filter((_, i) => i % 2 === 0), m2 = meridianValues(half, ax, bd.closed);
+        for (const k of ['V', 'Th', 'O']) mv[k] = (4 * mv[k] - m2[k]) / 3; }
+      R = { ...mv, warn: [] };
+      if (prof.kind === 'curve') {
+        steps += `Kurve ${esc(prof.name)}(t), Meridian: Achsenkoordinate a(t) = ${an}(t), Abstand zur Achse ρ(t)`;
+        steps += '<b>Oberfläche</b> (Mantel, Skript S. 49)' + F_(`O = 2π ∫ ρ(t) √(a′(t)² + ρ′(t)²) dt ${nice(R.O)}`);
+        steps += '<b>Volumen</b>' + (bd.closed ? ' (geschlossene Kurve)' : ' (bis zur Achse, mit ebenen Endflächen)') + F_(`V = π |∫ ρ(t)² a′(t) dt| ${nice(R.V)}`);
+      } else {
+        steps += 'Profil aus Strecken: jede Strecke erzeugt einen Kegelstumpf (oder Zylinder, Kreisring)';
+        steps += '<b>Volumen</b>' + F_(`V = Σ πh/3 (R² + Rr + r²) ${nice(R.V)}`) + '<b>Oberfläche</b>' + F_(`O = Σ π (R + r) s ${nice(R.O)}`);
+      }
+      steps += `<b>Schwerpunkt</b> auf der ${an}-Achse` + F_(`${an}<sub>s</sub> ${nice(R.as)}`) + `<b>Trägheitsmoment</b> um die ${an}-Achse (ρ = 1)` + F_(`Θ<sub>${an}</sub> = ½π ∫ ρ⁴ da ${nice(R.Th)}`);
+    }
+    if (R.warn.length) steps = '<p class="warn">' + R.warn.map(esc).join(' ') + '</p>' + steps;
+    steps += ref;
+    const sP = plane(ax, R.as, 0), prim = prof.kind === 'graph' ? sampleGraph(prof, ax).F : prof.P;
+    const ptsAll = [...facePts(faces), ...bd.P], bb = bbox(ptsAll) || [[-1, 1], [-1, 1], [-1, 1]];
+    const what = prof.kind === 'graph' ? (prof.gs ? 'Gebiet zwischen ' + prof.fs + ' und ' + prof.gs : 'Gebiet unter ' + prof.fs) : prof.kind === 'poly' ? 'Polygon ' + prof.name : 'Kurve ' + prof.name;
+    const desc = `Rotationskörper (${what}) um die ${an}-Achse: V ${nice(R.V)}, ${prof.kind === 'graph' ? 'Mantel' : 'Oberfläche'} O ${nice(R.O)}, ${an}_s ≈ ${fmt(R.as)}, Θ_${an} ≈ ${fmt(R.Th)} (ρ = 1)` +
+      (phi < 2 * PI - 1e-6 ? `; gezeigt bis φ = ${fmt(phi)}` : '') + (R.warn.length ? ' ⚠' : '');
+    return { draw: 'rot', faces, lines: [prim], dots: isFinite(R.as) ? [[sP, 'S']] : [], pts: corners(bb), box: bb, s: meridianS(bd.P, ax, bd.closed), ax, V: R.V, desc, steps, labelAt: prim[Math.floor(prim.length * 0.6)] };
+  }
+  // tube piece around the axis: axial a0…a1, radii r0 (inner) … r1 (outer)
+  function tube(ax, a0, a1, r0, r1, NT = 36) { const faces = [], C = (a, r, j) => rot(plane(ax, a, r), ax, 2 * PI * j / NT);
+    for (let j = 0; j < NT; j++) { faces.push(face([C(a0, r1, j), C(a1, r1, j), C(a1, r1, j + 1), C(a0, r1, j + 1)]));
+      if (r0 > 1e-9) faces.push(face([C(a0, r0, j), C(a1, r0, j), C(a1, r0, j + 1), C(a0, r0, j + 1)]));
+      for (const a of [a0, a1]) faces.push(face(r0 > 1e-9 ? [C(a, r0, j), C(a, r1, j), C(a, r1, j + 1), C(a, r0, j + 1)] : [plane(ax, a, 0), C(a, r1, j), C(a, r1, j + 1)])); }
+    return faces; }
+  function slices(L, env, shells) {
+    const A = L.args, ai = A.findIndex(s => /^[xyz]$/.test(s.trim())), use = shells ? 'schalen(f, y, n)' : 'scheiben(f, x, n)';
+    if (ai < 1 || ai > 2 || A.length < ai + 2 || A.length > ai + 3) throw new E(use + ', mit zweiter Funktion ' + (shells ? 'schalen(f, g, y, n)' : 'scheiben(f, g, x, n)') + '; optional am Ende links, mitte oder rechts');
+    const ax = AX[A[ai].trim()];
+    if (!shells && ax !== 0) throw new E('Scheiben gehen um die x-Achse; für die ' + AXN[ax] + '-Achse: schalen(f, ' + AXN[ax] + ', n)');
+    if (shells && ax === 0) throw new E('Schalen gehen um die y- oder z-Achse; für die x-Achse: scheiben(f, x, n)');
+    const prof = profileOf(A.slice(0, ai), env); if (prof.kind !== 'graph') throw new E('Scheiben und Schalen gehen für Funktionen y = f(x)');
+    const n = Math.round(numArg(A[ai + 1], env, 'Anzahl')); if (!(n >= 1 && n <= 200)) throw new E('Anzahl zwischen 1 und 200');
+    const mode = (A[ai + 2] || 'mitte').trim(), t = { links: 0, mitte: 0.5, rechts: 1 }[mode]; if (t === undefined) throw new E('Zwischenpunkt: links, mitte oder rechts');
+    const { f, g, a, b } = prof, d = (b - a) / n, faces = []; let sum = 0;
+    for (let k = 0; k < n; k++) { const x0 = a + k * d, x1 = x0 + d, xi = x0 + t * d, F = f(xi), G = g(xi); if (!isFinite(F) || !isFinite(G)) continue;
+      if (!shells) { const R = F * G >= 0 ? Math.max(Math.abs(F), Math.abs(G)) : Math.max(Math.abs(F), Math.abs(G)), r = F * G >= 0 ? Math.min(Math.abs(F), Math.abs(G)) : 0;
+        sum += PI * (R * R - r * r) * d; faces.push(...tube(0, x0, x1, r, R)); }
+      else { const r0 = Math.min(Math.abs(x0), Math.abs(x1)), r1 = Math.max(Math.abs(x0), Math.abs(x1)), lo = Math.min(F, G), hi = Math.max(F, G);
+        sum += PI * (r1 * r1 - r0 * r0) * (hi - lo); faces.push(...tube(ax, lo, hi, r0, r1)); } }
+    const ex = graphValues(prof, ax).V, err = ex ? Math.abs(sum - ex) / ex * 100 : 0, an = AXN[ax];
+    const formula = shells ? `Σ π(x<sub>k</sub>² − x<sub>k−1</sub>²) · |f(ξ<sub>k</sub>)${prof.gs ? ' − g(ξ<sub>k</sub>)' : ''}|` : `Σ π ${prof.gs ? '(f(ξ<sub>k</sub>)² − g(ξ<sub>k</sub>)²)' : 'f(ξ<sub>k</sub>)²'} Δx`;
+    const steps = `${n} ${shells ? 'Zylinderschalen' : 'Scheiben'} der Breite Δx = ${esc(fmt(d))}, Zwischenpunkt ξ<sub>k</sub> ${esc(mode === 'mitte' ? 'in der Mitte' : mode === 'links' ? 'links' : 'rechts')} (Riemann’sche Summe, Skript Kap. III §9)` +
+      F_(`${formula} = ${esc(fmt(sum))}`) + 'Exakt (Integral)' + F_(`V ${nice(ex)}`) + 'Fehler' + F_(esc(fmt(err)) + ' %');
+    const bb = bbox(facePts(faces)) || [[-1, 1], [-1, 1], [-1, 1]];
+    return { draw: 'slices', faces, pts: corners(bb), box: bb, desc: `${n} ${shells ? 'Schalen' : 'Scheiben'} (${mode}) um die ${an}-Achse: Summe = ${fmt(sum)}, exakt V ${nice(ex)}, Fehler ${fmt(err)} %`, steps };
+  }
+
+  // ---------- body from inequalities ----------
+  function body(L, env) {
+    if (!L.args.length || !L.args[0].trim()) throw new E('koerper(x^2 + y^2 ≤ 1, 0 ≤ z ≤ 2): Bedingungen in x, y, z');
+    const C = conds(L.args, env), B0 = boxFrom(C.bounds, 6);
+    const s = p => { let m = -Infinity; for (const g of C.gs) { const v = g(p); if (!(v <= m)) m = isNaN(v) ? 1 : v; } for (let i = 0; i < 3; i++) m = Math.max(m, B0[i][0] - p[i], p[i] - B0[i][1]); return m; };
+    // coarse scan for the extent
+    const n0 = 24, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], h0 = B0.map(([a, b]) => (b - a) / n0);
+    for (let i = 0; i <= n0; i++) for (let j = 0; j <= n0; j++) for (let k = 0; k <= n0; k++) { const p = [B0[0][0] + i * h0[0], B0[1][0] + j * h0[1], B0[2][0] + k * h0[2]];
+      if (s(p) <= 0) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d], p[d]); hi[d] = Math.max(hi[d], p[d]); } }
+    if (!isFinite(lo[0])) throw new E('Der Körper ist leer (gesucht in −6 ≤ x, y, z ≤ 6)');
+    const box = [0, 1, 2].map(d => { const a = Math.max(B0[d][0], lo[d] - h0[d]), b = Math.min(B0[d][1], hi[d] + h0[d]), m = (b - a) * 0.04 + 1e-6; return [a - m, b + m]; });
+    const cut = [0, 1, 2].filter(d => { const q = C.bounds[AXN[d]] || [-Infinity, Infinity]; return (!isFinite(q[0]) && lo[d] <= B0[d][0] + 1e-9) || (!isFinite(q[1]) && hi[d] >= B0[d][1] - 1e-9); });
+    const res = nets(s, box, 48), coarse = nets(s, box, 24); res.vol = (4 * res.vol - coarse.vol) / 3;   // Richardson: error ~ h²
+    const bb = bbox(facePts(res.faces)) || box;
+    const steps = 'Volumen numerisch: Gitter 48³ und 24³ (Richardson-Extrapolation) (Skript Kap. III §9: V = ∫ F(x) dx; mit <code>schnitt(K, x = …)</code> siehst du den Querschnitt F(x))' +
+      F_('V ≈ ' + esc(fmt(res.vol))) + (cut.length ? '<p class="warn">Der Körper ist in ' + cut.map(d => AXN[d]).join(', ') + '-Richtung nicht beschränkt und wurde bei ±6 abgeschnitten.</p>' : '');
+    return { draw: 'body', faces: res.faces, pts: corners(bb), box: bb, s, V: res.vol, desc: `Körper, Volumen ≈ ${fmt(res.vol)} (numerisch)` + (cut.length ? ', abgeschnitten bei ±6' : ''), steps };
+  }
+
+  // ---------- surfaces ----------
+  function splitEq(s) { let d = 0; const at = [];
+    for (let i = 0; i < s.length; i++) { const c = s[i]; if ('(['.includes(c)) d++; else if (')]'.includes(c)) d--;
+      else if (c === '=' && d === 0 && s[i + 1] !== '=' && !'<>=!'.includes(s[i - 1] || '')) at.push(i); }
+    return at.length === 1 ? [s.slice(0, at[0]).trim(), s.slice(at[0] + 1).trim()] : null; }
+  function graphSurf(g, C, src, env) {
+    const D = boxFrom(C.bounds, 2), keep = C.gs.length ? (c => C.ok([c[0], c[1], c[2]])) : null;
+    const faces = paramMesh((x, y) => { const z = g([x, y, 0]); return isFinite(z) ? [x, y, z] : null; }, D[0][0], D[0][1], D[1][0], D[1][1], 48, 48, keep);
+    if (!faces.length) throw new E('Fläche ist im Bereich nicht definiert'); const bb = bbox(facePts(faces));
+    return { draw: 'surf', kind: 'graph', faces, pts: corners(bb), box: bb, g, s: p => p[2] - g(p), desc: 'Fläche z = ' + src + ` über ${fmt(D[0][0])} ≤ x ≤ ${fmt(D[0][1])}, ${fmt(D[1][0])} ≤ y ≤ ${fmt(D[1][1])}` };
+  }
+  function surface(L, env) {
+    const eq = splitEq(L.args[0] || ''); if (!eq) throw new E('Fläche als Gleichung: z = x^2 − y^2 oder x^2 + y^2 + z^2 = 1');
+    const C = conds(L.args.slice(1), env);
+    if (eq[0] === 'z' && !usesVar(eq[1], ['z'])) return graphSurf(compileXYZ(eq[1], env), C, eq[1], env);
+    const fl = compileXYZ(eq[0], env), fr = compileXYZ(eq[1], env), F = p => fl(p) - fr(p), box = boxFrom(C.bounds, 3);
+    const m = box.map(([a, b]) => (b - a) * 0.002), big = box.map(([a, b], i) => [a - m[i], b + m[i]]);
+    const res = nets(F, big, 52), faces = C.gs.length ? res.faces.filter(f => C.ok(f.c)) : res.faces;
+    if (!faces.length) throw new E('keine Punkte mit ' + eq[0] + ' = ' + eq[1] + ' im Bereich ' + box.map((b, i) => `${fmt(b[0])} ≤ ${AXN[i]} ≤ ${fmt(b[1])}`).join(', '));
+    const bb = bbox(facePts(faces));
+    return { draw: 'surf', kind: 'impl', faces, pts: corners(bb), box: bb, s: F, F, desc: 'Fläche ' + eq[0] + ' = ' + eq[1] };
+  }
+  // f(x, y) = … (number) → graph; S(u, v) = (…) → parametric surface
+  function fnSurface(L, env) {
+    const [u, v] = L.params, R = UFN[L.name].ranges, call = (a, b) => callU(L.name, 0, [a, b], env);
+    const rg = (p, d) => R[p] ? [ev(R[p][0], env), ev(R[p][1], env)] : d;
+    let probe; const r0 = rg(u, [0, 0]), r1 = rg(v, [0, 0]); try { probe = call((r0[0] + r0[1]) / 2 || 0.1, (r1[0] + r1[1]) / 2 || 0.1); } catch (e) { return null; }
+    if (isN(probe)) { const [x0, x1] = rg(u, [-2, 2]), [y0, y1] = rg(v, [-2, 2]); const gf = p => { try { const z = call(p[0], p[1]); return isN(z) ? z : NaN; } catch (e) { return NaN; } };
+      const o = graphSurf(gf, { gs: [], bounds: { x: [x0, x1], y: [y0, y1] } }, L.name + '(x, y)', env); o.desc = `Graph z = ${L.name}(${u}, ${v}) über ${fmt(x0)} ≤ ${u} ≤ ${fmt(x1)}, ${fmt(y0)} ≤ ${v} ≤ ${fmt(y1)}`; o.fname = L.name; return o; }
+    if (!isV(probe)) return null;
+    const [a0, a1] = rg(u, [0, 2 * PI]), [b0, b1] = rg(v, [0, 2 * PI]);
+    const faces = paramMesh((a, b) => { const p = call(a, b); return isV(p) ? p : null; }, a0, a1, b0, b1, 48, 48);
+    if (!faces.length) throw new E('Fläche ' + L.name + ' konnte nicht berechnet werden'); const bb = bbox(facePts(faces));
+    return { draw: 'surf', kind: 'param', faces, pts: corners(bb), box: bb, S: call, fname: L.name, desc: `Parameterfläche ${L.name}(${u}, ${v}) für ${fmt(a0)} ≤ ${u} ≤ ${fmt(a1)}, ${fmt(b0)} ≤ ${v} ≤ ${fmt(b1)}` };
+  }
+  let FSURF = {};
+  const objOf = (s, env, what) => { const n = s.trim(), o = env[n] || FSURF[n]; if (!o || !isD(o)) throw new E(what + ': „' + n + '“ ist keine Fläche bzw. kein Körper'); return o; };
+  const implicitOf = o => o.s || (o.draw === 'plane' ? (p => V.dot(o.n, V.sub(p, o.A))) : null);
+  // intersection curve: one object's mesh, the other's implicit form
+  function intersection(L, env) {
+    if (L.args.length !== 2) throw new E('schnittkurve(S1, S2) mit zwei Flächen');
+    const A = objOf(L.args[0], env, 'schnittkurve'), B = objOf(L.args[1], env, 'schnittkurve');
+    const good = o => o.faces && (o.kind === 'graph' || o.kind === 'param' || o.draw === 'rot');
+    let M, s;
+    if (good(A) && implicitOf(B)) { M = A; s = implicitOf(B); } else if (good(B) && implicitOf(A)) { M = B; s = implicitOf(A); }
+    else if (A.faces && implicitOf(B)) { M = A; s = implicitOf(B); } else if (B.faces && implicitOf(A)) { M = B; s = implicitOf(A); }
+    else throw new E('Eine der beiden Flächen muss als Gleichung (z = …, … = …), Ebene oder Körper gegeben sein');
+    const segs = []; let len = 0, sM = implicitOf(M);
+    const proj = (p, f) => { const f0 = f(p); if (!isFinite(f0)) return p; const e = 1e-5, g = [0, 1, 2].map(d => { const a = [...p], b = [...p]; a[d] += e; b[d] -= e; return (f(a) - f(b)) / (2 * e); });
+      const g2 = V.dot(g, g); return g2 > 1e-18 ? V.sub(p, V.mul(g, f0 / g2)) : p; };
+    const refine = p => { let q = p; for (let it = 0; it < 4; it++) { q = proj(q, s); if (sM) q = proj(q, sM); } return q.every(isFinite) && V.norm(V.sub(q, p)) < 0.2 ? q : p; };
+    M.faces.forEach(f => { if (f.p.length > 4) return; const vs = f.p.map(s), cr = [];
+      for (let i = 0; i < f.p.length; i++) { const j = (i + 1) % f.p.length, a = vs[i], b = vs[j]; if (!isFinite(a) || !isFinite(b) || (a <= 0) === (b <= 0)) continue;
+        const t = a / (a - b); cr.push(refine(V.add(f.p[i], V.mul(V.sub(f.p[j], f.p[i]), t)))); }
+      for (let k = 0; k + 1 < cr.length; k += 2) { segs.push([cr[k], cr[k + 1]]); len += V.norm(V.sub(cr[k + 1], cr[k])); } });
+    if (!segs.length) throw new E('Die Flächen schneiden sich (im gezeichneten Bereich) nicht');
+    const P = segs.map(q => q[0]);
+    return { draw: 'segs', segs, pts: P, desc: `Schnittkurve, Länge ≈ ${fmt(len)}`, labelAt: P[Math.floor(P.length / 3)] };
+  }
+  // cross-section of a body with x = c (or y, z): area F(c)
+  function section(L, env) {
+    if (L.args.length !== 2) throw new E('schnitt(K, x = 1)');
+    const K = objOf(L.args[0], env, 'schnitt'), s = implicitOf(K); if (!s || !K.box) throw new E('schnitt geht für Körper, Rotationskörper und geschlossene Flächen');
+    const eq = splitEq(L.args[1]); if (!eq || !/^[xyz]$/.test(eq[0])) throw new E('Schnittebene so angeben: x = 1 (oder y = …, z = …)');
+    const d = AX[eq[0]], c = numArg(eq[1], env, 'Lage der Schnittebene'), [i1, i2] = [0, 1, 2].filter(q => q !== d), N = 110;
+    const bx = K.box, a0 = bx[i1][0], a1 = bx[i1][1], b0 = bx[i2][0], b1 = bx[i2][1], ha = (a1 - a0) / N, hb = (b1 - b0) / N;
+    const P3 = (u, v) => { const p = [0, 0, 0]; p[d] = c; p[i1] = u; p[i2] = v; return p; }, val = [];
+    for (let i = 0; i <= N; i++) { const row = []; for (let j = 0; j <= N; j++) { const v = s(P3(a0 + i * ha, b0 + j * hb)); row.push(isFinite(v) ? v : 1); } val.push(row); }
+    const faces = [], segs = []; let area = 0;
+    for (let j = 0; j < N; j++) { let run = -1;
+      const flush = i => { if (run >= 0) { faces.push(face([P3(a0 + run * ha, b0 + j * hb), P3(a0 + i * ha, b0 + j * hb), P3(a0 + i * ha, b0 + (j + 1) * hb), P3(a0 + run * ha, b0 + (j + 1) * hb)])); area += (i - run) * ha * hb; run = -1; } };
+      for (let i = 0; i < N; i++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], vs = q.map(([x, y]) => val[x][y]);
+        if (vs.every(v => v <= 0)) { if (run < 0) run = i; continue; } flush(i);
+        if (vs.every(v => v > 0)) continue;
+        const poly = [], cr = [];
+        for (let k = 0; k < 4; k++) { const [x, y] = q[k], [x2, y2] = q[(k + 1) % 4], va = vs[k], vb = vs[(k + 1) % 4];
+          if (va <= 0) poly.push([x, y]); if ((va <= 0) !== (vb <= 0)) { const t = va / (va - vb), pt = [x + t * (x2 - x), y + t * (y2 - y)]; poly.push(pt); cr.push(pt); } }
+        let A2 = 0; for (let k = 0; k < poly.length; k++) { const [x, y] = poly[k], [x2, y2] = poly[(k + 1) % poly.length]; A2 += x * y2 - x2 * y; } area += Math.abs(A2) / 2 * ha * hb;
+        const W = ([x, y]) => P3(a0 + x * ha, b0 + y * hb); if (poly.length > 2) faces.push(face(poly.map(W)));
+        for (let k = 0; k + 1 < cr.length; k += 2) segs.push([W(cr[k]), W(cr[k + 1])]); }
+      flush(N); }
+    if (!faces.length) throw new E(`Die Ebene ${eq[0]} = ${fmt(c)} trifft den Körper nicht`);
+    const bb = bbox(facePts(faces));
+    return { draw: 'section', faces, segs, pts: corners(bb), desc: `Schnitt mit ${eq[0]} = ${fmt(c)}: Fläche F(${fmt(c)}) ≈ ${fmt(area)}`, area,
+      steps: 'Querschnittsfläche numerisch (Gitter ' + N + '², Ränder linear interpoliert). Volumen als Integral der Querschnitte: V = ∫ F(' + eq[0] + ') d' + eq[0] + ' (Skript Kap. III §9, S. 45)' + F_('F(' + esc(fmt(c)) + ') ≈ ' + esc(fmt(area))) };
+  }
+  // tangent plane: graph z = g(x, y) at (x0, y0); implicit F = c at P; parametric S at (u0, v0)
+  function tangent(L, env) {
+    const A = L.args; if (A.length < 2 || A.length > 3) throw new E('tangentialebene(S, P) oder tangentialebene(S, u0, v0)');
+    const n0 = A[0].trim(), U = UFN[n0], o = env[n0] || FSURF[n0];
+    const h = 1e-5, plane3 = (P, n, desc) => { if (V.norm(n) < 1e-12) throw new E('Normale ist null: keine Tangentialebene'); const d = V.dot(n, P);
+      return { draw: 'plane', A: P, n, desc: desc + `; Normalform ${fmt(n[0])}x + ${fmt(n[1])}y + ${fmt(n[2])}z = ${fmt(d)}`.replace(/\+ -/g, '− '), pts: [P], dots: [[P, '']] }; };
+    if (A.length === 3) { const S = o && o.kind === 'param' ? o.S : U && U.params.length === 2 ? (a, b) => callU(n0, 0, [a, b], env) : null;
+      if (!S) throw new E('tangentialebene(S, u0, v0) braucht eine Parameterfläche S(u, v)');
+      const u0 = numArg(A[1], env, 'u0'), v0 = numArg(A[2], env, 'v0'), P = S(u0, v0); if (!isV(P)) throw new E(n0 + ' liefert keinen Punkt');
+      const Su = V.mul(V.sub(S(u0 + h, v0), S(u0 - h, v0)), 1 / (2 * h)), Sv = V.mul(V.sub(S(u0, v0 + h), S(u0, v0 - h)), 1 / (2 * h));
+      return plane3(P, V.cross(Su, Sv), `Tangentialebene an ${n0} in (${P.map(fmt).join(', ')}), Normale S_u × S_v`); }
+    const Pv = ev(parse(lex(A[1])), env); if (!isV(Pv)) throw new E('Punkt als Vektor angeben, z. B. (1, 2) oder (1, 2, 4)');
+    const g = o && o.kind === 'graph' ? o.g : U && U.params.length === 2 ? (p => callU(n0, 0, [p[0], p[1]], env)) : null;
+    if (g) { const [x0, y0] = Pv, z0 = g([x0, y0, 0]), gx = (g([x0 + h, y0, 0]) - g([x0 - h, y0, 0])) / (2 * h), gy = (g([x0, y0 + h, 0]) - g([x0, y0 - h, 0])) / (2 * h);
+      if (!isFinite(z0) || !isFinite(gx) || !isFinite(gy)) throw new E('Fläche ist bei (' + fmt(x0) + ', ' + fmt(y0) + ') nicht differenzierbar');
+      return plane3([x0, y0, z0], [-gx, -gy, 1], `Tangentialebene in (${fmt(x0)}, ${fmt(y0)}, ${fmt(z0)}): z = ${fmt(z0)} + ${fmt(gx)}(x − ${fmt(x0)}) + ${fmt(gy)}(y − ${fmt(y0)})`.replace(/\+ -/g, '− ').replace(/− -/g, '+ ')); }
+    if (o && o.F) { const F = o.F, d = i => { const a = [...Pv], b = [...Pv]; a[i] += h; b[i] -= h; return (F(a) - F(b)) / (2 * h); }, n = [d(0), d(1), d(2)], off = F(Pv);
+      return plane3(Pv, n, `Tangentialebene in (${Pv.map(fmt).join(', ')}), Normale ∇F = (${n.map(fmt).join(', ')})` + (Math.abs(off) > 1e-6 ? ` ⚠ Punkt liegt nicht auf der Fläche (Abweichung ${fmt(off)})` : '')); }
+    throw new E('tangentialebene: „' + n0 + '“ ist keine Fläche z = f(x, y), … = … oder S(u, v)');
+  }
+  // grids are expensive: reuse a result while its line, the numbers before it and the user functions stay the same (e.g. while a later slider moves)
+  const memo = new Map();
+  const cached = fn => (L, env) => { const key = fn.name + '\u0001' + L.args.join('\u0001') + '\u0001' +
+      Object.entries(env).filter(([, v]) => isN(v) || isV(v)).map(([k, v]) => k + '=' + v).join(';') + '\u0001' + Object.entries(UFN).map(([k, F]) => k + F.params + F.src + JSON.stringify(F.ranges)).join(';');
+    if (memo.has(key)) return memo.get(key); const r = fn(L, env); memo.set(key, r); if (memo.size > 12) memo.delete(memo.keys().next().value); return r; };
+  const OBJ = { rotation, scheiben: (L, env) => slices(L, env, false), schalen: (L, env) => slices(L, env, true), koerper: cached(body), körper: cached(body),
+    flaeche: cached(surface), fläche: cached(surface), schnitt: section, schnittkurve: intersection, tangentialebene: tangent };
+
   // ---------- styles ----------
   const DASH = { solid: null, dash: [7, 5], dot: [2, 4], dashdot: [9, 4, 2, 4] };
   let styles = {}; // key -> partial style
   const kindOf = r => isV(r.val) ? (r.isPt ? 'pt' : 'vec') : r.val.draw;
-  const FILLED = ['plane', 'para', 'poly', 'spat'];
+  const FILLED = ['plane', 'para', 'poly', 'spat', 'rot', 'slices', 'body', 'surf', 'section'];
+  const MESHFILL = { rot: 0.8, slices: 0.5, body: 0.8, surf: 0.8, section: 0.85 };
   function defStyle(r) { const k = kindOf(r);
     return { color: MW.css(r.pal), alpha: k === 'seg' && r.val.dash ? 0.65 : 1, dash: k === 'line' || (k === 'seg' && r.val.dash) ? 'dash' : 'solid',
-      width: 1, fill: k === 'plane' ? 0.13 : k === 'spat' ? 0.3 : 0.22, label: true }; }
+      width: 1, fill: MESHFILL[k] ?? (k === 'plane' ? 0.13 : k === 'spat' ? 0.3 : 0.22), label: true }; }
+  const hexRgb = c => { let h = (c || '').trim(); if (h[0] !== '#') return [128, 128, 128]; h = h.slice(1); if (h.length === 3) h = h.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
   const styleOf = r => ({ ...defStyle(r), ...(styles[r.key] || {}) });
   const setStyle = (r, k, v) => { (styles[r.key] = styles[r.key] || {})[k] = v; saveStyles(); view.redraw(); };
   const rgba = (c, a) => { let h = (c || '#888').trim(); if (h[0] !== '#') return h; h = h.slice(1); if (h.length === 3) h = h.split('').map(x => x + x).join('');
@@ -446,9 +885,10 @@
   const valText = r => r.err ? r.src + '  →  ' + r.err : (showVal(r.val) + (r.note ? '   (' + r.note + ')' : '') + (isV(r.val) ? '   |…| = ' + fmt(V.norm(r.val)) : ''));
   function setLine(no, text) { const lines = srcEl.value.split('\n'); lines[no - 1] = text; srcEl.value = lines.join('\n'); clearTimeout(srcEl._t); srcEl._t = setTimeout(render, 120); }
   function renderRows() {
-    const sig = results.map(r => r.key + '|' + r.line + '|' + !!r.col + '|' + !!r.err + '|' + r.isPt).join(';');
+    const sig = results.map(r => r.key + '|' + r.line + '|' + !!r.col + '|' + !!r.err + '|' + r.isPt + '|' + !!(r.val && r.val.steps)).join(';');
     if (sig === rowSig) { results.forEach(r => { const o = rows[r.key]; if (!o) return; o.r = r; o.nm.textContent = r.name ? r.name + ' = ' : ''; o.val.textContent = valText(r);
-        if (o.inp && document.activeElement !== o.inp) o.inp.value = srcEl.value.split('\n')[r.line - 1] ?? ''; }); return; }
+        if (o.inp && document.activeElement !== o.inp) o.inp.value = srcEl.value.split('\n')[r.line - 1] ?? '';
+        if (o.rw && r.val && r.val.steps && o.rw.innerHTML !== r.val.steps) o.rw.innerHTML = r.val.steps; }); return; }
     const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null, caret = fk ? document.activeElement.selectionStart : 0;
     rowSig = sig; rows = {}; resEl.innerHTML = '';
     results.forEach(r => {
@@ -469,6 +909,7 @@
         const bd = elm('div', 'bd'); d.appendChild(bd);
         const lr = elm('div', 'row'), inp = elm('input', 'ex'); inp.style.width = '100%'; inp.dataset.key = r.key; inp.value = srcEl.value.split('\n')[r.line - 1] ?? '';
         inp.addEventListener('input', () => setLine(o.r.line, inp.value)); lr.appendChild(inp); bd.appendChild(lr); o.inp = inp;
+        if (r.val && r.val.steps) { const rw = elm('div', 'rw'); rw.innerHTML = r.val.steps; bd.appendChild(rw); o.rw = rw; }
         if (r.col) {
           const S0 = styleOf(r), sr = elm('div', 'row'), ds = elm('select');
           [['solid', 'durchgezogen'], ['dash', 'gestrichelt'], ['dot', 'gepunktet'], ['dashdot', 'Strich-Punkt']].forEach(([k, n]) => { const op = elm('option', '', n); op.value = k; ds.appendChild(op); });
@@ -479,7 +920,7 @@
           sr.appendChild(ds); sr.appendChild(lb); sr.appendChild(rs); bd.appendChild(sr);
           exSlider(bd, { label: 'Deckkraft', min: 0.05, max: 1, value: S0.alpha, onInput: x => setStyle(o.r, 'alpha', Math.min(1, Math.max(0, x))) });
           exSlider(bd, { label: kindOf(r) === 'pt' ? 'Grösse ×' : 'Dicke ×', min: 0.25, max: 4, value: S0.width, onInput: x => setStyle(o.r, 'width', Math.max(0.05, x)) });
-          if (FILLED.includes(kindOf(r))) exSlider(bd, { label: 'Füllung', min: 0, max: 0.8, value: S0.fill, onInput: x => setStyle(o.r, 'fill', Math.min(1, Math.max(0, x))) });
+          if (FILLED.includes(kindOf(r))) exSlider(bd, { label: 'Füllung', min: 0, max: 1, value: S0.fill, onInput: x => setStyle(o.r, 'fill', Math.min(1, Math.max(0, x))) });
         }
       }
       resEl.appendChild(d);
@@ -504,7 +945,7 @@
 
   const fa = (c, a) => c.startsWith('#') && c.length === 7 ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c;
   // ---------- 3D ----------
-  let ext = 2;
+  let ext = 2, layerCv = null;
   const view = MW.View3D(document.getElementById('cv'), { extent: 2, yaw: 25, pitch: 22 }, v => {
     const C = v.C, shown = results.filter(r => r.col && visible(r));
     // extent from content
@@ -514,9 +955,31 @@
     const L = Math.max(1.5, Math.ceil(m * 1.1));
     if (document.getElementById('grid').checked) v.floor(Math.min(L, 12), 0);
     v.axes(L * 1.05);
+    // surfaces and bodies: each object is painted solid (faces back to front, shaded by a light from the upper left) on its own layer,
+    // then laid over the picture with its opacity; bodies first, then slices and cross-sections so that these stay visible
+    const meshOn = document.getElementById('mesh').checked, ctx = v.ctx, cvs = ctx.canvas;
+    const Ld = V.unit(V.add(V.add(V.mul(v.f, 0.75), V.mul(v.u, 0.6)), V.mul(v.r, -0.3))), ORDER = { slices: 1, section: 2 };
+    const layers = shown.filter(r => r.val.faces && r.val.faces.length).map(r => ({ r, d: V.dot(V.mul(r.val.box ? r.val.box.map(b => (b[0] + b[1]) / 2) : r.val.faces[0].c, 1), v.f) }))
+      .sort((a, b) => (ORDER[a.r.val.draw] || 0) - (ORDER[b.r.val.draw] || 0) || a.d - b.d);
+    if (layers.length) { if (!layerCv) layerCv = document.createElement('canvas');
+      if (layerCv.width !== cvs.width || layerCv.height !== cvs.height) { layerCv.width = cvs.width; layerCv.height = cvs.height; }
+      const lc = layerCv.getContext('2d');
+      for (const { r } of layers) { const x = r.val, S = styleOf(r), c = hexRgb(S.color), faces = x.faces.map(f => [V.dot(f.c, v.f), f]).sort((a, b) => a[0] - b[0]);
+        lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, layerCv.width, layerCv.height); lc.setTransform(ctx.getTransform()); lc.lineJoin = 'round';
+        for (const [, f] of faces) { const sp = f.p.map(v.toS), k = 0.42 + 0.58 * Math.abs(V.dot(f.n, Ld)), col = `rgb(${Math.round(c[0] * k)},${Math.round(c[1] * k)},${Math.round(c[2] * k)})`;
+          lc.beginPath(); sp.forEach((p, i) => i ? lc.lineTo(p[0], p[1]) : lc.moveTo(p[0], p[1])); lc.closePath();
+          lc.fillStyle = col; lc.fill(); lc.strokeStyle = col; lc.lineWidth = 0.8; lc.stroke();
+          if (meshOn && f.g) { lc.strokeStyle = `rgba(${Math.round(c[0] * 0.35)},${Math.round(c[1] * 0.35)},${Math.round(c[2] * 0.35)},${0.45 * S.alpha})`; lc.lineWidth = 0.7; lc.beginPath();
+            if (f.g & 1) { lc.moveTo(sp[0][0], sp[0][1]); lc.lineTo(sp[1][0], sp[1][1]); }
+            if (f.g & 8) { lc.moveTo(sp[3][0], sp[3][1]); lc.lineTo(sp[0][0], sp[0][1]); } lc.stroke(); } }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.max(0, Math.min(1, S.fill)); ctx.drawImage(layerCv, 0, 0); ctx.restore(); } }
     shown.forEach(r => { const x = r.val, S = styleOf(r), c = rgba(S.color, S.alpha), cs = rgba(S.color, Math.max(S.alpha, 0.75)), W = S.width;
       const dash = DASH[S.dash] && DASH[S.dash].map(q => q * Math.max(1, W)), lab = S.label ? (r.name || '') : '', fl = f => rgba(S.color, f);
       const T = (p, t, dx, dy, sz, bold) => { if (S.label && t) v.text(p, t, cs, dx, dy, sz, bold); };
+      if (x.faces || x.draw === 'segs') { (x.lines || []).forEach(P => v.poly(P, cs, 2.4 * W, dash));
+        (x.segs || []).forEach(([p, q]) => v.line(p, q, cs, (x.draw === 'segs' ? 2.6 : 1.6) * W));
+        (x.dots || []).forEach(([p, t]) => { v.dot(p, cs, 4.5 * W); if (t) T(p, t, 7, -7, 12, true); });
+        const at = x.labelAt || (x.pts && (x.pts[7] || x.pts[0])); if (at) T(at, lab, 6, -6, 13, true); return; }
       if (isV(x) && r.isPt) { v.dot(x, c, 5 * W); T(x, lab, 7, -7, 13, true); }
       else if (isV(x)) { if (V.norm(x) > 1e-9) { if (dash) { v.line([0, 0, 0], x, c, 2.6 * W, dash); v.arrow(V.mul(x, 0.999), V.mul(x, 0.001), c, 2.6 * W, 10 + 2 * W); } else v.arrow([0, 0, 0], x, c, 2.6 * W, 10 + 2 * W); } else v.dot([0, 0, 0], c, 4 * W); T(x, lab, 6, -6, 13, true); }
       else if (x.draw === 'point') { v.line([x.P[0], x.P[1], 0], x.P, C.grid, 1, [3, 3]); v.dot(x.P, c, 5.5 * W); T(x.P, lab, 7, -7, 13, true); }
@@ -550,6 +1013,7 @@
   MW.snap.button(document.getElementById('snap'), () => document.getElementById('cv'), '3d-plotter');
   MW.onTheme(() => { rowSig = ''; render(); });
   document.getElementById('grid').addEventListener('change', () => view.redraw());
+  document.getElementById('mesh').addEventListener('change', () => view.redraw());
 
   // ---------- examples ----------
   const EX = [
@@ -664,10 +1128,102 @@ P = r(t0)
 v = pfeil(P, r'(t0))`],
     ['Leeres Blatt', ``],
   ];
+  // Flächen und Körper (Analysis): Skript Kap. III §9–12 und alte Prüfungen
+  const EX2 = [
+    ['Rotationskörper: √x um die x-Achse, mit Scheiben', `# Skript Kap. III §9: Volumen als Integral der Querschnitte
+f(x) = sqrt(x), 0 ≤ x ≤ 4
+φ = regler(0, 2pi, 4.4)
+K = rotation(f, x, φ)       # ⚙ bei K: Rechenweg für V, O, Schwerpunkt, Θ
+n = regler(1, 30, 6)
+scheiben(f, x, n, links)    # Riemann-Summe mit n Scheiben`],
+    ['Gebiet zwischen zwei Kurven um die x-Achse', `f(x) = 2 + sin(x), 0 ≤ x ≤ 2pi
+g(x) = 1, 0 ≤ x ≤ 2pi
+K = rotation(f, g, x, 4.7)
+n = regler(1, 30, 8)
+scheiben(f, g, x, n)`],
+    ['Zylinderschalen: um die y-Achse', `# Gebiet zwischen f und der x-Achse dreht um die y-Achse
+f(x) = 2 - (x - 1)^2, 0 ≤ x ≤ 2
+K = rotation(f, y, 4.7)
+n = regler(1, 20, 5)
+schalen(f, y, n)`],
+    ['Torus: Oberfläche 4π²Rr (Skript S. 51)', `# Kreis mit Radius r um (0, R) dreht um die x-Achse
+R = regler(1, 3, 2)
+r = regler(0.2, 1, 0.6)
+k(t) = (r * cos(t), R + r * sin(t)), 0 ≤ t ≤ 2pi
+T = rotation(k, x)
+O_formel = 4pi^2 * R * r
+V_formel = 2pi^2 * R * r^2`],
+    ['Kugelzone: O = 2πr(b − a) (Skript S. 52)', `r = 2
+a = regler(-2, 2, -0.5)
+b = regler(-2, 2, 1.2)
+f(x) = sqrt(r^2 - x^2), a ≤ x ≤ b
+Z = rotation(f, x)
+O_formel = 2pi * r * (b - a)`],
+    ['Prüfung Herbst 2000: B_α um x- und y-Achse', `# B_α = {0 ≤ x ≤ 1, 0 ≤ y ≤ x^α}
+α = regler(0.2, 4, 1)
+f(x) = x^α, 0 ≤ x ≤ 1
+Kx = rotation(f, x)
+Ky = rotation(f, y, 3pi/2)`],
+    ['Prüfung Herbst 2000: Zwiebel, Trägheitsmoment', `# Kurvenbogen x = cos t, y = sin 2t dreht um die x-Achse
+r(t) = (cos(t), sin(2t)), 0 ≤ t ≤ pi/2
+Z = rotation(r, x)`],
+    ['Profil aus Punkten: Welle', `# Profil in der xy-Ebene (Masse frei gewählt), dreht um die x-Achse
+A = (0, 0)
+B = (0, 1)
+C = (2, 1)
+D = (2, 0.6)
+E = (5, 0.4)
+F = (5, 0)
+W = polygon(A, B, C, D, E, F)
+K = rotation(W, x)`],
+    ['Zylinderhuf: Volumen über Querschnitte (Skript S. 47)', `# Zylinder x² + y² ≤ r², oben abgeschnitten von z = h/(r + b) (x + b)
+r = 1.5
+h = 2
+b = regler(0, 1.5, 0.5)
+K = koerper(x^2 + y^2 ≤ r^2, 0 ≤ z ≤ h/(r + b) * (x + b))
+x0 = regler(-1.5, 1.5, 0.3)
+Q = schnitt(K, x = x0)
+α = pi/2 + asin(b/r)
+V_formel = sqrt(r^2 - b^2) * h/(r + b) * ((2/3) * r^2 + (1/3) * b^2) + h * b * r^2/(r + b) * α`],
+    ['Ellipsoid: V = 4/3 πabc (Skript S. 45)', `a = 2
+b = 1.2
+c = 1
+K = koerper(x^2/a^2 + y^2/b^2 + z^2/c^2 ≤ 1)
+x0 = regler(-2, 2, 0.8)
+Q = schnitt(K, x = x0)
+F_formel = pi * b * c * (1 - x0^2/a^2)
+V_formel = 4/3 * pi * a * b * c`],
+    ['Prüfung Frühling 2001: Keil aus dem Zylinder', `# Zylinder x² + z² ≤ 1, eingesägt längs x + y = 0 und x − y = 0 (x > 0)
+K = koerper(x^2 + z^2 ≤ 1, abs(y) ≤ x)
+y0 = regler(-1, 1, 0.4)
+Q = schnitt(K, y = y0)`],
+    ['Prüfung Frühling 2001: Würfel mit Bohrungen', `K = koerper(-2 ≤ x ≤ 2, -2 ≤ y ≤ 2, -2 ≤ z ≤ 2, x^2 + z^2 ≥ 1, y^2 + z^2 ≥ 1)
+z0 = regler(-2, 2, 0.5)
+Q = schnitt(K, z = z0)`],
+    ['Prüfung Frühling 2001: Sattelfläche und Zylinder', `S = flaeche(z = x * y/2)
+Z = flaeche(x^2 + y^2 = 1, -1.2 ≤ z ≤ 1.2)
+G = schnittkurve(S, Z)`],
+    ['Prüfung Herbst 1990: Kugel und Ebene', `K = flaeche(x^2 + y^2 + z^2 = 1)
+E = ebene((1, 0, 0), (1, 1, 1))
+C = schnittkurve(K, E)`],
+    ['Prüfung Herbst 1988: Tangentialebene', `g(x, y) = x^3 * y^2, 0 ≤ x ≤ 1.5, 0 ≤ y ≤ 2.3
+T = tangentialebene(g, (1, 2))`],
+    ['Prüfung Herbst 1988: Gerade um die z-Achse', `# Gerade durch (1, 0, 0) mit Richtung (0, 1, 2)
+g(t) = (1, t, 2t), -1.5 ≤ t ≤ 1.5
+H = rotation(g, z)`],
+    ['Flächen: Graph, Parameterfläche, Gleichung', `f(x, y) = x^2 - y^2, -1.5 ≤ x ≤ 1.5, -1.5 ≤ y ≤ 1.5
+S(u, v) = (cos(u) * sin(v), sin(u) * sin(v), cos(v)) + (0, 0, 3), 0 ≤ u ≤ 2pi, 0 ≤ v ≤ pi
+x^2/4 + y^2 = 1, -1 ≤ z ≤ 1
+P = (1, 1)
+T = tangentialebene(f, P)`],
+  ];
+  const NOLD = EX.length; EX.push(...EX2);
   const exSel = document.getElementById('ex');
   const o0 = document.createElement('option'); o0.textContent = '– Beispiel wählen –'; o0.value = ''; exSel.appendChild(o0);
-  EX.forEach(([n], i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; exSel.appendChild(o); });
-  exSel.addEventListener('change', () => { if (exSel.value === '') return; srcEl.value = EX[+exSel.value][1]; for (const k in sliders) delete sliders[k]; hidden.clear(); forced.clear(); styles = {}; saveStyles(); openKeys.clear(); view.resetView(); render(); });
+  [['Vektoren und Kurven', 0, NOLD], ['Flächen und Körper (Analysis)', NOLD, EX.length]].forEach(([lab, a, b]) => { const og = document.createElement('optgroup'); og.label = lab;
+    for (let i = a; i < b; i++) { const o = document.createElement('option'); o.value = i; o.textContent = EX[i][0]; og.appendChild(o); } exSel.appendChild(og); });
+  exSel.addEventListener('change', () => { if (exSel.value === '') return; srcEl.value = EX[+exSel.value][1]; for (const k in sliders) delete sliders[k]; hidden.clear(); forced.clear(); styles = {}; saveStyles(); openKeys.clear(); view.resetView();
+    if (+exSel.value >= NOLD) { view.cam.yaw = -55 * PI / 180; view.cam.pitch = 20 * PI / 180; } render(); });
 
   // ---------- persistence & sharing ----------
   const enc = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
