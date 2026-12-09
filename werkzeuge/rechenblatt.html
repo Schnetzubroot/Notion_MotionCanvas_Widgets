@@ -49,6 +49,49 @@
   .xs button { padding: 1px 8px; }
   .ln .rw { margin-top: 6px; font-size: 13px; line-height: 1.5; }
   .ln .rw .f { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 14.5px; margin: 1px 0 6px 10px; overflow-wrap: anywhere; }
+  /* Bausteine */
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; color: var(--muted); }
+  .seg button.on { background: var(--acc); color: #fff; font-weight: 600; }
+  #bkList .blk { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 7px; overflow: hidden; }
+  #bkList .blk.drag { box-shadow: 0 8px 24px rgba(0,0,0,.25); position: relative; z-index: 2; outline: 2px solid var(--acc); }
+  body.bk-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+  #bkList .strip { width: 5px; flex: none; }
+  #bkList .in { flex: 1; padding: 6px 9px 8px; min-width: 0; }
+  #bkList .bhd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  #bkList .grip { cursor: grab; touch-action: none; color: var(--muted); font-size: 18px; padding: 2px 6px 2px 0; user-select: none; -webkit-user-select: none; }
+  #bkList .ty { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; flex: 1; }
+  #bkList .bhd button { padding: 1px 9px; }
+  #bkList .fl { display: flex; flex-wrap: wrap; gap: 5px 9px; align-items: center; }
+  #bkList .fd { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+  #bkList .fd.wide { flex: 1 1 100%; } #bkList .fd.col { flex-direction: column; align-items: stretch; } #bkList .fd.col > button { align-self: flex-start; }
+  #bkList .fv { width: 5.5em; font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; outline: none; }
+  #bkList .fv.f { flex: 1; width: auto; min-width: 8em; } #bkList .fv.nm { width: 3.6em; font-weight: 700; text-align: center; }
+  #bkList .fv:focus { border-color: var(--acc); }
+  #bkList .chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  #bkList .chips button { padding: 3px 10px; border-radius: 999px; }
+  #bkList .chips button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+  #bkList .bres { font-size: 12.5px; margin-top: 4px; color: var(--fg); } #bkList .bres:empty { display: none; } #bkList .bres.bad { color: var(--warn); }
+  #bkList .gen { font: 11.5px ui-monospace, Menlo, monospace; color: var(--muted); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+  #bkList .flash { animation: bkfl .7s; } @keyframes bkfl { from { box-shadow: 0 0 0 3px var(--acc); } to { box-shadow: none; } }
+  .bkadd { width: 100%; padding: 9px; border-style: dashed; color: var(--acc); font-weight: 600; background: transparent; margin-top: 2px; }
+  #src[hidden], #ops[hidden] { display: none; }
+  .bks { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgba(0,0,0,.18); border-radius: 14px 14px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .2s ease; z-index: 20; max-height: 75vh; overflow: auto; }
+  .bks.open { transform: none; }
+  .bks .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .bks h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 6px; }
+  .bks .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 7px; }
+  .bks .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 10px; text-align: left; border-left: 5px solid var(--line); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .bks .tile .ic { font-size: 18px; line-height: 1.1; } .bks .tile small { color: var(--muted); font-size: 12px; }
+  .bks .menu { display: grid; gap: 6px; max-width: 520px; margin: 0 auto; } .bks .menu button { text-align: left; padding: 11px; }
+  .bks .kb { max-width: 620px; margin: 0 auto; }
+  .bks .names { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .bks .names button { flex: none; border-radius: 999px; color: var(--acc); font-weight: 600; padding: 5px 12px; }
+  .bks .tabs { display: flex; gap: 6px; margin-bottom: 6px; } .bks .tabs button { border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+  .bks .tabs button.on, .bks .keys button.ok { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .bks .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .bks .keys button { padding: 11px 0; font-size: 17px; border-radius: 9px; touch-action: manipulation; } .bks .keys button.op { background: var(--panel); }
+  body.bk-sheet .wrap { padding-bottom: 60vh; }
   .anim summary { cursor: pointer; } .anim .num { width: 4.5em; } .anim .asl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; margin: 3px 0; }
   .anim .asl .ex { width: 6em; } #aOut img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; display: block; }
   .ln .rw .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
@@ -67,9 +110,12 @@
         <select id="ex" style="width:100%"></select>
       </div>
       <div class="card">
-        <h2>Eingabe</h2>
+        <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Eingabe</h2>
+          <div class="seg" id="bkMode"><button data-m="b">▦ Bausteine</button><button data-m="t">✎ Text</button></div></div>
         <div class="row ops" id="ops"></div>
         <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div id="bkList" hidden></div>
+        <button class="bkadd" id="bkAdd">＋ Baustein</button>
         <div class="row"><button id="share">Link mit dieser Eingabe kopieren</button><span class="help" id="shareMsg"></span></div>
         <div class="sliders" id="sliders"></div>
       </div>
@@ -148,6 +194,14 @@
     </div>
   </div>
 </div>
+<div class="bks" id="bkPal"><div class="bar"><b>Baustein hinzufügen</b><span class="help">antippen: ans Ende · halten und ziehen: an eine Stelle</span><button data-close>Schliessen</button></div><div id="bkPalBody"></div></div>
+<div class="bks" id="bkMenu"><div class="bar"><b id="bkMenuT">Karte</b><button data-close>Schliessen</button></div><div class="menu" id="bkMenuBody"></div></div>
+<div class="bks" id="bkKb"><div class="kb">
+  <div class="bar"><b id="bkKbT">Formel</b><span class="help">Namen und Tasten antippen</span></div>
+  <div class="names" id="bkKbNames"></div>
+  <div class="tabs" id="bkKbTabs"><button data-k="0" class="on">123</button><button data-k="1">Funktionen</button><button data-k="2">≤ ≥ =</button></div>
+  <div class="keys" id="bkKbKeys"></div>
+</div></div>
 <script src="../lib/core.js"></script>
 <script>
 (() => {
@@ -942,10 +996,10 @@
   const openKeys = new Set();
   function colorOf(r, k) { return MW.css(PALETTE[k % PALETTE.length]); }
   function render() {
-    results = run(srcEl.value);
+    bk && bk.sync(); results = run(srcEl.value);
     results.forEach(r => { r.isPt = !!r.name && /^[A-Z]/.test(r.name) && isV(r.val); r.auto = !!r.name && consumed.has(r.name) && isV(r.val) && !r.isPt; });
     let k = 0; results.forEach(r => { r.key = r.name || ('#' + r.line); if (!r.err && (isV(r.val) || isD(r.val))) { r.col = colorOf(r, k); r.pal = PALETTE[k % PALETTE.length]; k++; } });
-    renderRows();
+    renderRows(); bk && bk.results();
     // sliders UI (rebuild only when set/range changes)
     const key = Object.entries(sliders).map(([n, s]) => n + s.min + ':' + s.max).join('|');
     if (key !== sliderKey) { sliderKey = key; slEl.innerHTML = ''; sliderUI = {};
@@ -1009,7 +1063,7 @@
         s.value += s.dir * dt * (s.max - s.min) / 6; if (s.value >= s.max) { s.value = s.max; s.dir = -1; } if (s.value <= s.min) { s.value = s.min; s.dir = 1; } }
       if (any) { render(); animRaf = requestAnimationFrame(step); } };
     animRaf = requestAnimationFrame(step); }
-  let anim = null; let pending = 0; function renderSoft() { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }
+  let anim = null, bk = null; let pending = 0; function renderSoft() { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }
   srcEl.addEventListener('input', () => { clearTimeout(srcEl._t); srcEl._t = setTimeout(render, 120); });
 
   // operator buttons
@@ -1234,6 +1288,232 @@
     return { sync };
   })();
   anim.sync();
+
+  // ---------- Bausteine: the same script as cards, for touch input ----------
+  bk = (() => {
+    const $ = id => document.getElementById(id), host = $('bkList'), touch = matchMedia('(pointer: coarse)').matches;
+    const NAME = '[\\p{L}_][\\p{L}\\p{N}_]*';
+    const AXIS = /^(x|y|z|[xy]\s*=\s*.+)$/;
+    // field kinds: nm (name), f (formula), n (number or expression), ch (choice), ref (a defined name, or a number for 'zahl'), list (several formulas)
+    const T = {
+      regler:   { g: 'Grundlagen', ic: '⟷', l: 'Regler', d: 'Zahl zum Schieben', c: 'c4',
+        f: [['nm', 'name', 'Name'], ['n', 'min', 'von'], ['n', 'max', 'bis'], ['n', 'val', 'Start']],
+        gen: b => `${b.name} = regler(${b.min}, ${b.max}, ${b.val})`, def: () => ({ name: free('t'), min: '0', max: '1', val: '0.5' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*regler\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length >= 2 && a.length <= 3 ? { name: m[1], min: a[0], max: a[1], val: a[2] || a[0] } : null; } },
+      vektor:   { g: 'Grundlagen', ic: '→', l: 'Vektor / Punkt', d: 'Grossbuchstabe = Punkt', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['n', 'x', 'x'], ['n', 'y', 'y'], ['n', 'z', 'z']],
+        gen: b => `${b.name} = (${b.x}, ${b.y}, ${b.z})`, def: () => ({ name: free('A'), x: '1', y: '0', z: '0' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 3 ? { name: m[1], x: a[0], y: a[1], z: a[2] } : null; } },
+      wert:     { g: 'Grundlagen', ic: '=', l: 'Wert / Formel', d: 'Name = Ausdruck', c: 'muted',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '=']],
+        gen: b => `${b.name} = ${b.expr}`, def: () => ({ name: free('a'), expr: '2' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*(.+)$`, 'u'), from: m => /^(regler|slider|rotation|scheiben|schalen|koerper|körper|flaeche|fläche|schnitt|schnittkurve|tangentialebene)\s*\(/.test(m[2]) ? null : { name: m[1], expr: m[2] } },
+      funktion: { g: 'Kurven und Profile', ic: 'ƒ', l: 'Funktion f(x)', d: 'Profil für Rotationen', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '(x) ='], ['n', 'a', 'für x von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(x) = ${b.expr}, ${b.a} ≤ x ≤ ${b.b}`, def: () => ({ name: free('f'), expr: 'sqrt(x)', a: '0', b: '4' }),
+        rx: new RegExp(`^(${NAME})\\(x\\)\\s*=\\s*(.+?),\\s*([^,≤]+?)\\s*≤\\s*x\\s*≤\\s*([^,]+)$`, 'u'), from: m => ({ name: m[1], expr: m[2], a: m[3], b: m[4] }) },
+      kurve:    { g: 'Kurven und Profile', ic: '∿', l: 'Kurve r(t) in der Ebene', d: 'Profil als Parameterkurve', c: 'c5',
+        f: [['nm', 'name', 'Name'], ['f', 'x', '(t) = ( x:'], ['f', 'y', 'y:'], ['n', 'a', ') für t von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(t) = (${b.x}, ${b.y}), ${b.a} ≤ t ≤ ${b.b}`, def: () => ({ name: free('k'), x: 'cos(t)', y: '2 + sin(t)', a: '0', b: '2pi' }),
+        rx: new RegExp(`^(${NAME})\\(t\\)\\s*=\\s*\\((.+)\\),\\s*([^,≤]+?)\\s*≤\\s*t\\s*≤\\s*([^,]+)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 2 ? { name: m[1], x: a[0], y: a[1], a: m[3], b: m[4] } : null; } },
+      raumkurve: { g: 'Kurven und Profile', ic: '➰', l: 'Kurve r(t) im Raum', d: 'Bahnkurve, Schraubenlinie', c: 'c5',
+        f: [['nm', 'name', 'Name'], ['f', 'x', '(t) = ( x:'], ['f', 'y', 'y:'], ['f', 'z', 'z:'], ['n', 'a', ') für t von'], ['n', 'b', 'bis']],
+        gen: b => `${b.name}(t) = (${b.x}, ${b.y}, ${b.z}), ${b.a} ≤ t ≤ ${b.b}`, def: () => ({ name: free('r'), x: 'cos(t)', y: 'sin(t)', z: 't/4', a: '0', b: '4pi' }),
+        rx: new RegExp(`^(${NAME})\\(t\\)\\s*=\\s*\\((.+)\\),\\s*([^,≤]+?)\\s*≤\\s*t\\s*≤\\s*([^,]+)$`, 'u'), from: m => { const a = splitArgs(m[2]); return a.length === 3 ? { name: m[1], x: a[0], y: a[1], z: a[2], a: m[3], b: m[4] } : null; } },
+      rotation: { g: 'Körper', ic: '⟳', l: 'Rotationskörper', d: 'V, Mantel, Schwerpunkt', c: 'c1',
+        f: [['nm', 'name', 'Name'], ['ref', 'p', 'Profil', 'profil'], ['ch', 'ax', 'Achse', ['x', 'y', 'y = c', 'x = c']], ['n', 'c', 'c =', null, b => b.ax.includes('=')], ['n', 'phi', 'Winkel (leer = ganz)']],
+        gen: b => `${b.name} = rotation(${b.p}, ${b.ax.includes('=') ? b.ax.replace('c', b.c) : b.ax}${b.phi ? ', ' + b.phi : ''})`,
+        def: () => ({ name: free('K'), p: lastOf('profil') || 'f', ax: 'x', c: '2', phi: '' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*rotation\\((.*)\\)$`, 'u'), from: m => { const a = splitArgs(m[2]); if (a.length < 2 || a.length > 3 || !/^(x|y|[xy]\s*=\s*.+)$/.test(a[1])) return null;
+          const am = a[1].match(/^([xy])\s*=\s*(.+)$/); return { name: m[1], p: a[0], ax: am ? am[1] + ' = c' : a[1], c: am ? am[2] : '2', phi: a[2] || '' }; } },
+      scheiben: { g: 'Körper', ic: '▥', l: 'Scheiben', d: 'Riemann-Summe', c: 'c3',
+        f: [['ref', 'p', 'Profil', 'profil'], ['ch', 'ax', 'Achse', ['x', 'y']], ['ref', 'n', 'Anzahl n', 'zahl'], ['ch', 'm', 'Stelle', ['links', 'mitte', 'rechts']]],
+        gen: b => `scheiben(${b.p}, ${b.ax}, ${b.n}, ${b.m})`, def: () => ({ p: lastOf('profil') || 'f', ax: 'x', n: lastOf('zahl') || '6', m: 'links' }),
+        rx: /^scheiben\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length >= 3 && a.length <= 4 && /^[xy]$/.test(a[1]) ? { p: a[0], ax: a[1], n: a[2], m: a[3] || 'links' } : null; } },
+      schalen:  { g: 'Körper', ic: '◎', l: 'Zylinderschalen', d: 'Riemann-Summe mit Schalen', c: 'c3',
+        f: [['ref', 'p', 'Profil', 'profil'], ['ch', 'ax', 'Achse', ['x', 'y']], ['ref', 'n', 'Anzahl n', 'zahl'], ['ch', 'm', 'Stelle', ['links', 'mitte', 'rechts']]],
+        gen: b => `schalen(${b.p}, ${b.ax}, ${b.n}, ${b.m})`, def: () => ({ p: lastOf('profil') || 'f', ax: 'y', n: lastOf('zahl') || '5', m: 'mitte' }),
+        rx: /^schalen\((.*)\)$/u, from: m => { const a = splitArgs(m[1]); return a.length >= 3 && a.length <= 4 && /^[xy]$/.test(a[1]) ? { p: a[0], ax: a[1], n: a[2], m: a[3] || 'mitte' } : null; } },
+      koerper:  { g: 'Körper', ic: '⬚', l: 'Körper aus Ungleichungen', d: 'z. B. Ellipsoid, Keil', c: 'c1',
+        f: [['nm', 'name', 'Name'], ['list', 'cs', 'Bedingungen']],
+        gen: b => `${b.name} = koerper(${b.cs.join(', ')})`, def: () => ({ name: free('K'), cs: ['x^2 + y^2 + z^2 ≤ 1'] }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*(?:koerper|körper)\\((.*)\\)$`, 'u'), from: m => ({ name: m[1], cs: splitArgs(m[2]) }) },
+      flaeche:  { g: 'Flächen', ic: '◩', l: 'Fläche z = f(x, y)', d: 'Graph über x, y', c: 'c5',
+        f: [['f', 'expr', 'z =']], gen: b => `z = ${b.expr}`, def: () => ({ expr: 'x^2 - y^2' }),
+        rx: /^z\s*=\s*(.+)$/u, from: m => ({ expr: m[1] }) },
+      gleichung: { g: 'Flächen', ic: '◯', l: 'Fläche aus Gleichung', d: 'z. B. Kugel x² + y² + z² = 4', c: 'c5',
+        f: [['nm', 'name', 'Name'], ['f', 'eq', 'Gleichung']], gen: b => `${b.name} = flaeche(${b.eq})`, def: () => ({ name: free('S'), eq: 'x^2 + y^2 + z^2 = 4' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*(?:flaeche|fläche)\\((.*)\\)$`, 'u'), from: m => ({ name: m[1], eq: m[2] }) },
+      schnitt:  { g: 'Flächen', ic: '⊟', l: 'Schnitt mit Ebene', d: 'Querschnitt eines Körpers', c: 'c3',
+        f: [['nm', 'name', 'Name'], ['ref', 'k', 'Körper', 'koerper'], ['ch', 'e', 'Ebene', ['x', 'y', 'z']], ['ref', 'v', '=', 'zahl']],
+        gen: b => `${b.name} = schnitt(${b.k}, ${b.e} = ${b.v})`, def: () => ({ name: free('Q'), k: lastOf('koerper') || 'K', e: 'x', v: lastOf('zahl') || '0' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*schnitt\\((${NAME}),\\s*([xyz])\\s*=\\s*(.+)\\)$`, 'u'), from: m => ({ name: m[1], k: m[2], e: m[3], v: m[4] }) },
+      tangente: { g: 'Flächen', ic: '⧄', l: 'Tangentialebene', d: 'an z = f(x, y) in (x0, y0)', c: 'c3',
+        f: [['nm', 'name', 'Name'], ['ref', 'g', 'Fläche', 'flaeche'], ['n', 'x0', 'x0'], ['n', 'y0', 'y0']],
+        gen: b => `${b.name} = tangentialebene(${b.g}, (${b.x0}, ${b.y0}))`, def: () => ({ name: free('T'), g: lastOf('flaeche') || 'g', x0: '1', y0: '1' }),
+        rx: new RegExp(`^(${NAME})\\s*=\\s*tangentialebene\\((${NAME}),\\s*\\((.*)\\)\\)$`, 'u'), from: m => { const a = splitArgs(m[3]); return a.length === 2 ? { name: m[1], g: m[2], x0: a[0], y0: a[1] } : null; } },
+      text:     { g: 'Sonstiges', ic: '✎', l: 'Textzeile', d: 'beliebige Zeile, z. B. Kommentar', c: 'muted',
+        f: [['f', 'src', '']], gen: b => b.src, def: () => ({ src: '# Notiz' }) },
+    };
+    const PARSE = ['regler', 'funktion', 'kurve', 'raumkurve', 'rotation', 'scheiben', 'schalen', 'koerper', 'gleichung', 'flaeche', 'schnitt', 'tangente', 'vektor', 'wert'];
+    const PAL = ['regler', 'vektor', 'wert', 'funktion', 'kurve', 'raumkurve', 'rotation', 'scheiben', 'schalen', 'koerper', 'flaeche', 'gleichung', 'schnitt', 'tangente', 'text'];
+    let blocks = [], mode = 'b', made = null; // made: the text the cards last produced
+    const names = kind => blocks.filter(b => b.name && (
+      kind === 'profil' ? ['funktion', 'kurve'].includes(b.t) : kind === 'koerper' ? ['koerper', 'rotation', 'gleichung'].includes(b.t) :
+      kind === 'zahl' ? b.t === 'regler' : kind === 'flaeche' ? b.t === 'wert' && /^[\p{L}_]/u.test(b.name) || b.t === 'gleichung' : true)).map(b => b.name);
+    const lastOf = k => names(k).slice(-1)[0];
+    const free = base => { const used = new Set(blocks.map(b => b.name)); if (!used.has(base)) return base; let i = 2; while (used.has(base + i)) i++; return base + i; };
+    const gen = b => b.t === 'leer' ? '' : T[b.t].gen(b) + (b.cm || '');
+    const text = () => blocks.map(gen).join('\n');
+    function fromText(src) {
+      return src.split('\n').map(line => {
+        const l = line.trim(); if (!l) return { t: 'leer' };
+        if (!l.startsWith('#')) {
+          const cm = l.match(/^(.*?)(\s+#.*)$/u), body = cm ? cm[1] : l; // an inline comment stays with its line
+          for (const t of PARSE) { const d = T[t], m = body.match(d.rx); if (m) { const v = d.from(m); if (v) return { t, ...v, cm: cm ? cm[2] : '' }; } }
+        }
+        return { t: 'text', src: l };
+      });
+    }
+    // the cards changed: write the text and compute
+    function push() { made = srcEl.value = text(); clearTimeout(srcEl._t); srcEl._t = setTimeout(render, 150); }
+    // ---------- cards ----------
+    let cards = [];
+    function draw() {
+      host.innerHTML = ''; cards = [];
+      blocks.forEach((b, i) => {
+        if (b.t === 'leer') { cards.push(null); return; }
+        const d = T[b.t], card = elm('div', 'blk'); const strip = elm('div', 'strip'); strip.style.background = `var(--${d.c})`; card.appendChild(strip);
+        const inn = elm('div', 'in'); card.appendChild(inn);
+        const hd = elm('div', 'bhd'), grip = elm('span', 'grip', '⠿'); grip.title = 'ziehen zum Verschieben'; grip.onpointerdown = e => startDrag(e, card); hd.appendChild(grip);
+        card.dataset.i = i; hd.appendChild(elm('span', 'ty', d.ic + '  ' + d.l));
+        const mb = elm('button', '', '⋯'); mb.title = 'Karte verschieben, als Text bearbeiten, löschen'; mb.onclick = () => openMenu(i); hd.appendChild(mb); inn.appendChild(hd);
+        const fl = elm('div', 'fl'); inn.appendChild(fl);
+        const changed = () => { card.querySelector('.gen').textContent = gen(b); push(); };
+        const formula = (val, set, title, k) => { const inp = elm('input', 'fv' + (k === 'f' ? ' f' : '')); inp.value = val; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off');
+          if (touch) inp.inputMode = 'none';
+          inp.oninput = () => { set(inp.value); changed(); }; inp.onfocus = () => openKb(inp, title, k); inp.onblur = () => setTimeout(() => { if (document.activeElement && document.activeElement.closest('.blk')) return; }, 0); return inp; };
+        d.f.forEach(([k, key, lab, opt, show]) => {
+          if (show && !show(b)) return;
+          const fd = elm('label', 'fd'); if (lab) fd.appendChild(elm('span', '', lab));
+          if (k === 'nm') { const inp = elm('input', 'fv nm'); inp.value = b[key]; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off'); inp.oninput = () => { b[key] = inp.value.trim(); changed(); }; inp.onchange = draw; fd.appendChild(inp); }
+          else if (k === 'f' || k === 'n') { fd.appendChild(formula(b[key], v => b[key] = v, (!lab || lab.startsWith('(') ? d.l : lab.replace(/[(=:]+\s*$/, '').trim() || d.l), k)); if (k === 'f') fd.classList.add('wide'); }
+          else if (k === 'ch' || k === 'ref') {
+            const cs = elm('span', 'chips'), list = k === 'ch' ? opt : [...new Set([...names(opt), b[key]])].filter(Boolean);
+            list.forEach(o => { const bt = elm('button', o === b[key] ? 'on' : '', o); bt.type = 'button'; bt.onclick = e => { e.preventDefault(); b[key] = o; push(); draw(); }; cs.appendChild(bt); });
+            if (opt === 'zahl') { const bt = elm('button', '', '123…'); bt.type = 'button'; bt.title = 'Zahl oder Ausdruck eingeben';
+              bt.onclick = e => { e.preventDefault(); const inp = formula(b[key], v => b[key] = v, lab === '=' ? 'Wert' : lab, 'n'); bt.replaceWith(inp); inp.focus(); }; cs.appendChild(bt); }
+            fd.appendChild(cs); }
+          else if (k === 'list') { fd.classList.add('wide', 'col');
+            b[key].forEach((c, j) => { const r = elm('div', 'fl'); r.appendChild(formula(c, v => b[key][j] = v, 'Bedingung ' + (j + 1), 'f'));
+              const x = elm('button', '', '−'); x.type = 'button'; x.title = 'Bedingung entfernen'; x.onclick = e => { e.preventDefault(); b[key].splice(j, 1); push(); draw(); }; r.appendChild(x); fd.appendChild(r); });
+            const ad = elm('button', '', '＋ Bedingung'); ad.type = 'button'; ad.onclick = e => { e.preventDefault(); b[key].push('0 ≤ z ≤ 1'); push(); draw(); }; fd.appendChild(ad); }
+          fl.appendChild(fd);
+        });
+        inn.appendChild(elm('div', 'bres'));
+        const g = elm('div', 'gen', gen(b)); if (b.t === 'text') g.hidden = true; inn.appendChild(g);
+        host.appendChild(card); cards.push(card);
+      });
+      results && showResults();
+    }
+    // drag and drop: the card follows the finger (or mouse) through the list; on release the lines take the new order
+    let dragging = false;
+    function startDrag(e, card, src) {
+      if (e.cancelable) e.preventDefault(); dragging = true; try { getSelection().removeAllRanges(); } catch (er) {}
+      card.classList.add('drag'); document.body.classList.add('bk-dragging'); let lastY = e.clientY, scrollT = 0;
+      const place = y => { const others = [...host.children].filter(c => c !== card);
+        const before = others.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; });
+        if (before) { if (card.nextSibling !== before) host.insertBefore(card, before); } else if (host.lastChild !== card) host.appendChild(card); };
+      const edge = () => { const h = window.innerHeight, d = lastY < 70 ? -12 : lastY > h - 70 ? 12 : 0; if (d) { window.scrollBy(0, d); place(lastY); } scrollT = requestAnimationFrame(edge); };
+      scrollT = requestAnimationFrame(edge);
+      const move = ev => { lastY = ev.clientY; place(ev.clientY); };
+      const up = () => { cancelAnimationFrame(scrollT); dragging = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        card.classList.remove('drag'); document.body.classList.remove('bk-dragging');
+        // blank lines travel with the card below them
+        const groups = new Map(); let pend = [];
+        blocks.forEach((b, i) => { if (b.t === 'leer') pend.push(b); else { groups.set(String(i), [...pend, b]); pend = []; } });
+        const order = [...host.children].map(c => c.dataset.i), nb = order.flatMap(k => groups.get(k)).concat(pend);
+        const same = nb.every((b, i) => b === blocks[i]); blocks = nb; if (!same) push(); draw(); };
+      // on window: moving the card in the list ends the pointer capture
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    // result of each line under its card (same text as in "Objekte und Ergebnisse")
+    function showResults() {
+      cards.forEach((c, i) => { if (!c) return; const r = results.find(x => x.line === i + 1), el = c.querySelector('.bres');
+        const t = r ? (r.err ? '⚠ ' + r.err : valText(r)) : ''; el.textContent = t.length > 220 ? t.slice(0, 220) + ' …' : t; el.classList.toggle('bad', !!(r && r.err)); });
+    }
+    // ---------- sheets ----------
+    let openSheet = null, kbTarget = null;
+    function show(id) { if (openSheet && openSheet !== id) $(openSheet).classList.remove('open'); openSheet = id; $(id).classList.add('open'); document.body.classList.add('bk-sheet'); }
+    function hide() { if (openSheet) $(openSheet).classList.remove('open'); openSheet = null; kbTarget = null; document.body.classList.remove('bk-sheet'); }
+    document.querySelectorAll('.bks [data-close]').forEach(b => b.onclick = hide);
+    (() => { const body = $('bkPalBody'), groups = {};
+      PAL.forEach(t => (groups[T[t].g] = groups[T[t].g] || []).push(t));
+      for (const [g, ts] of Object.entries(groups)) { body.appendChild(elm('h3', '', g)); const tl = elm('div', 'tiles');
+        ts.forEach(t => { const d = T[t], b = elm('button', 'tile'); b.appendChild(elm('span', 'ic', d.ic)); b.appendChild(elm('b', '', d.l)); b.appendChild(elm('small', '', d.d));
+          b.style.borderLeftColor = `var(--${d.c})`;
+          const add = () => { while (blocks.length && blocks[blocks.length - 1].t === 'leer') blocks.pop(); blocks.push({ t, ...d.def() }); hide(); push(); draw(); return cards[cards.length - 1]; };
+          let held = false, timer = 0, p0 = null;
+          b.onclick = () => { if (held) { held = false; return; } const c = add(); if (c) { c.classList.add('flash'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+          // hold the tile (or drag it with the mouse) to put the new card at a chosen place
+          const lift = e => { clearTimeout(timer); if (held) return; held = true; const c = add(); if (c) startDrag(e, c, b); };
+          b.addEventListener('pointerdown', e => { held = false; p0 = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') e.preventDefault(); if (e.pointerType !== 'mouse') timer = setTimeout(() => lift(e), 380); });
+          b.addEventListener('pointermove', e => { if (!p0 || held) return; const dd = Math.hypot(e.clientX - p0[0], e.clientY - p0[1]);
+            if (e.pointerType === 'mouse' && e.buttons === 1 && dd > 8) lift(e); else if (e.pointerType !== 'mouse' && dd > 10) clearTimeout(timer); });
+          b.addEventListener('pointerup', () => { clearTimeout(timer); p0 = null; }); b.addEventListener('pointercancel', () => { clearTimeout(timer); p0 = null; });
+          b.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+          b.addEventListener('contextmenu', e => e.preventDefault());
+          tl.appendChild(b); });
+        body.appendChild(tl); } })();
+    $('bkAdd').onclick = () => { if (mode === 't') setMode('b'); show('bkPal'); };
+    function openMenu(i) { const b = blocks[i], body = $('bkMenuBody'); body.innerHTML = ''; $('bkMenuT').textContent = T[b.t].l + (b.name ? ' ' + b.name : '');
+      const it = (l, f) => { const bt = elm('button', '', l); bt.onclick = () => { f(); hide(); push(); draw(); }; body.appendChild(bt); };
+      const step = dir => { let j = i + dir; while (blocks[j] && blocks[j].t === 'leer') j += dir; return blocks[j] ? j : -1; };
+      const up = step(-1), dn = step(1);
+      if (up >= 0) it('↑ nach oben', () => blocks.splice(up, 0, blocks.splice(i, 1)[0]));
+      if (dn >= 0) it('↓ nach unten', () => blocks.splice(dn, 0, blocks.splice(i, 1)[0]));
+      it('⧉ duplizieren', () => { const c = JSON.parse(JSON.stringify(b)); if (c.name) c.name = free(c.name); blocks.splice(i + 1, 0, c); });
+      if (b.t !== 'text') it('✎ als Text bearbeiten', () => blocks[i] = { t: 'text', src: gen(b) });
+      it('🗑 löschen', () => blocks.splice(i, 1));
+      show('bkMenu'); }
+    // math keyboard (touch only; with a real keyboard the fields are plain text boxes)
+    const KEYS = [
+      ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', 'x', 'y', '1', '2', '3', '−', 'z', 't', '0', '.', ',', '+', 'π', '^', '←', '→', '⌫', 'x²', '√', 'fertig'],
+      ['sin(', 'cos(', 'tan(', 'exp(', 'ln(', 'abs(', 'asin(', 'acos(', 'atan(', 'sqrt(', '^', '/', '(', ')', 'x', 'y', 'z', 't', '←', '→', '⌫', 'π', 'e', 'fertig'],
+      ['≤', '≥', '<', '>', '=', ',', '(', ')', 'x', 'y', 'z', 't', '^2', '+', '−', '×', '/', 'π', '←', '→', '⌫', '√', '0', 'fertig']];
+    const INS = { '÷': '/', '×': '*', '−': '-', 'π': 'pi', 'x²': '^2', '√': 'sqrt(', '≤': ' ≤ ', '≥': ' ≥ ' };
+    let kbTab = 0;
+    function openKb(inp, title, kind) { if (!touch) return; kbTarget = inp; $('bkKbT').textContent = title || 'Formel';
+      kbTab = /≤|≥|Bedingung|Gleichung/.test(title + inp.value) ? 2 : 0; drawKb();
+      const nm = $('bkKbNames'); nm.innerHTML = ''; names().filter(n => n !== inp.value).forEach(n => { const b = elm('button', '', n); b.onpointerdown = e => e.preventDefault(); b.onclick = () => ins(n); nm.appendChild(b); });
+      show('bkKb'); setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 230); }
+    function drawKb() { const k = $('bkKbKeys'); k.innerHTML = '';
+      document.querySelectorAll('#bkKbTabs button').forEach(b => b.classList.toggle('on', +b.dataset.k === kbTab));
+      KEYS[kbTab].forEach(t => { const b = elm('button', t === 'fertig' ? 'ok' : (/^[0-9.]$/.test(t) ? '' : 'op'), t === 'fertig' ? 'Fertig' : (t.length > 1 ? t.replace(/\($/, '') : t));
+        b.onpointerdown = e => e.preventDefault(); b.onclick = () => key(t); k.appendChild(b); }); }
+    document.querySelectorAll('#bkKbTabs button').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { kbTab = +b.dataset.k; drawKb(); }; });
+    function ins(s) { const i = kbTarget; if (!i) return; const a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a; i.setRangeText(s, a, z, 'end'); i.focus(); i.dispatchEvent(new Event('input')); }
+    function key(t) { const i = kbTarget; if (!i) return;
+      if (t === 'fertig') { i.blur(); hide(); draw(); return; }
+      if (t === '⌫') { const a = i.selectionStart, z = i.selectionEnd; if (a === z && a > 0) i.setRangeText('', a - 1, a, 'end'); else i.setRangeText('', a, z, 'end'); i.focus(); i.dispatchEvent(new Event('input')); return; }
+      if (t === '←' || t === '→') { const p = Math.max(0, Math.min(i.value.length, i.selectionStart + (t === '→' ? 1 : -1))); i.focus(); i.setSelectionRange(p, p); return; }
+      ins(INS[t] ?? t); }
+    // ---------- mode ----------
+    function setMode(m) { mode = m; try { localStorage.setItem('rechenblatt-modus', m); } catch (e) {}
+      if (m === 'b') { blocks = fromText(srcEl.value); made = srcEl.value; draw(); }
+      host.hidden = m !== 'b'; srcEl.hidden = m === 'b'; $('ops').hidden = m === 'b';
+      document.querySelectorAll('#bkMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); hide(); }
+    document.querySelectorAll('#bkMode button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+    let m0 = null; try { m0 = localStorage.getItem('rechenblatt-modus'); } catch (e) {}
+    mode = m0 || (touch ? 'b' : 't');
+    return {
+      // called by render(): rebuild the cards when the text changed elsewhere (example, link, row editor)
+      sync() { if (mode !== 'b') return; if (srcEl.value !== made) { blocks = fromText(srcEl.value); made = srcEl.value; if (!document.activeElement || !host.contains(document.activeElement)) draw(); } },
+      results() { if (mode === 'b') showResults(); },
+      start() { setMode(mode); },
+    };
+  })();
+  bk.start();
   MW.onTheme(() => { rowSig = ''; render(); });
   document.getElementById('grid').addEventListener('change', () => view.redraw());
   document.getElementById('mesh').addEventListener('change', () => view.redraw());
