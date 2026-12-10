@@ -42,6 +42,8 @@
   .layers .k { color: var(--muted); font-size: 13px; }
   .layers button[data-l] { border-left: 4px solid var(--lc); }
   .layers button[data-l].off { opacity: .45; text-decoration: line-through; border-left-color: transparent; }
+  details.opts { margin: 2px 0 8px; font-size: 13.5px; } details.opts summary { cursor: pointer; color: var(--muted); }
+  details.opts select { max-width: 100%; }
   .focus-chip { font-size: 13px; cursor: pointer; border: 1px solid var(--c4); border-radius: 999px; padding: 2px 9px; }
   .steps { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .steps b { color: var(--fg); font-weight: 600; }
@@ -133,6 +135,17 @@
         <button data-l="load" style="--lc:var(--c1)">Lasten</button><button data-l="reac" style="--lc:var(--c3)">Lagerreaktionen</button><button data-l="cutF" style="--lc:var(--c2)">Kräfte am Schnitt</button><button data-l="cutM" style="--lc:var(--c5)">Momente am Schnitt</button><button data-l="basis" style="--lc:var(--muted)">lokale Basis</button>
         <span class="focus-chip" id="focus-chip" hidden></span>
       </div>
+      <details class="opts" id="opts"><summary>Darstellung und Bezeichnungen</summary>
+        <div class="ctl" style="margin:6px 0 0">
+          <label>Bezeichnungen <select data-o="nomen"><option value="auto">eben N, Q, M · räumlich N, Q₂, Q₃, T, M₂, M₃</option><option value="num">N, Q₂, Q₃, T, M₂, M₃ (Übungsheft 8.1, ZF)</option><option value="xyz">N, Q_y, Q_z, T, M_y, M_z (Gl. 8.3, Mitschrift)</option></select></label>
+          <label>Momentpfeil <select data-o="mstyle"><option value="spitzen">→→ zwei Spitzen</option><option value="schaft">⟹ Doppelschaft</option></select></label>
+          <label>Resultierende Streckenlast <select data-o="resq"><option value="off">aus</option><option value="cut">am geschnittenen Bereich</option><option value="all">alle Streckenlasten</option></select></label>
+          <label>Pfeile <select data-o="adir"><option value="real">tatsächliche Richtung</option><option value="pos">positiv eingeführt (Wert mit Vorzeichen)</option></select></label>
+          <label><input type="checkbox" data-o="vals"> Werte an den Pfeilen</label>
+          <label>Anderer Teil <select data-o="other"><option value="fade">blass</option><option value="hide">ausblenden</option></select></label>
+        </div>
+        <div class="help">„Positiv eingeführt“ zeichnet Schnittgrössen und Lagerreaktionen wie im Übungsheft in positiver Richtung, der Wert trägt das Vorzeichen. Mit lokalen Achsen gilt x = 1 (Stabachse), y = 2, z = 3.</div>
+      </details>
 
       <div class="card">
         <h2><span id="cut-title">Schnittgrössen</span><button id="steps-btn">Rechenweg ▾</button></h2>
@@ -235,8 +248,13 @@
 
   // ---------------- Zustand ----------------
   let S = null;    // { m: Modell für den Rechenkern, ui: Ansicht }
-  const DEF_UI = { cut: 0.4, part: 'a', basis: true, reac: true, sign: 'down', all: false, preset: 'serie12', view: null, steps: false };
-  function fromPreset(id) { const p = PRESETS.find(x => x.id === id) || PRESETS[0]; return { m: clone(p.m), ui: { ...DEF_UI, preset: p.id, view: p.view || null } }; }
+  const DEF_UI = { cut: 0.4, part: 'a', basis: true, reac: true, sign: 'down', all: false, preset: 'serie12', view: null, steps: false,
+    nomen: 'auto', mstyle: 'spitzen', resq: 'cut', adir: 'real', vals: false, other: 'fade' };
+  const OPT_KEYS = ['nomen', 'mstyle', 'resq', 'adir', 'vals', 'other'];
+  // Darstellungsoptionen bleiben beim Wechsel des Beispiels erhalten (auch aus dem gespeicherten Zustand beim Laden per #b=…)
+  function keptOpts() { let u = (typeof S !== 'undefined' && S && S.ui) || null; if (!u) try { u = (JSON.parse(localStorage.getItem('schnittgroessen')) || {}).ui; } catch (e) {}
+    return u ? Object.fromEntries(OPT_KEYS.filter(k => k in u).map(k => [k, u[k]])) : {}; }
+  function fromPreset(id) { const p = PRESETS.find(x => x.id === id) || PRESETS[0]; return { m: clone(p.m), ui: { ...DEF_UI, ...keptOpts(), preset: p.id, view: p.view || null } }; }
   const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
   const valid = o => o && o.m && Array.isArray(o.m.nodes) && Array.isArray(o.m.members) && Array.isArray(o.m.loads) && Array.isArray(o.m.supports) && Array.isArray(o.m.syms) && o.m.unit;
@@ -319,9 +337,11 @@
     if (n && n.r > 1 && n.q <= 12) return (x < 0 ? '−' : '') + (n.p === 1 ? '' : n.p) + '√' + n.r + (n.q > 1 ? '/' + n.q : ''); return (x < 0 ? '−' : '') + String(Math.round(Math.abs(x) * 1000) / 1000); };
   const vecTxt = v => '(' + v.map(x => fmtN(Math.abs(x) < 1e-12 ? 0 : x)).join(', ') + ')';
   const sumv = vals => vals.reduce((a, b) => a + b, 0);
-  const C3 = ['N', 'Q₂', 'Q₃', 'T', 'M₂', 'M₃'], C2 = { 0: 'N', 1: 'Q', 5: 'M' };
+  // Bezeichnungen: nummeriert wie Übungsheft 8.1 / ZF (N, Q₂, Q₃, T, M₂, M₃) oder mit lokalen Achsen x, y, z wie Übungsheft Gl. 8.3 / Mitschrift S. 101 (Q_y, M_z);
+  // 'auto' = eben N, Q, M (Übungsheft Abb. 8.3 ff.), räumlich nummeriert
+  const NOMEN = { num: ['N', 'Q₂', 'Q₃', 'T', 'M₂', 'M₃'], xyz: ['N', 'Q_y', 'Q_z', 'T', 'M_y', 'M_z'] }, C2 = { 0: 'N', 1: 'Q', 5: 'M' };
   const comps = () => (R.dim === 2 ? [0, 1, 5] : [0, 1, 2, 3, 4, 5]);
-  const cname = c => (R.dim === 2 ? C2[c] : C3[c]);
+  const cname = c => (S.ui.nomen === 'auto' || !NOMEN[S.ui.nomen] ? (R.dim === 2 ? C2[c] : NOMEN.num[c]) : NOMEN[S.ui.nomen][c]);
   const nonzero = c => R.members.some(m => (m.ranges || []).some(rg => rg.loc.some(l => !P.isZero(l[c]))));
   function cutAt(frac = S.ui.cut) {
     const X = frac * total; let f = flat[flat.length - 1];
@@ -335,6 +355,7 @@
 
   // ---------------- 3D-/2D-Ansicht ----------------
   const view = MW.View3D($('cv'), { yaw: -50, pitch: 28, extent: 1 }, draw);
+  const LMEM = view.lmem = new Map();   // Beschriftungs-Gedächtnis der Bildschirmansicht (ruhige Labels)
   let CV = view;           // Ansicht, in die gerade gezeichnet wird (Bildschirm oder Export)
   const makeLayout = view => () => {    // y zeigt nach unten (wie in den Kursskizzen); 2D: Blick in Richtung +z
     const cam = view.cam; if (S.m.mode === '2d') { cam.yaw = -Math.PI / 2; cam.pitch = 0; }
@@ -372,17 +393,17 @@
   let SC = null;     // Szene der laufenden Zeichnung: Beschriftungen, Hindernisse (Strecken), belegte Richtungen pro Punkt
   function itemAlpha(base, key) { const f = S.ui.focus; if (!f || !SC.focusExists) return base; return f === key ? 1 : Math.min(base, 0.13); }
   function setA(a) { SC.st.ctx.globalAlpha = a; }
-  function segObs(p, q, w) { SC.segs.push([p, q, (w || 2) / 2 + 2]); }
+  function segObs(p, q, w) { if (SC.st.ctx.globalAlpha > 0.01) SC.segs.push([p, q, (w || 2) / 2 + 2]); }
   function arrowS(p, q, col, w, head) { SC.st.sArrow(p, q, col, w, head); segObs(p, q, w); }
   function lineS(p, q, col, w, dash) { SC.st.sLine(p, q, col, w, dash); segObs(p, q, w); }
   // Beschriftung vormerken; platziert wird am Ende (placeLabels), damit nichts übereinander liegt
-  function label(anchor, text, col, dx, dy, size, o = {}) { if (!text) return; SC.labels.push({ ax: anchor[0], ay: anchor[1], text, col, dx, dy, size: size || 14, bold: o.bold !== false, prio: o.prio || 0, alpha: SC.st.ctx.globalAlpha, key: o.key || null }); }
+  function label(anchor, text, col, dx, dy, size, o = {}) { if (!text) return; SC.labels.push({ ax: anchor[0], ay: anchor[1], text, col, dx, dy, size: size || 14, bold: o.bold !== false, prio: o.prio || 0, alpha: SC.st.ctx.globalAlpha, key: o.key || null, id: o.id || (o.key || '') + '|' + text.split(' = ')[0].replace(/\|/g, '') }); }
   // freie Strahlen an einem Punkt (Kraftschäfte), damit ein Moment auf derselben Achse nicht auf dem Kraftpfeil liegt
   function ray(p, d, len) { SC.rays.push({ p, d, len }); }
   function rayLen(p, d) { let L = 0; for (const r of SC.rays) if (Math.hypot(r.p[0] - p[0], r.p[1] - p[1]) < 4 && r.d[0] * d[0] + r.d[1] * d[1] > 0.93) L = Math.max(L, r.len); return L; }
 
   function placeLabels(st) {
-    const ctx = st.ctx, placed = [], boxes = [];
+    const ctx = st.ctx, placed = [], boxes = [], mem = st.lmem || (st.lmem = new Map()), frameNo = (st._lblFrame = (st._lblFrame || 0) + 1); let moving = false;
     const font = (l) => `${l.bold ? '600 ' : ''}${l.size}px ${getComputedStyle(document.body).fontFamily}`;
     const hitSeg = (b, s) => { const [p, q, r] = s; for (let i = 0; i <= 16; i++) { const x = p[0] + (q[0] - p[0]) * i / 16, y = p[1] + (q[1] - p[1]) * i / 16;
       if (x > b.x0 - r && x < b.x1 + r && y > b.y0 - r && y < b.y1 + r) return true; } return false; };
@@ -395,20 +416,31 @@
     for (const l of L) {
       ctx.save(); ctx.font = font(l); const w = ctx.measureText(l.text).width; ctx.restore();
       const h = l.size, box = (x, y) => ({ x0: x - 1, y0: y - 0.82 * h, x1: x + w + 1, y1: y + 0.22 * h });
-      const cand = [[l.ax + l.dx, l.ay + l.dy, 0]];
+      const cand = [[l.ax + l.dx, l.ay + l.dy, 0]], prev = mem.get(l.id);
+      if (prev) cand.unshift([l.ax + prev.tx, l.ay + prev.ty, Math.hypot(prev.tx - l.dx, prev.ty - l.dy)]);
       // Ring um den Ankerpunkt: Mitte der Beschriftung in 12 Richtungen, wachsender Abstand
       for (const r of [16, 24, 34, 46, 60]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, cx = l.ax + Math.cos(a) * (r + w / 2 * Math.abs(Math.cos(a))), cy = l.ay + Math.sin(a) * (r + h / 2 * Math.abs(Math.sin(a)));
         cand.push([cx - w / 2, cy + 0.3 * h, Math.hypot(cx - w / 2 - (l.ax + l.dx), cy + 0.3 * h - (l.ay + l.dy))]); }
       let best = null, bs = Infinity;
       for (const [x, y, dist] of cand) {
         const b = box(x, y); let s = dist * 0.6;
+        // Hysterese: die bisherige Lage behalten, solange sie nicht deutlich schlechter ist (kein Hin- und Herspringen)
+        if (prev) { const dd = Math.hypot(x - l.ax - prev.tx, y - l.ay - prev.ty); if (dd > 1) s += 90 + dd * 0.5; }
         if (b.x0 < 2 || b.y0 < 2 || b.x1 > st.W - 2 || b.y1 > st.H - 2) s += 400;
         for (const o of boxes) s += over(b, o) * 6;
         for (const sg of SC.segs) if (hitSeg(b, sg)) s += 160;
         if (s < bs) { bs = s; best = [x, y, dist]; if (s === 0) break; }
       }
-      const b = box(best[0], best[1]); boxes.push(b); placed.push({ l, x: best[0], y: best[1], w, b });
+      const b = box(best[0], best[1]); boxes.push(b);
+      // Anzeige gleitet zur neuen Lage (Bildschirm, Animation, Video, GIF); erstes Bild ohne Übergang
+      const tx = best[0] - l.ax, ty = best[1] - l.ay, m0 = prev || { x: tx, y: ty }, k = st.labelEase || 0.12;
+      const nx = m0.x + (tx - m0.x) * k, ny = m0.y + (ty - m0.y) * k, done = Math.hypot(tx - nx, ty - ny) < 0.6;
+      mem.set(l.id, { tx, ty, x: done ? tx : nx, y: done ? ty : ny, seen: frameNo }); if (!done) moving = true;
+      const x = l.ax + (done ? tx : nx), y = l.ay + (done ? ty : ny);
+      placed.push({ l, x, y, w, b: box(x, y) });
     }
+    for (const [id, v] of mem) if (v.seen !== frameNo) mem.delete(id);
+    if (moving && st === view && !view._lblRaf) view._lblRaf = requestAnimationFrame(() => { view._lblRaf = 0; view.redraw(); });
     for (const p of placed) {
       const l = p.l; ctx.save(); ctx.globalAlpha = l.alpha;
       // Führungslinie, wenn die Beschriftung weit vom Anker weg musste
@@ -426,7 +458,7 @@
     $('hint').textContent = S.m.mode === '2d' ? 'Shift-Ziehen: verschieben · Mausrad: zoomen · Antippen: Grösse hervorheben' : 'Ziehen: drehen · Shift-Ziehen: verschieben · Mausrad: zoomen · Beschriftung antippen: hervorheben';
     const T = p => st.toS(p);
     const ok = !R.fatal, cut = ok ? cutAt() : null, showB = S.ui.part === 'b';
-    const alphaOf = inB => (!cut ? 1 : (inB === showB ? 1 : 0.15));
+    const alphaOf = inB => (!cut ? 1 : (inB === showB ? 1 : S.ui.other === 'hide' ? 0 : 0.15)), beamA = inB => (!cut || inB === showB ? 1 : 0.15);
     const inB = n => !!cut && cut.m.down.has(n);
     SC = { st, labels: [], segs: [], rays: [], focusExists: false };
     // Fokus nur, wenn die Grösse gerade sichtbar ist
@@ -441,10 +473,10 @@
     const gap = 5 / st.S;
     const beam = (a, b, alpha) => { ctx.save(); ctx.globalAlpha = alpha * (SC.focusExists ? 0.45 : 1); lineS(T(a), T(b), C.fg, 5); ctx.restore(); };
     for (const m of R.members) {
-      if (cut && m === cut.m) { beam(m.A, m.pos(Math.max(0, cut.t - gap)), alphaOf(false)); beam(m.pos(Math.min(m.len, cut.t + gap)), m.B, alphaOf(true)); }
-      else beam(m.A, m.B, alphaOf(!!cut && cut.m.downMembers.has(m)));
+      if (cut && m === cut.m) { beam(m.A, m.pos(Math.max(0, cut.t - gap)), beamA(false)); beam(m.pos(Math.min(m.len, cut.t + gap)), m.B, beamA(true)); }
+      else beam(m.A, m.B, beamA(!!cut && cut.m.downMembers.has(m)));
     }
-    for (const s of S.m.supports) { const n = R.nodes[(s.node || '').trim()]; if (!n || !n.members.length) continue; ctx.save(); ctx.globalAlpha = alphaOf(inB(n.name)) * (SC.focusExists ? 0.45 : 1); drawSupport(st, n, s); ctx.restore(); }
+    for (const s of S.m.supports) { const n = R.nodes[(s.node || '').trim()]; if (!n || !n.members.length) continue; ctx.save(); ctx.globalAlpha = beamA(inB(n.name)) * (SC.focusExists ? 0.45 : 1); drawSupport(st, n, s); ctx.restore(); }
     for (const n of R.nodeList) if (n.members.length) { const d = labelDir(n); ctx.save(); setA(SC.focusExists ? 0.5 : 1); label(T(n.p), n.name, C.fg, d[0] * 16 - 5, d[1] * 16 + 5, 15, { bold: false, prio: 1 }); ctx.restore(); }
     // Kräfte zuerst, dann Momente (die Momente weichen belegten Kraftachsen aus)
     const byKind = (a, b) => (a === 'M') - (b === 'M');
@@ -452,10 +484,21 @@
       const pls = (R.pointLoads || []).map((pl, i) => ({ pl, i })).sort((a, b) => byKind(a.pl.type, b.pl.type));
       for (const { pl, i } of pls) { const key = 'l:' + i; ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(pl.node ? inB(pl.node) : (cut && pl.mem === cut.m ? pl.t > cut.t : !!cut && cut.m.downMembers.has(pl.mem))), key);
         drawPoint(st, pl.r, sumVec(pl.vals), pl.type, C.c1, B.pretty(pl.label), key, 2); ctx.restore(); }
-      (R.lineLoads || []).forEach((ll, i) => { const key = 'q:' + i; ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(!!cut && (ll.mem === cut.m ? ll.t2 > cut.t : cut.m.downMembers.has(ll.mem))), key); drawLine(st, ll, key); ctx.restore(); });
+      const rq = S.ui.resq;
+      (R.lineLoads || []).forEach((ll, i) => { const key = 'q:' + i;
+        // Streckenlast im geschnittenen Bereich: Stück bis zum Schnitt (aktiver Teil) voll, Rest blass, dazu die Resultierende des aktiven Stücks
+        const pieces = [];
+        if (cut && ll.mem === cut.m && cut.t > ll.t1 + 1e-9 && cut.t < ll.t2 - 1e-9) pieces.push([ll.t1, cut.t, false], [cut.t, ll.t2, true]);
+        else pieces.push([ll.t1, ll.t2, !!cut && (ll.mem === cut.m ? ll.t1 >= cut.t - 1e-9 : cut.m.downMembers.has(ll.mem))]);
+        for (const [a, b, inBp] of pieces) {
+          const base = alphaOf(inBp), active = !cut || inBp === showB, partial = pieces.length > 1;
+          const withRes = active && (rq === 'all' || (rq === 'cut' && !!cut && ll.mem === cut.m));
+          ctx.save(); ctx.globalAlpha = itemAlpha(base * (withRes ? 0.5 : 1), key); drawLine(st, ll, key, a, b, !withRes || !partial); ctx.restore();
+          if (withRes) { ctx.save(); ctx.globalAlpha = itemAlpha(base, key); drawResultant(st, ll, a, b, key); ctx.restore(); }
+        } });
     }
     if (ok && layerOn('reac')) for (const u of [...R.reactions].sort((a, b) => byKind(a.kind, b.kind))) { const v = sumv(u.vals); if (Math.abs(v) < 1e-10) continue; const key = 'r:' + u.name;
-      ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(inB(u.node)), key); drawPoint(st, u.r, mul(u.d, v), u.kind, C.c3, B.pretty(u.name), key, 3); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(inB(u.node)), key); drawPoint(st, u.r, S.ui.adir === 'pos' ? u.d : mul(u.d, v), u.kind, C.c3, withVal(B.pretty(u.name), u.vals, u.kind === 'M'), key, 3); ctx.restore(); }
     if (cut) {
       // Schnitt mit Schnittfläche, lokaler Basis und Schnittgrössen
       const m = cut.m, Pc = m.pos(cut.t), E = m.basis(), sg = showB ? -1 : 1, ps = T(Pc);
@@ -467,14 +510,17 @@
         ctx.save(); setA(SC.focusExists ? 0.35 : 1); st.sLine(ps, q, C.muted, 1, [3, 2]); label(q, 'e' + '₁₂₃'[i], C.muted, 2, -2, 11, { bold: false, prio: 0 }); ctx.restore(); });
       const vals = [0, 1, 2, 3, 4, 5].map(c => sumv(evalLoc(cut.rg, c, cut.t)));
       const cs = comps().filter(c => Math.abs(vals[c]) >= 1e-10 && layerOn(c < 3 ? 'cutF' : 'cutM'));
-      for (const c of cs) { const e = mul(E[c % 3], Math.sign(vals[c]) * sg), key = 'c:' + c; ctx.save(); setA(itemAlpha(1, key));
-        if (c < 3) { const d = sdir(e); if (!d) { st.sDot(ps, C.c2, 4); label(ps, cname(c) + ' ⊙', C.c2, 6, -6, 14, { prio: 5, key }); }
-          else { const q = [ps[0] + 52 * d[0], ps[1] + 52 * d[1]]; arrowS(ps, q, C.c2, 2.4); ray(ps, d, 52); label(q, cname(c), C.c2, d[0] >= 0 ? 4 : -22, d[1] > 0 ? 14 : -4, 14, { prio: 5, key }); } }
-        else drawMoment(st, ps, e, C.c5, cname(c), 50, key, 5);
+      for (const c of cs) { const e = mul(E[c % 3], (S.ui.adir === 'pos' ? 1 : Math.sign(vals[c])) * sg), key = 'c:' + c, txt = withVal(cname(c), evalLoc(cut.rg, c, cut.t), c >= 3); ctx.save(); setA(itemAlpha(1, key));
+        if (c < 3) { const d = sdir(e); if (!d) { st.sDot(ps, C.c2, 4); label(ps, txt + ' ⊙', C.c2, 6, -6, 14, { prio: 5, key }); }
+          else { const q = [ps[0] + 52 * d[0], ps[1] + 52 * d[1]]; arrowS(ps, q, C.c2, 2.4); ray(ps, d, 52); label(q, txt, C.c2, d[0] >= 0 ? 4 : -22, d[1] > 0 ? 14 : -4, 14, { prio: 5, key }); } }
+        else drawMoment(st, ps, e, C.c5, txt, 50, key, 5);
         ctx.restore(); }
     }
     placeLabels(st);
   }
+  // Werte an den Pfeilen: positiv eingeführt → Komponente mit Vorzeichen; tatsächliche Richtung → Betrag (Pfeil zeigt schon die Richtung)
+  const withVal = (name, vals, mom) => { if (!S.ui.vals) return name; if (S.ui.adir === 'pos') return name + ' = ' + B.fmtVal(R, vals, mom);
+    const sg = Math.sign(vals.reduce((x, y) => x + y, 0)) || 1; return '|' + name + '| = ' + B.fmtVal(R, vals.map(x => x * sg), mom); };
   function labelDir(n) {
     let d = [0, 0]; for (const m of n.members) { const o = m.a === n.name ? m.e1 : mul(m.e1, -1); const s = sdir(o); if (s) d = add(d, s); }
     const l = Math.hypot(d[0], d[1]); return l < 1e-6 ? [-0.7, 0.7] : [-d[0] / l, -d[1] / l];
@@ -486,12 +532,21 @@
       label(tail, lab, col, d[0] > 0.3 ? -16 : 6, d[1] > 0.3 ? -4 : 14, 14, { key, prio }); }
     else drawMoment(st, p, v, col, lab, 46, key, prio);
   }
+  // Moment als Pfeil mit doppeltem Schaft (⟹): zwei parallele Linien, eine breite Spitze
+  function dblShaft(st, a, q, d, col) {
+    const ctx = st.ctx, n = [-d[1], d[0]], g = 2.6, h = 12, w = 7.5, b = [q[0] - d[0] * h, q[1] - d[1] * h];
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.7; ctx.lineCap = 'butt';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(a[0] + n[0] * g * s, a[1] + n[1] * g * s); ctx.lineTo(b[0] + d[0] * 2 + n[0] * g * s, b[1] + d[1] * 2 + n[1] * g * s); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(b[0] + n[0] * w, b[1] + n[1] * w); ctx.lineTo(b[0] - n[0] * w, b[1] - n[1] * w); ctx.closePath(); ctx.fill(); ctx.restore();
+    segObs(a, q, 6);
+  }
   // Moment als Doppelpfeil; liegt auf derselben Bildschirmachse schon ein Kraftpfeil, beginnt er an dessen Ende (gestrichelte Verlängerung)
   function drawMoment(st, p, v, col, lab, len, key, prio) {
     const d = sdir(v), ctx = st.ctx;
     if (d) { const s0 = rayLen(p, d), a = s0 ? [p[0] + (s0 + 8) * d[0], p[1] + (s0 + 8) * d[1]] : p, q = [a[0] + (s0 ? 40 : len) * d[0], a[1] + (s0 ? 40 : len) * d[1]];
       if (s0) st.sLine(p, a, col, 1.2, [3, 3]);
-      arrowS(a, q, col, 2.2); st.sArrow(a, [q[0] - 9 * d[0], q[1] - 9 * d[1]], col, 2.2); ray(p, d, Math.hypot(q[0] - p[0], q[1] - p[1]));
+      if (S.ui.mstyle === 'schaft') dblShaft(st, a, q, d, col); else { arrowS(a, q, col, 2.2); st.sArrow(a, [q[0] - 9 * d[0], q[1] - 9 * d[1]], col, 2.2); }
+      ray(p, d, Math.hypot(q[0] - p[0], q[1] - p[1]));
       label(q, lab, col, d[0] >= 0 ? 4 : -24, d[1] > 0 ? 14 : -4, 14, { key, prio }); return; }
     // Momentvektor zeigt zum Betrachter (r × u) oder weg: Drehpfeil, Rechtsschraube
     const ccw = dot(v, cross(CV.r, CV.u)) > 0, R0 = 17, a0 = -0.15 * Math.PI, a1 = 1.15 * Math.PI;
@@ -528,18 +583,35 @@
     for (let i = 0; i <= 5; i++) { const q = [g1[0] + (g2[0] - g1[0]) * i / 5, g1[1] + (g2[1] - g1[1]) * i / 5]; st.sLine(q, [q[0] + 6 * d[0] - 4 * nx, q[1] + 6 * d[1] - 4 * ny], C.muted, 1); }
     st.sDot(p, C.fg, s.type === 'kugel' ? 5 : 3.5, true);
   }
-  function drawLine(st, ll, key) {
-    const C = st.C, m = ll.mem, d = sdir(ll.u); if (!d) return;
-    const q = t => ll.qs.reduce((a, p) => a + P.ev(p, t), 0);
+  const qSum = ll => t => ll.qs.reduce((a, p) => a + P.ev(p, t), 0);
+  // Streckenlast zwischen a und b (Teilstück möglich); Höhe bezogen auf das Maximum der ganzen Last
+  function drawLine(st, ll, key, a = ll.t1, b = ll.t2, withLabel = true) {
+    const C = st.C, m = ll.mem, d = sdir(ll.u); if (!d || b - a < 1e-9) return;
+    const q = qSum(ll);
     let qmax = 0; for (let i = 0; i <= 40; i++) qmax = Math.max(qmax, Math.abs(q(ll.t1 + (ll.t2 - ll.t1) * i / 40))); if (qmax < 1e-12) return;
-    const env = [];
-    for (let i = 0; i <= 40; i++) { const t = ll.t1 + (ll.t2 - ll.t1) * i / 40, p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; env.push([p[0] - d[0] * L, p[1] - d[1] * L]); }
-    st.sPoly([st.toS(m.pos(ll.t1)), ...env, st.toS(m.pos(ll.t2))], C.c1, 1.3);
+    const env = [], N = Math.max(4, Math.round(40 * (b - a) / (ll.t2 - ll.t1)));
+    for (let i = 0; i <= N; i++) { const t = a + (b - a) * i / N, p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; env.push([p[0] - d[0] * L, p[1] - d[1] * L]); }
+    st.sPoly([st.toS(m.pos(a)), ...env, st.toS(m.pos(b))], C.c1, 1.3);
     for (let i = 0; i < env.length - 1; i += 4) segObs(env[i], env[Math.min(env.length - 1, i + 4)], 1.3);
+    // Pfeilraster der ganzen Last, damit die Pfeile beim Verschieben des Schnitts stehen bleiben
     const n = Math.max(4, Math.round(Math.hypot(...scr(mul(m.e1, ll.t2 - ll.t1))) * st.S / 26));
-    for (let i = 0; i <= n; i++) { const t = ll.t1 + (ll.t2 - ll.t1) * i / n, p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; if (Math.abs(L) < 5) continue;
+    for (let i = 0; i <= n; i++) { const t = ll.t1 + (ll.t2 - ll.t1) * i / n; if (t < a - 1e-9 || t > b + 1e-9) continue; const p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; if (Math.abs(L) < 5) continue;
       arrowS([p[0] - d[0] * L, p[1] - d[1] * L], [p[0] - d[0] * 2 * Math.sign(L), p[1] - d[1] * 2 * Math.sign(L)], C.c1, 1.3, 7); }
-    const mid = env[Math.round((env.length - 1) * 0.5)]; label(mid, B.pretty(ll.label), C.c1, 6, d[1] > 0 ? -6 : 14, 14, { key, prio: 2 });
+    if (withLabel) { const mid = env[Math.round((env.length - 1) * 0.5)]; label(mid, B.pretty(ll.label), C.c1, 6, d[1] > 0 ? -6 : 14, 14, { key, prio: 2, id: key + '|' + (a > ll.t1 + 1e-9 ? 'b' : 'a') }); }
+  }
+  // Resultierende einer Streckenlast auf [a, b]: Betrag ∫q dt (pro Lastgrösse), Angriffspunkt im Schwerpunkt der Lastfläche
+  function drawResultant(st, ll, a, b, key) {
+    const C = st.C, m = ll.mem, q = qSum(ll);
+    const vals = ll.qs.map(p => { const I = P.integ(p); return P.ev(I, b) - P.ev(I, a); }), tot = vals.reduce((x, y) => x + y, 0);
+    if (Math.abs(tot) < 1e-12) return;
+    let A = 0, Mx = 0; const n = 64; for (let i = 0; i < n; i++) { const t = a + (b - a) * (i + 0.5) / n, w = q(t); A += w; Mx += w * t; }
+    const tc = Math.abs(A) > 1e-12 ? Mx / A : (a + b) / 2;
+    const v = mul(ll.u, Math.sign(tot)), d = sdir(v), p = st.toS(m.pos(tc)), name = 'R_' + B.pretty(ll.label);
+    const txt = S.ui.vals ? name + ' = ' + B.fmtVal(R, vals.map(x => x * Math.sign(tot)), false) : name;
+    if (!d) { st.sDot(p, C.c1, 5, true); label(p, txt, C.c1, 8, -8, 14, { key, prio: 3, id: key + '|R' }); return; }
+    const tail = [p[0] - 62 * d[0], p[1] - 62 * d[1]];
+    arrowS(tail, [p[0] - 3 * d[0], p[1] - 3 * d[1]], C.c1, 3, 12); st.sDot(p, C.c1, 2.5);
+    label(tail, txt, C.c1, d[0] > 0.3 ? -16 : 6, d[1] > 0.3 ? -4 : 14, 14, { key, prio: 3, id: key + '|R' });
   }
 
   // ---------------- Ergebnisse als Text ----------------
@@ -706,6 +778,10 @@
     if (t === 'l') { const pl = (R.pointLoads || [])[+v]; return pl ? B.pretty(pl.label) : 'Last'; } if (t === 'q') { const ll = (R.lineLoads || [])[+v]; return ll ? B.pretty(ll.label) : 'Streckenlast'; } return f; }
   function setFocus(f) { S.ui.focus = f && f !== S.ui.focus ? f : null; syncLayers(); view.redraw(); }
   $('focus-chip').onclick = () => setFocus(null);
+  // Darstellungsoptionen
+  document.querySelectorAll('[data-o]').forEach(e => e.addEventListener('change', () => { const k = e.dataset.o; S.ui[k] = e.type === 'checkbox' ? e.checked : e.value;
+    LMEM.clear(); save(); updateHash(); showAll(); }));
+  function syncOpts() { document.querySelectorAll('[data-o]').forEach(e => { const v = S.ui[e.dataset.o]; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; }); }
   // Fokus: Grösse in den Ergebnissen antippen
   ['res', 'reac'].forEach(id => $(id).addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) setFocus(t.dataset.f); }));
   // Fokus: Beschriftung in der Ansicht antippen (ohne Ziehen); Antippen ins Leere hebt ihn auf
@@ -721,9 +797,9 @@
     $('cut').value = Math.round(S.ui.cut * 1000);
     document.querySelectorAll('#part button').forEach(b => b.classList.toggle('on', b.dataset.p === S.ui.part));
     document.querySelectorAll('#sign button').forEach(b => b.classList.toggle('on', b.dataset.s === S.ui.sign));
-    syncLayers(); $('show-all').checked = S.ui.all; $('preset').value = S.ui.preset || '';
+    syncLayers(); syncOpts(); $('show-all').checked = S.ui.all; $('preset').value = S.ui.preset || '';
   }
-  const code = () => enc({ m: S.m, ui: { cut: S.ui.cut, part: S.ui.part, sign: S.ui.sign, preset: S.ui.preset, view: S.ui.view, play: S.ui.play || undefined } });
+  const code = () => enc({ m: S.m, ui: { cut: S.ui.cut, part: S.ui.part, sign: S.ui.sign, preset: S.ui.preset, view: S.ui.view, play: S.ui.play || undefined, ...Object.fromEntries(OPT_KEYS.filter(k => S.ui[k] !== DEF_UI[k]).map(k => [k, S.ui[k]])) } });
   function updateHash() { try { history.replaceState(null, '', location.pathname + location.search + '#m=' + code()); } catch (e) {} }
   const flash = t => { $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { $('msg').textContent = ''; }, 2200); };
   async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) {
@@ -784,7 +860,7 @@
       x.fillStyle = C.muted; x.font = font(400, 11); x.fillText('Schnittgrössen positiv am positiven Schnittufer (Übungsheft Kap. 8)', 14, LH - 10);
       S.ui.cut = saved;
     }
-    return { canvas: out, frame };
+    return { canvas: out, frame, view: v };
   }
   // frei wählbare Breite (Höhe 16:9); Grenze nur durch die maximale Leinwandgrösse der Browser
   const resW = () => { const w = Math.round(+$('res-w').value); return Number.isFinite(w) ? Math.min(8192, Math.max(320, w)) : 1920; };
@@ -838,9 +914,10 @@
     try {
       const W = resW(), e = await exportScene(W), cw = e.canvas.width, ch = e.canvas.height, x = e.canvas.getContext('2d', { willReadFrequently: true });
       const fps = +$('gif-fps').value, D = +$('dur-sel').value * 1000, n = Math.round(D / 1000 * fps) + 1, hold = 600, dt = 1000 / fps;
+      e.view.labelEase = 1 - Math.exp(-1 / fps / 0.18);   // Beschriftungen gleiten über etwa 0.1–0.2 s statt zu springen
       const grab = u => { e.frame(u); return x.getImageData(0, 0, cw, ch); };
       msg('Palette …'); await tick();
-      const enc = GifEncoder(cw, ch); enc.palette([grab(0), grab(0.5), grab(1)]);
+      const enc = GifEncoder(cw, ch); enc.palette([grab(0), grab(0.5), grab(1)]); if (e.view.lmem) e.view.lmem.clear();
       let tAcc = 0, t0 = performance.now();
       for (let i = 0; i < n; i++) {
         const u = n > 1 ? i / (n - 1) : 0;
