@@ -147,14 +147,20 @@
       <div class="card">
         <h2>Export: Ansicht und Diagramme</h2>
         <div class="ctl" style="margin:0">
-          <label>Auflösung <select id="res-sel"><option value="1280">1280 × 720</option><option value="1920" selected>1920 × 1080 (Full HD)</option><option value="2560">2560 × 1440</option><option value="3840">3840 × 2160 (4K)</option></select></label>
+          <label>Breite <input id="res-w" type="number" min="320" max="8192" step="10" value="1920" list="res-list" style="width:6.5em"> px</label><span class="copied" id="res-h"></span>
+          <datalist id="res-list"><option value="640"><option value="960"><option value="1280"><option value="1920"><option value="2560"><option value="3840"></datalist>
           <button id="img-save">Bild speichern</button><button id="img-copy">Bild kopieren</button>
         </div>
         <div class="ctl" style="margin:8px 0 0">
           <label>Dauer <select id="dur-sel"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="10">10 s</option><option value="15">15 s</option></select></label>
           <button id="vid">Video aufnehmen</button><span class="copied" id="vid-msg"></span>
         </div>
-        <div class="help">Bild und Video zeigen die 3D-Ansicht (so wie gedreht), die Diagramme und die Schnittgrössen an der Schnittstelle. Das Video lässt den Schnitt einmal durch den ganzen Träger laufen (MP4, wo der Browser es kann, sonst WebM) und wird in Echtzeit aufgenommen. Für Notion: Video hochladen, oder die Seite bei laufender Animation mit „Link kopieren“ einbetten (dann läuft sie dort live).</div>
+        <div class="ctl" style="margin:8px 0 0">
+          <label>GIF-Bilder/s <select id="gif-fps"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="25">25</option></select></label>
+          <button id="gif">GIF erstellen</button><span class="copied" id="gif-msg"></span>
+        </div>
+        <div class="help" id="gif-est"></div>
+        <div class="help">Bild und Video zeigen die 3D-Ansicht (so wie gedreht), die Diagramme und die Schnittgrössen an der Schnittstelle. Das Video lässt den Schnitt einmal durch den ganzen Träger laufen (MP4, wo der Browser es kann, sonst WebM) und wird in Echtzeit aufgenommen. Das GIF zeigt dieselbe Animation in Endlosschleife (für Notability, Folien usw.; Länge = Dauer, Pause am Anfang und Ende). Die Breite gilt für Bild, Video und GIF, die Höhe ist immer 9/16 davon. Für Notion: Video hochladen, oder die Seite bei laufender Animation mit „Link kopieren“ einbetten (dann läuft sie dort live).</div>
       </div>
       <div class="ctl">
         <button id="mech-copy">Als MechSkizze kopieren</button><button id="mech-open">Im Editor öffnen ↗</button><button id="link">Link kopieren</button><button id="theme"></button>
@@ -164,6 +170,7 @@
   </div>
 </div>
 <script src="../lib/core.js"></script>
+<script src="../lib/gif.js"></script>
 <script src="../lib/beanspruchung.js"></script>
 <script>
 {
@@ -674,7 +681,16 @@
     }
     return { canvas: out, frame };
   }
-  const resW = () => +$('res-sel').value;
+  // frei wählbare Breite (Höhe 16:9); Grenze nur durch die maximale Leinwandgrösse der Browser
+  const resW = () => { const w = Math.round(+$('res-w').value); return Number.isFinite(w) ? Math.min(8192, Math.max(320, w)) : 1920; };
+  function resInfo() {
+    const W = resW(), H = Math.round(W * 9 / 16), fps = +$('gif-fps').value, sec = +$('dur-sel').value + 1.2, n = Math.round(+$('dur-sel').value * fps) + 1;
+    $('res-h').textContent = `× ${H} px`;
+    // Erfahrungswert aus Testläufen: erstes Bild ≈ 0.08 Byte/Pixel, jedes weitere ≈ 4 Byte pro Pixel Breite (nur Änderungen), plus Reserve
+    const px = W * H, mb = 1.15 * (px * 0.08 + (n - 1) * W * 4) / 1e6;
+    $('gif-est').textContent = `GIF: ${n} Bilder, ${sec.toFixed(1)} s Schleife, erwartete Grösse ca. ${mb.toFixed(1)} MB (hängt vom Träger ab). Rechenzeit grob ${Math.max(1, Math.round(px * n / 4e7))} s.` + (px > 4e6 ? ' Grosse GIFs laden in Notability spürbar langsamer; 1280–1920 px Breite reichen meist.' : '');
+  }
+  ['res-w', 'gif-fps', 'dur-sel'].forEach(id => $(id).addEventListener('input', resInfo)); resInfo();
   function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   async function stillBlob() { const e = await exportScene(resW()); e.frame(S.ui.cut); return new Promise((r, j) => e.canvas.toBlob(b => (b ? r(b) : j(new Error('kein Bild'))), 'image/png')); }
   $('img-save').onclick = async () => { if (!R || R.fatal) return flash('erst die Eingabe korrigieren'); try { download(await stillBlob(), 'schnittgroessen-' + resW() + '.png'); flash('Bild gespeichert'); } catch (e) { flash('Bild ging nicht'); } };
@@ -693,7 +709,7 @@
       const W = resW(), e = await exportScene(W), D = +$('dur-sel').value * 1000, hold = 600;
       e.frame(0);
       const stream = e.canvas.captureStream(30), chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: { 1280: 6e6, 1920: 12e6, 2560: 20e6, 3840: 40e6 }[W] || 12e6 });
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.round(Math.min(80e6, Math.max(2e6, W * W * 9 / 16 * 6)))  });
       rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
       const done = new Promise(r => { rec.onstop = r; });
       rec.start(250); const t0 = performance.now();
@@ -702,10 +718,39 @@
         if (now - t0 < D + 2 * hold) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
       rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
       const ext = type.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(chunks, { type: type.split(';')[0] });
-      download(blob, `schnittgroessen-${{ 1280: '720p', 1920: '1080p', 2560: '1440p', 3840: '4k' }[W]}.${ext}`);
+      download(blob, `schnittgroessen-${W}x${Math.round(W * 9 / 16)}.${ext}`);
       $('vid-msg').textContent = `Video gespeichert (${ext.toUpperCase()}, ${(blob.size / 1e6).toFixed(1)} MB)`;
     } catch (err) { $('vid-msg').textContent = 'Aufnahme ging nicht: ' + err.message; }
     recording = false; $('vid').disabled = false; onCut();
+  };
+
+  // GIF: gleiche Bilder wie im Video, aber Bild für Bild berechnet (nicht in Echtzeit) und lokal kodiert
+  let gifBusy = false;
+  $('gif').onclick = async () => {
+    if (gifBusy || recording || !R || R.fatal) return;
+    gifBusy = true; $('gif').disabled = true; if (playing) play(false);
+    const msg = t => { $('gif-msg').textContent = t; }, tick = () => new Promise(r => setTimeout(r, 0));
+    try {
+      const W = resW(), e = await exportScene(W), cw = e.canvas.width, ch = e.canvas.height, x = e.canvas.getContext('2d', { willReadFrequently: true });
+      const fps = +$('gif-fps').value, D = +$('dur-sel').value * 1000, n = Math.round(D / 1000 * fps) + 1, hold = 600, dt = 1000 / fps;
+      const grab = u => { e.frame(u); return x.getImageData(0, 0, cw, ch); };
+      msg('Palette …'); await tick();
+      const enc = GifEncoder(cw, ch); enc.palette([grab(0), grab(0.5), grab(1)]);
+      let tAcc = 0, t0 = performance.now();
+      for (let i = 0; i < n; i++) {
+        const u = n > 1 ? i / (n - 1) : 0;
+        // Verzögerungen in Hundertstelsekunden: Rundungsfehler mitnehmen, damit die Gesamtdauer stimmt
+        const want = (i + 1) * dt + hold + (i === n - 1 ? hold : 0) - tAcc, cs = Math.max(2, Math.round(want / 10));
+        tAcc += cs * 10; enc.add(grab(u), cs * 10);
+        if (i % 2 === 1 || i === n - 1) { const left = (performance.now() - t0) / (i + 1) * (n - i - 1) / 1000;
+          msg(`GIF … ${Math.round((i + 1) / n * 100)} %, ${(enc.size / 1e6).toFixed(1)} MB bisher, noch ca. ${Math.ceil(left)} s`); await tick(); }
+      }
+      const blob = new Blob([enc.finish()], { type: 'image/gif' });
+      download(blob, `schnittgroessen-${cw}x${ch}.gif`);
+      msg(`GIF gespeichert (${cw} × ${ch}, ${n} Bilder, ${(blob.size / 1e6).toFixed(1)} MB)`);
+      window.__lastGif = blob;
+    } catch (err) { msg('GIF ging nicht: ' + err.message); }
+    gifBusy = false; $('gif').disabled = false; onCut();
   };
 
   // ---------------- MechSkizze ----------------
