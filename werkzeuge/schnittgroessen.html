@@ -115,6 +115,7 @@
         <div class="hint" id="hint"></div>
       </div>
       <div class="ctl">
+        <button id="play" title="Schnitt automatisch durch den Träger laufen lassen">▶ Abspielen</button>
         <label class="sl grow">Schnitt <input id="cut" type="range" min="0" max="1000" step="1" value="400"><output id="cutv"></output></label>
       </div>
       <div class="ctl" style="margin-top:0">
@@ -143,8 +144,20 @@
         <div class="tags" id="range-tags"></div>
       </div>
 
+      <div class="card">
+        <h2>Export: Ansicht und Diagramme</h2>
+        <div class="ctl" style="margin:0">
+          <label>Auflösung <select id="res-sel"><option value="1280">1280 × 720</option><option value="1920" selected>1920 × 1080 (Full HD)</option><option value="2560">2560 × 1440</option><option value="3840">3840 × 2160 (4K)</option></select></label>
+          <button id="img-save">Bild speichern</button><button id="img-copy">Bild kopieren</button>
+        </div>
+        <div class="ctl" style="margin:8px 0 0">
+          <label>Dauer <select id="dur-sel"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="10">10 s</option><option value="15">15 s</option></select></label>
+          <button id="vid">Video aufnehmen</button><span class="copied" id="vid-msg"></span>
+        </div>
+        <div class="help">Bild und Video zeigen die 3D-Ansicht (so wie gedreht), die Diagramme und die Schnittgrössen an der Schnittstelle. Das Video lässt den Schnitt einmal durch den ganzen Träger laufen (MP4, wo der Browser es kann, sonst WebM) und wird in Echtzeit aufgenommen. Für Notion: Video hochladen, oder die Seite bei laufender Animation mit „Link kopieren“ einbetten (dann läuft sie dort live).</div>
+      </div>
       <div class="ctl">
-        <button id="mech-copy">Als MechSkizze kopieren</button><button id="mech-open">Im Editor öffnen ↗</button><button id="link">Link kopieren</button><button id="snap"></button><button id="theme"></button>
+        <button id="mech-copy">Als MechSkizze kopieren</button><button id="mech-open">Im Editor öffnen ↗</button><button id="link">Link kopieren</button><button id="theme"></button>
         <span class="copied" id="msg"></span>
       </div>
     </div>
@@ -294,8 +307,8 @@
   const comps = () => (R.dim === 2 ? [0, 1, 5] : [0, 1, 2, 3, 4, 5]);
   const cname = c => (R.dim === 2 ? C2[c] : C3[c]);
   const nonzero = c => R.members.some(m => (m.ranges || []).some(rg => rg.loc.some(l => !P.isZero(l[c]))));
-  function cutAt() {
-    const X = S.ui.cut * total; let f = flat[flat.length - 1];
+  function cutAt(frac = S.ui.cut) {
+    const X = frac * total; let f = flat[flat.length - 1];
     for (const g of flat) if (X <= g.x0 + g.m.len + 1e-12) { f = g; break; }
     const m = f.m, t = Math.min(m.len, Math.max(0, X - f.x0));
     let i = m.ranges.findIndex(r => t >= r.t0 - 1e-12 && t <= r.t1 + 1e-12); if (i < 0) i = 0;
@@ -306,7 +319,8 @@
 
   // ---------------- 3D-/2D-Ansicht ----------------
   const view = MW.View3D($('cv'), { yaw: -50, pitch: 28, extent: 1 }, draw);
-  view.layout = () => {    // y zeigt nach unten (wie in den Kursskizzen); 2D: Blick in Richtung +z
+  let CV = view;           // Ansicht, in die gerade gezeichnet wird (Bildschirm oder Export)
+  const makeLayout = view => () => {    // y zeigt nach unten (wie in den Kursskizzen); 2D: Blick in Richtung +z
     const cam = view.cam; if (S.m.mode === '2d') { cam.yaw = -Math.PI / 2; cam.pitch = 0; }
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const H1 = [1, 0, 0], H2 = [0, 0, 1], U = [0, -1, 0], h = add(mul(H1, cy), mul(H2, sy));
@@ -319,6 +333,7 @@
     let S0 = Math.min(sw, sh); if (!isFinite(S0)) S0 = Math.min(view.W, view.H) / (2.4 * view.extent);
     view.S = Math.max(10, S0) * cam.zoom;
   };
+  view.layout = makeLayout(view);
   let lastBox = '';
   function fitView(force) {
     const pts = (R && R.nodeList ? R.nodeList : []).filter(n => n.members.length && n.p.every(isFinite)).map(n => n.p); if (!pts.length) return;
@@ -331,11 +346,11 @@
     view.redraw();
   }
   $('reset').onclick = () => fitView(true);
-  const scr = d => [dot(d, view.r), -dot(d, view.u)];
+  const scr = d => [dot(d, CV.r), -dot(d, CV.u)];
   const sdir = d => { const s = scr(d), n = Math.hypot(s[0], s[1]); return n < 0.08 * Math.hypot(...d) ? null : [s[0] / n, s[1] / n]; };
   const sumVec = vals => vals.reduce((a, b) => add(a, b), [0, 0, 0]);
   function draw(st) {
-    const C = st.C, ctx = st.ctx; if (!R || !R.members.length) return;
+    CV = st; const C = st.C, ctx = st.ctx; if (!R || !R.members.length) return;
     $('hint').textContent = S.m.mode === '2d' ? 'Shift-Ziehen: verschieben · Mausrad: zoomen · Diagramm ziehen: Schnitt' : 'Ziehen: drehen · Shift-Ziehen: verschieben · Mausrad: zoomen';
     const T = p => st.toS(p);
     const ok = !R.fatal, cut = ok ? cutAt() : null, showB = S.ui.part === 'b';
@@ -387,7 +402,7 @@
     if (d) { const q = [p[0] + len * d[0], p[1] + len * d[1]]; st.sArrow(p, q, col, 2.2); st.sArrow(p, [q[0] - 9 * d[0], q[1] - 9 * d[1]], col, 2.2);
       st.sText(q, label, col, d[0] >= 0 ? 4 : -24, d[1] > 0 ? 14 : -4, 14); return; }
     // Momentvektor zeigt zum Betrachter (r × u) oder weg: Drehpfeil, Rechtsschraube
-    const ccw = dot(v, cross(view.r, view.u)) > 0, R0 = 17, a0 = -0.15 * Math.PI, a1 = 1.15 * Math.PI;
+    const ccw = dot(v, cross(CV.r, CV.u)) > 0, R0 = 17, a0 = -0.15 * Math.PI, a1 = 1.15 * Math.PI;
     ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(p[0], p[1], R0, a0, a1, false); ctx.stroke();
     // Bildschirm-y zeigt nach unten: wachsender Winkel = Uhrzeigersinn
     const ae = ccw ? a0 : a1, hx = p[0] + R0 * Math.cos(ae), hy = p[1] + R0 * Math.sin(ae);
@@ -509,17 +524,18 @@
   const NSV = 'http://www.w3.org/2000/svg';
   function el(p, tag, at, txt) { const e = document.createElementNS(NSV, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
   let diagGeom = null;
-  function drawDiag() {
-    const svg = $('diag'); svg.innerHTML = '';
-    if (!R || R.fatal) { svg.setAttribute('height', 0); diagGeom = null; return; }
+  function drawDiag(svg = $('diag'), Wset, noCut) {
+    const main = svg === $('diag'); svg.innerHTML = '';
+    if (!R || R.fatal) { svg.setAttribute('height', 0); if (main) diagGeom = null; return null; }
     const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    const fg = css('--fg'), mu = css('--muted'), W = Math.max(320, $('diag-box').clientWidth), x0 = 46, x1 = W - 16;
+    const fg = css('--fg'), mu = css('--muted'), W = Wset || Math.max(320, $('diag-box').clientWidth), x0 = 46, x1 = W - 16;
     const X = u => x0 + (x1 - x0) * u / total;
     const used = comps().filter(c => S.ui.all || nonzero(c));
     const colOf = c => (c < 3 ? css('--c2') : css('--c5')), down = S.ui.sign !== 'up';
     const rowH = 122, top = 24, H = top + Math.max(1, used.length) * rowH + 18;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
-    diagGeom = { x0, x1 };
+    svg.setAttribute('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif');
+    if (main) diagGeom = { x0, x1 };
     flat.forEach(({ m, x0: a }, i) => { const xa = X(a), xb = X(a + m.len);
       el(svg, 'line', { x1: xa, y1: top - 6, x2: xa, y2: H - 16, stroke: mu, 'stroke-dasharray': '2 3', 'stroke-width': 1 });
       if (i === flat.length - 1) el(svg, 'line', { x1: xb, y1: top - 6, x2: xb, y2: H - 16, stroke: mu, 'stroke-dasharray': '2 3', 'stroke-width': 1 });
@@ -568,7 +584,8 @@
         el(svg, 'text', { x: tx, y: ty, fill: col, 'font-size': 12, 'font-weight': 600 }, Lb.txt); });
     });
     if (!used.length) el(svg, 'text', { x: W / 2, y: top + 40, fill: mu, 'font-size': 13, 'text-anchor': 'middle' }, 'alle Schnittgrössen sind null');
-    const xc = X(cutAt().X); el(svg, 'line', { x1: xc, y1: top - 4, x2: xc, y2: H - 18, stroke: css('--c4'), 'stroke-width': 2 });
+    if (!noCut) { const xc = X(cutAt().X); el(svg, 'line', { x1: xc, y1: top - 4, x2: xc, y2: H - 18, stroke: css('--c4'), 'stroke-width': 2 }); }
+    return { W, H, x0, x1, top };
   }
   { const svg = $('diag'); let dragging = false;
     const setFrom = e => { if (!diagGeom) return; const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - r.left) * vb.width / r.width;
@@ -594,7 +611,7 @@
     document.querySelectorAll('#sign button').forEach(b => b.classList.toggle('on', b.dataset.s === S.ui.sign));
     $('show-basis').checked = S.ui.basis; $('show-reac').checked = S.ui.reac; $('show-all').checked = S.ui.all; $('preset').value = S.ui.preset || '';
   }
-  const code = () => enc({ m: S.m, ui: { cut: S.ui.cut, part: S.ui.part, sign: S.ui.sign, preset: S.ui.preset, view: S.ui.view } });
+  const code = () => enc({ m: S.m, ui: { cut: S.ui.cut, part: S.ui.part, sign: S.ui.sign, preset: S.ui.preset, view: S.ui.view, play: S.ui.play || undefined } });
   function updateHash() { try { history.replaceState(null, '', location.pathname + location.search + '#m=' + code()); } catch (e) {} }
   const flash = t => { $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { $('msg').textContent = ''; }, 2200); };
   async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) {
@@ -603,9 +620,93 @@
     let url = location.href.split('#')[0] + '#m=' + code();
     try { if (window.parent !== window && window.parent.document.getElementById('tabs')) url = window.parent.location.href.split('#')[0].split('?')[0] + '?schnitt=' + encodeURIComponent('#m=' + code()) + '#schnitt'; } catch (e) {}
     flash(await copyText(url) ? 'Link kopiert' : 'Kopieren ging nicht'); };
-  MW.snap.button($('snap'), () => $('cv'), 'schnittgroessen');
   MW.theme.button($('theme'));
   MW.onTheme(() => { view.redraw(); drawDiag(); });
+
+  // ---------------- Animation im Werkzeug ----------------
+  let playing = 0;
+  function play(on) {
+    cancelAnimationFrame(playing); playing = 0; $('play').textContent = on ? '❚❚ Pause' : '▶ Abspielen'; S.ui.play = !!on; updateHash();
+    if (!on || !R || R.fatal) return;
+    const D = +$('dur-sel').value * 1000; let t0 = performance.now() - S.ui.cut * D;
+    const step = now => { let u = (now - t0) / D; if (u > 1.15) { t0 = now; u = 0; } S.ui.cut = Math.min(1, u); $('cut').value = Math.round(S.ui.cut * 1000); onCut(); playing = requestAnimationFrame(step); };
+    playing = requestAnimationFrame(step);
+  }
+  $('play').onclick = () => play(!playing);
+  $('cut').addEventListener('pointerdown', () => { if (playing) play(false); });
+
+  // ---------------- Export: 3D-Ansicht + Diagramme + Werte in einem Bild ----------------
+  // Feste Anordnung in 1280 × 720 (logisch), höhere Auflösungen sind nur skaliert: links die Ansicht, rechts die Diagramme.
+  const LW = 1280, LH = 720, HEAD = 74;
+  async function exportScene(scaleW) {
+    const k = scaleW / LW, cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const out = document.createElement('canvas'); out.width = Math.round(LW * k); out.height = Math.round(LH * k);
+    // eigene Ansicht in der Grösse des linken Felds, gleiche Kamera wie auf dem Bildschirm
+    const vw = Math.round(LW * 0.54), vh = LH - HEAD, vc = document.createElement('canvas'); vc.width = Math.round(vw * k); vc.height = Math.round(vh * k);
+    const v = MW.View3D(vc, { yaw: 0, pitch: 0, extent: 1 }, draw); v.layout = makeLayout(v);
+    Object.assign(v.cam, view.cam); v.center = [...view.center]; v.extent = view.extent; v.W = vw; v.H = vh;
+    // Diagramme als Bild (ohne Schnittlinie; die kommt in jedem Bild dazu)
+    const dw = LW - vw - 24, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), g = drawDiag(svg, 620, true);
+    svg.setAttribute('width', g.W); svg.setAttribute('height', g.H); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); await img.decode();
+    const ds = Math.min(dw / g.W, (LH - HEAD - 22) / g.H), dx = vw + 12 + (dw - g.W * ds) / 2, dy = HEAD + Math.max(4, (LH - HEAD - 22 - g.H * ds) / 2);
+    const title = (PRESETS.find(p => p.id === S.ui.preset) || {}).name || 'Schnittgrössen im Träger';
+    const font = (w, px) => `${w} ${px}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+    function frame(frac) {
+      const C = MW.colors(), x = out.getContext('2d');
+      x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = cssv('--bg') || '#fff'; x.fillRect(0, 0, LW, LH);
+      const saved = S.ui.cut; S.ui.cut = frac;
+      // der ResizeObserver der Ansicht setzt eine nicht angezeigte Leinwand auf 0 zurück: Grösse jedes Mal neu setzen
+      if (vc.width !== Math.round(vw * k) || vc.height !== Math.round(vh * k)) { vc.width = Math.round(vw * k); vc.height = Math.round(vh * k); }
+      v.W = vw; v.H = vh; v.ctx.setTransform(k, 0, 0, k, 0, 0); v.ctx.clearRect(0, 0, vw, vh); v.C = C; v.layout(); draw(v); CV = view;
+      x.drawImage(vc, 0, HEAD, vw, vh);
+      x.drawImage(img, dx, dy, g.W * ds, g.H * ds);
+      const cut = cutAt(frac), xc = dx + (g.x0 + (g.x1 - g.x0) * frac) * ds;
+      x.strokeStyle = C.c4; x.lineWidth = 2; x.beginPath(); x.moveTo(xc, dy + (g.top - 4) * ds); x.lineTo(xc, dy + (g.H - 18) * ds); x.stroke();
+      // Kopf: Titel, Stelle, Schnittgrössen
+      x.fillStyle = C.fg; x.font = font(600, 20); x.fillText(title, 18, 30);
+      const m = cut.m, vals = comps().filter(c => S.ui.all || nonzero(c)).map(c => cname(c) + ' = ' + B.fmtVal(R, evalLoc(cut.rg, c, cut.t), c >= 3));
+      x.font = font(400, 16); x.fillStyle = C.muted; const pos = `Schnitt bei ${B.pretty(m.v)} = ${approxLen(m.off + cut.t)} (${m.a}–${m.b}):`;
+      x.fillText(pos, 18, 58); const pw = x.measureText(pos).width; x.fillStyle = C.fg; x.font = font(600, 16); x.fillText(vals.join('     '), 18 + pw + 14, 58);
+      x.strokeStyle = C.line; x.lineWidth = 1; x.beginPath(); x.moveTo(0, HEAD - 0.5); x.lineTo(LW, HEAD - 0.5); x.moveTo(vw + 6, HEAD); x.lineTo(vw + 6, LH); x.stroke();
+      x.fillStyle = C.muted; x.font = font(400, 11); x.fillText('Schnittgrössen positiv am positiven Schnittufer (Übungsheft Kap. 8)', 14, LH - 10);
+      S.ui.cut = saved;
+    }
+    return { canvas: out, frame };
+  }
+  const resW = () => +$('res-sel').value;
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  async function stillBlob() { const e = await exportScene(resW()); e.frame(S.ui.cut); return new Promise((r, j) => e.canvas.toBlob(b => (b ? r(b) : j(new Error('kein Bild'))), 'image/png')); }
+  $('img-save').onclick = async () => { if (!R || R.fatal) return flash('erst die Eingabe korrigieren'); try { download(await stillBlob(), 'schnittgroessen-' + resW() + '.png'); flash('Bild gespeichert'); } catch (e) { flash('Bild ging nicht'); } };
+  $('img-copy').onclick = async () => { if (!R || R.fatal) return flash('erst die Eingabe korrigieren');
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': stillBlob() })]); flash('Bild kopiert'); }
+    catch (e) { try { download(await stillBlob(), 'schnittgroessen.png'); flash('Als PNG gespeichert'); } catch (e2) { flash('Bild ging nicht'); } } };
+  // Video: der Schnitt läuft vom Anfang bis zum Ende, mit kurzer Pause davor und danach; Aufnahme in Echtzeit
+  const VTYPES = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  let recording = false;
+  $('vid').onclick = async () => {
+    if (recording || !R || R.fatal) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { $('vid-msg').textContent = 'Dieser Browser kann keine Videos aufnehmen.'; return; }
+    const type = VTYPES.find(t => MediaRecorder.isTypeSupported(t)); if (!type) { $('vid-msg').textContent = 'Kein Videoformat verfügbar.'; return; }
+    recording = true; $('vid').disabled = true; if (playing) play(false);
+    try {
+      const W = resW(), e = await exportScene(W), D = +$('dur-sel').value * 1000, hold = 600;
+      e.frame(0);
+      const stream = e.canvas.captureStream(30), chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: { 1280: 6e6, 1920: 12e6, 2560: 20e6, 3840: 40e6 }[W] || 12e6 });
+      rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      const done = new Promise(r => { rec.onstop = r; });
+      rec.start(250); const t0 = performance.now();
+      await new Promise(res => { const step = now => { const u = Math.min(1, Math.max(0, (now - t0 - hold) / D)); e.frame(u);
+        $('vid-msg').textContent = 'Aufnahme … ' + Math.round(Math.min(1, (now - t0) / (D + 2 * hold)) * 100) + ' %';
+        if (now - t0 < D + 2 * hold) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+      rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
+      const ext = type.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(chunks, { type: type.split(';')[0] });
+      download(blob, `schnittgroessen-${{ 1280: '720p', 1920: '1080p', 2560: '1440p', 3840: '4k' }[W]}.${ext}`);
+      $('vid-msg').textContent = `Video gespeichert (${ext.toUpperCase()}, ${(blob.size / 1e6).toFixed(1)} MB)`;
+    } catch (err) { $('vid-msg').textContent = 'Aufnahme ging nicht: ' + err.message; }
+    recording = false; $('vid').disabled = false; onCut();
+  };
 
   // ---------------- MechSkizze ----------------
   const f3 = x => String(Math.round(x * 1000) / 1000);
@@ -657,7 +758,8 @@
   // ---------------- Start ----------------
   window.addEventListener('hashchange', () => { if (!/^#[mb]=/.test(location.hash)) return; const n = load(); if (JSON.stringify(n.m) !== JSON.stringify(S.m)) { S = n; syncUi(); renderTables(); recompute(); fitView(true); } });
   syncUi(); renderTables(); recompute(); fitView(true);
-  window.__schnitt = { get state() { return S; }, get result() { return R; }, mechText, setCut: v => { S.ui.cut = v; syncUi(); onCut(); }, preset: id => { S = fromPreset(id); syncUi(); renderTables(); recompute(); fitView(true); } };
+  if (S.ui.play) play(true);
+  window.__schnitt = { exportScene, get state() { return S; }, get result() { return R; }, mechText, setCut: v => { S.ui.cut = v; syncUi(); onCut(); }, preset: id => { S = fromPreset(id); syncUi(); renderTables(); recompute(); fitView(true); } };
 }
 </script>
 </body>
