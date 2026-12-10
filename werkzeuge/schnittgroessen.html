@@ -62,6 +62,7 @@
   #preset { max-width: 100%; }
   #cut-title { text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--fg); }
   .copied { color: var(--acc); font-size: 12px; }
+  #gif-out:empty { display: none; } #gif-out { margin-top: 8px; font-size: 13px; } #gif-out img { display: block; max-width: 100%; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -182,7 +183,8 @@
           <button id="gif">GIF erstellen</button><span class="copied" id="gif-msg"></span>
         </div>
         <div class="help" id="gif-est"></div>
-        <div class="help">Bild und Video zeigen die 3D-Ansicht (so wie gedreht), die Diagramme und die Schnittgrössen an der Schnittstelle. Das Video lässt den Schnitt einmal durch den ganzen Träger laufen (MP4, wo der Browser es kann, sonst WebM) und wird in Echtzeit aufgenommen. Das GIF zeigt dieselbe Animation in Endlosschleife (für Notability, Folien usw.; Länge = Dauer, Pause am Anfang und Ende). Die Breite gilt für Bild, Video und GIF, die Höhe ist immer 9/16 davon. Für Notion: Video hochladen, oder die Seite bei laufender Animation mit „Link kopieren“ einbetten (dann läuft sie dort live).</div>
+        <div class="help">Bild und Video zeigen die 3D-Ansicht (so wie gedreht), die Diagramme und die Schnittgrössen an der Schnittstelle. Das Video lässt den Schnitt einmal durch den ganzen Träger laufen (MP4, wo der Browser es kann, sonst WebM) und wird in Echtzeit aufgenommen. Das GIF zeigt dieselbe Animation in Endlosschleife (für Notability, Folien usw.; Länge = Dauer, Pause am Anfang und Ende). Die Breite gilt für Bild, Video und GIF, die Höhe ist immer 9/16 davon. Für Notion: Video hochladen, oder die Seite bei laufender Animation mit „Link kopieren“ einbetten (dann läuft sie dort live). Das fertige GIF erscheint unten: Rechtsklick bzw. langes Tippen darauf zum Kopieren oder Sichern.</div>
+        <div id="gif-out"></div>
       </div>
       <div class="ctl">
         <button id="mech-copy">Als MechSkizze kopieren</button><button id="mech-open">Im Editor öffnen ↗</button><button id="link">Link kopieren</button><button id="theme"></button>
@@ -906,7 +908,7 @@
   };
 
   // GIF: gleiche Bilder wie im Video, aber Bild für Bild berechnet (nicht in Echtzeit) und lokal kodiert
-  let gifBusy = false;
+  let gifBusy = false, gifUrl = null;
   $('gif').onclick = async () => {
     if (gifBusy || recording || !R || R.fatal) return;
     gifBusy = true; $('gif').disabled = true; if (playing) play(false);
@@ -928,8 +930,13 @@
           msg(`GIF … ${Math.round((i + 1) / n * 100)} %, ${(enc.size / 1e6).toFixed(1)} MB bisher, noch ca. ${Math.ceil(left)} s`); await tick(); }
       }
       const blob = new Blob([enc.finish()], { type: 'image/gif' });
-      download(blob, `schnittgroessen-${cw}x${ch}.gif`);
-      msg(`GIF gespeichert (${cw} × ${ch}, ${n} Bilder, ${(blob.size / 1e6).toFixed(1)} MB)`);
+      // wie im Rechenblatt: Link zum Herunterladen und das GIF selbst unten anzeigen (kopieren per Rechtsklick / langes Tippen)
+      const name = `schnittgroessen-${cw}x${ch}.gif`, out = $('gif-out');
+      if (gifUrl) URL.revokeObjectURL(gifUrl); gifUrl = URL.createObjectURL(blob);
+      out.innerHTML = ''; const a = document.createElement('a'); a.href = gifUrl; a.download = name; a.textContent = 'GIF herunterladen';
+      const pic = document.createElement('img'); pic.src = gifUrl; pic.alt = 'Schnittgrössen-Animation (GIF)';
+      out.append(a, document.createTextNode(`  ${n} Bilder, ${cw} × ${ch} px, ${(blob.size / 1e6).toFixed(1)} MB`), pic);
+      msg('GIF fertig, siehe unten. Rechtsklick bzw. langes Tippen aufs Bild zum Kopieren.');
       window.__lastGif = blob;
     } catch (err) { msg('GIF ging nicht: ' + err.message); }
     gifBusy = false; $('gif').disabled = false; onCut();
