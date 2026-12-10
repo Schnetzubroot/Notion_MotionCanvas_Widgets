@@ -37,7 +37,7 @@ Die Seiten werden über GitHub Pages ausgeliefert und in Notion eingebettet. Üb
 | `chemistry-w5/` | Chemistry (151-0909-00L), Woche 5, Brown Kap. 19: ΔG = ΔH − TΔS in Abhängigkeit von T |
 | `chemistry-w6/` | Chemistry (151-0909-00L), Woche 6, Brown Kap. 6: Wasserstoff-Übergänge und Spektrallinien |
 | `chemistry-w7/` | Chemistry (151-0909-00L), Woche 7, Brown Kap. 9: VSEPR-Geometrien in 3D |
-| `werkzeuge/` | Werkzeugkasten `werkzeuge/` (alle Werkzeuge in Tabs: `#2d`, `#3d`, `#vektoren`, `#koordinaten`, `#skizzen`); Vektorrechner, 3D-Plotter (`rechenblatt.html`), 2D-Plotter (`funktionsplotter.html`, Beispiele per `?beispiel=2`) und Koordinaten (`koordinaten-spielplatz.html`) (freie Werkzeuge, Szenario per `?szenario=zp25` wählbar) |
+| `werkzeuge/` | Werkzeugkasten `werkzeuge/` (alle Werkzeuge in Tabs: `#2d`, `#3d`, `#vektoren`, `#koordinaten`, `#schnitt`, `#skizzen`); Vektorrechner, 3D-Plotter (`rechenblatt.html`), 2D-Plotter (`funktionsplotter.html`, Beispiele per `?beispiel=2`) und Koordinaten (`koordinaten-spielplatz.html`) (freie Werkzeuge, Szenario per `?szenario=zp25` wählbar) |
 | `lib/` | gemeinsame Bibliothek (`core.js`, `core.css`) und MechSkizze-Renderer (`mechskizze.js`, läuft auch in Node) |
 | `tools/` | Build-Skripte: `python3 tools/build_kap1.py`, `build_kap2.py`, `build_kap3.py`, `build_kap3_w4.py`, `build_kap3_w5.py`, `build_kap4.py`, `build_kap4_w6.py`, `build_kap5.py`, `build_kap6.py`, `build_kap6_w8.py`, `build_kap7.py`, `build_kap8.py`, `build_kap9.py`, `build_kap10.py`, `build_kap11.py`, `build_skizzen.py`, `build_analysis_w1.py`, `build_analysis_w2.py`, `build_analysis_w3.py`, `build_analysis_w4.py`, `build_analysis_w5.py`, `build_analysis_w6.py`, `build_analysis_w7.py`, `build_analysis_w8.py`, `build_analysis_w9.py`, `build_analysis_w10.py`, `build_analysis_w11.py`, `build_chemistry_w2.py`, `build_chemistry_w5.py`, `build_chemistry_w6_w7.py`, `build_index.py` |
 
@@ -66,6 +66,8 @@ Hell/Dunkel: Knopf „☾ Dunkel“ / „☀ Hell“ unter dem Bild; die Wahl wi
 In Notion einbetten: Blatt bauen, „Link mit diesem Blatt kopieren“ klicken und den Link mit `/embed` einfügen. Der Link enthält Eingabe, Reglerstände, Farben und Ausschnitt.
 
 ## Werkzeugkasten
+
+`werkzeuge/schnittgroessen.html` (Schnittgrössen) berechnet die Beanspruchung in Trägern aus geraden Bereichen, eben (2D, y nach unten wie im Kurs) oder räumlich (3D): Knoten, Bereiche, Lager (Einspannung, Fest-/Loslager, Kugelgelenk, Gelenk innen) und Lasten (Kraft, Moment, Streckenlast konstant/linear/als Formel) eingeben; das Werkzeug liefert Lagerreaktionen, N, Q₂, Q₃, T, M₂, M₃ pro Bereich symbolisch (z. B. `F(L − x)`), Diagramme, Rechenweg am Schnitt und einen MechSkizze-Export. Konvention: positiv am positiven Schnittufer (Übungsheft Kap. 8). Beispiel direkt öffnen: `schnittgroessen.html#b=serie12` (weitere: `ueb89`, `kragarm-q`, `einfeld-F`, `dreieck`, `gerber`, `rahmen`, `buch144`, `raeumlich-q`); die aktuelle Aufgabe steht im Link (`#m=…`). Rechenkern: `lib/beanspruchung.js`, Tests: `node tools/test_beanspruchung.js`.
 
 `werkzeuge/index.html` fasst 2D-Plotter, 3D-Plotter, Vektorrechner, Koordinaten und Skizzen (MechSkizze) in einer Seite mit Tabs zusammen. In Notion genügt ein Embed: `https://schnetzubroot.github.io/Notion_MotionCanvas_Widgets/werkzeuge/`.
 Ein Tab wird beim ersten Öffnen geladen und behält danach seinen Inhalt; der zuletzt benutzte Tab wird gemerkt. `#2d`, `#3d`, `#vektoren`, `#koordinaten`, `#skizzen` öffnen direkt einen Tab (alte Namen wie `#plotter` gehen auch), `?2d=%23r%3D…` reicht einen geteilten Plotter-Link durch.

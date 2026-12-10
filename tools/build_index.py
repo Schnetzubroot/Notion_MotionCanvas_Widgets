@@ -29,6 +29,7 @@ parts = ['<h2>Werkzeuge</h2><p class="sub"><a href="werkzeuge/">Werkzeugkasten</
          '<li><a href="werkzeuge/rechenblatt.html">3D-Plotter</a> (Vektoren, Punkte, Ebenen und Kurven im Raum, wie in GeoGebra)</li>'
          '<li><a href="werkzeuge/funktionsplotter.html">2D-Plotter</a> (Funktionen y = f(x), Parameterkurven, Vektoren und Vektorfelder in der Ebene, wie in GeoGebra)</li>'
          '<li><a href="werkzeuge/koordinaten-spielplatz.html">Koordinaten</a> (Punkte, Koordinatenlinien, Flächen, Bahnkurven)</li>'
+         '<li><a href="werkzeuge/schnittgroessen.html">Schnittgrössen</a> (Beanspruchung N, Q, T, M in Trägern, auch räumlich, mit Streckenlasten, Diagrammen und Rechenweg)</li>'
          '<li><a href="mechskizze/index.html">Skizzen (MechSkizze-Editor)</a> (Skizzen als Text: Freikörperbilder, Lager, Kräfte, Geschwindigkeiten; <a href="mechskizze/index.html#skizzen">alle Skizzen</a>)</li></ul>']
 for key, name in SECTIONS.items():
     kap = 'kap' + key.split('-')[0]
