@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnittgrössen (Mockup)</title>
+<link rel="stylesheet" href="../lib/core.css">
+<style>
+  .wrap.wide { max-width: 1240px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; align-items: baseline; }
+  .card h2 button { text-transform: none; letter-spacing: 0; font-weight: 500; padding: 1px 8px; font-size: 12px; }
+  table.t { border-collapse: collapse; width: 100%; }
+  table.t td, table.t th { padding: 3px 4px; font-size: 13px; text-align: center; }
+  table.t th { color: var(--muted); font-weight: 500; }
+  table.t td.n { font-weight: 700; text-align: left; }
+  input.cmp, select.cmp { width: 100%; min-width: 0; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line);
+    border-radius: 7px; background: var(--bg); color: var(--fg); text-align: center; }
+  .x { color: var(--muted); cursor: pointer; }
+  table.t select.cmp { min-width: 78px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.on { color: var(--acc); border-color: var(--acc); }
+  .help { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: var(--bg); padding: 3px 10px; }
+  .seg button.on { background: var(--c2); color: #fff; }
+  svg { display: block; width: 100%; }
+  .diag { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 4px 6px 2px; margin-top: 8px; }
+  .res { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2px 14px; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  .res .k { color: var(--muted); }
+  .steps { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; font-variant-numeric: tabular-nums; }
+  .steps b { color: var(--fg); font-weight: 600; }
+  .mock { position: fixed; right: 10px; bottom: 10px; background: var(--c4); color: #000; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; opacity: .85; }
+  .bereich { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .bereich td { text-align: left !important; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <h1>Schnittgrössen im Träger (Beanspruchung)</h1>
+  <p class="sub">Träger aus geraden Bereichen eingeben, Lager und Lasten setzen. Das Werkzeug bestimmt die Lagerreaktionen, schneidet an der Stelle des Schiebers und zeichnet N, Q₂, Q₃, T, M₂, M₃ über die ganze Trägerachse. Schnittgrössen positiv am positiven Schnittufer (Übungsheft Kap. 8, Abb. 8.1).</p>
+  <div class="grid2">
+    <!-- ================= Eingabe ================= -->
+    <div>
+      <div class="card">
+        <h2>Aufgabe</h2>
+        <div class="ctl" style="margin:0">
+          <label>Beispiel <select>
+            <option>Serie 12, Schnellübung A1: L-Träger (räumlich)</option>
+            <option>Kragarm mit konstanter Streckenlast q₀</option>
+            <option>Einfeldträger mit Dreieckslast</option>
+            <option>Übungsheft Abb. 8.9: Balken mit Gelenk</option>
+            <option>Mitschrift S. 99: Rahmen A–B–C–D</option>
+            <option>Buch Fig. 14.4: Winkelträger</option>
+          </select></label>
+          <span class="seg"><button>2D</button><button class="on">3D</button></span>
+        </div>
+        <div class="ctl" style="margin:8px 0 0">
+          <label>Parameter</label>
+          <label>L = <input class="cmp" style="width:56px" value="1"></label>
+          <label>F = <input class="cmp" style="width:56px" value="1"></label>
+          <label><input type="checkbox" checked> Ergebnisse symbolisch (in F, L)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Knoten <button>+ Knoten</button></h2>
+        <table class="t">
+          <tr><th></th><th>x</th><th>y</th><th>z</th><th></th></tr>
+          <tr><td class="n">A</td><td><input class="cmp" value="0"></td><td><input class="cmp" value="0"></td><td><input class="cmp" value="0"></td><td class="x">✕</td></tr>
+          <tr><td class="n">B</td><td><input class="cmp" value="L"></td><td><input class="cmp" value="0"></td><td><input class="cmp" value="0"></td><td class="x">✕</td></tr>
+          <tr><td class="n">C</td><td><input class="cmp" value="L"></td><td><input class="cmp" value="0"></td><td><input class="cmp" value="L"></td><td class="x">✕</td></tr>
+        </table>
+        <div class="help">Ausdrücke erlaubt: <code>L</code>, <code>2a</code>, <code>L*cos(30)</code>. Knoten = Trägerenden, Knicke, Lager und Lastangriffspunkte.</div>
+      </div>
+
+      <div class="card">
+        <h2>Bereiche (Trägerachse) <button>+ Bereich</button></h2>
+        <table class="t">
+          <tr><th></th><th>von → bis</th><th>Laufvariable</th><th>e₂ (lokal)</th><th></th></tr>
+          <tr><td class="n">1</td><td>A → B</td><td>x ∈ (0, L)</td><td><select class="cmp"><option>+e_y</option></select></td><td class="x">✕</td></tr>
+          <tr><td class="n">2</td><td>B → C</td><td>z ∈ (0, L)</td><td><select class="cmp"><option>+e_y</option></select></td><td class="x">✕</td></tr>
+        </table>
+        <div class="help">e₁ zeigt entlang der Achse (von → bis), e₃ = e₁ × e₂ (Rechtssystem). Bereich 2: e₁ = e_z, e₂ = e_y, e₃ = −e_x.</div>
+      </div>
+
+      <div class="card">
+        <h2>Lager <button>+ Lager</button></h2>
+        <table class="t">
+          <tr><th></th><th>Art</th><th>Richtung</th><th></th></tr>
+          <tr><td class="n">A</td><td><select class="cmp"><option>Einspannung</option><option>Festlager</option><option>Loslager</option><option>Kugelgelenk</option><option>Gelenk (innen)</option></select></td><td><select class="cmp"><option>–</option></select></td><td class="x">✕</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Lasten <button>+ Last</button></h2>
+        <table class="t">
+          <tr><th></th><th>Art</th><th>Ort</th><th>Wert / Verlauf</th><th>Basis</th><th></th></tr>
+          <tr><td class="n" style="color:var(--c1)">F</td><td><select class="cmp"><option>Kraft</option></select></td><td><input class="cmp" value="C"></td><td><input class="cmp" value="(0, F, 0)"></td><td><select class="cmp"><option>global</option></select></td><td class="x">✕</td></tr>
+          <tr style="opacity:.45"><td class="n" style="color:var(--c3)">q</td><td><select class="cmp"><option>Strecke</option></select></td><td><input class="cmp" value="A–B"></td><td><input class="cmp" value="q₀ · (1 − x/L)"></td><td><select class="cmp"><option>lokal e₂</option></select></td><td class="x">✕</td></tr>
+          <tr style="opacity:.45"><td class="n" style="color:var(--c5)">M</td><td><select class="cmp"><option>Moment</option></select></td><td><input class="cmp" value="B"></td><td><input class="cmp" value="(0, 0, M₀)"></td><td><select class="cmp"><option>global</option></select></td><td class="x">✕</td></tr>
+        </table>
+        <div class="help">Grau: Beispiele für weitere Lasttypen (in dieser Aufgabe aus). Streckenlast: konstant, linear (Trapez/Dreieck) oder als Formel q(x); auch nur auf einem Teil eines Bereichs (von x₁ bis x₂).</div>
+      </div>
+
+      <div class="card">
+        <h2>Lagerreaktionen (Gleichgewicht am Gesamtsystem)</h2>
+        <div class="res">
+          <span><span class="k">A_x</span> = 0</span><span><span class="k">A_y</span> = −F</span><span><span class="k">A_z</span> = 0</span>
+          <span><span class="k">M_Ax</span> = FL</span><span><span class="k">M_Ay</span> = 0</span><span><span class="k">M_Az</span> = −FL</span>
+        </div>
+        <div class="tags"><span class="tag on">statisch bestimmt: 6 Unbekannte, 6 Gleichungen</span><span class="tag">Kontrolle: ΣF = 0 ✓, ΣM_A = 0 ✓</span></div>
+      </div>
+    </div>
+
+    <!-- ================= Ausgabe ================= -->
+    <div>
+      <div class="stage">
+        <svg id="view" viewBox="0 0 640 380" style="height:380px"></svg>
+        <div class="legend"><div><span class="sw" style="background:var(--c1)"></span>äussere Kraft</div><div><span class="sw" style="background:var(--c2)"></span>Kräfte am Schnitt</div><div><span class="sw" style="background:var(--c5)"></span>Momente am Schnitt</div></div>
+        <div class="hint">Ziehen: drehen · Mausrad: zoomen · Schnitt am Träger anklicken oder Schieber benutzen</div>
+      </div>
+      <div class="ctl">
+        <label class="sl" style="flex:1">Schnitt bei <input id="cut" type="range" min="0" max="2" step="0.01" value="0.4" style="flex:1;width:auto"><output id="cutv" style="min-width:150px"></output></label>
+      </div>
+      <div class="ctl" style="margin-top:0">
+        <span class="seg"><button class="on">Teil ′ (A-Seite)</button><button>Teil ″ (C-Seite)</button></span>
+        <label><input type="checkbox" checked> Lokale Basis e₁ e₂ e₃</label>
+        <label><input type="checkbox" checked> Nullgrössen ausblenden</label>
+        <button>Ansicht wie Aufgabe</button>
+      </div>
+
+      <div class="card">
+        <h2><span>Schnittgrössen im Schnitt <span id="cutname"></span></span><button>Rechenweg ▾</button></h2>
+        <div class="res" id="res"></div>
+        <div class="steps" id="steps"></div>
+      </div>
+
+      <div class="diag">
+        <div class="ctl" style="margin:2px 0 0"><label style="font-weight:600;color:var(--fg)">Beanspruchungsdiagramme</label>
+          <span class="seg"><button class="on">positiv nach unten</button><button>positiv nach oben</button></span>
+          <label><input type="checkbox"> alle 6 zeigen</label></div>
+        <svg id="diag" viewBox="0 0 700 400"></svg>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <h2>Verläufe pro Bereich</h2>
+        <table class="t bereich">
+          <tr><th style="text-align:left">Bereich</th><th style="text-align:left">N</th><th style="text-align:left">Q₂</th><th style="text-align:left">T</th><th style="text-align:left">M₃</th></tr>
+          <tr><td>1: A–B, 0 &lt; x &lt; L</td><td>0</td><td>F</td><td>−FL</td><td>F (L − x)</td></tr>
+          <tr><td>2: B–C, 0 &lt; z &lt; L</td><td>0</td><td>F</td><td>0</td><td>F (L − z)</td></tr>
+        </table>
+        <div class="tags"><span class="tag on">Kontrolle M₃′ = −Q₂ ✓</span><span class="tag on">Q₂′ = −q₂ = 0 ✓</span><span class="tag">Extremum |M₃| = FL bei A und B⁺</span></div>
+      </div>
+
+      <div class="ctl">
+        <button>Als MechSkizze kopieren</button><button>In Editor öffnen ↗</button><button>Link teilen</button><button>Als PNG</button><button id="theme"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mock">MOCKUP</div>
+<script src="../lib/core.js"></script>
+<script>
+(() => {
+  MW.theme.button(document.getElementById('theme'));
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (p, tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+  // Projektion wie in der Aufgabenskizze: e_x nach rechts unten, e_y nach unten, e_z nach rechts oben
+  const O = [215, 225], S = 210, EX = [0.86, 0.40], EY = [0, 0.95], EZ = [0.72, -0.62];
+  const P = ([x, y, z]) => [O[0] + S * (x * EX[0] + y * EY[0] + z * EZ[0]), O[1] + S * (x * EX[1] + y * EY[1] + z * EZ[1])];
+  const add = (a, b, k = 1) => a.map((v, i) => v + k * b[i]);
+
+  function arrow(g, a, b, col, w = 2.2, lab, dbl) {
+    const [x1, y1] = a, [x2, y2] = b, ang = Math.atan2(y2 - y1, x2 - x1), h = 10;
+    el(g, 'line', { x1, y1, x2, y2, stroke: col, 'stroke-width': w });
+    const head = (x, y) => el(g, 'path', { d: `M${x},${y} L${x - h * Math.cos(ang - .38)},${y - h * Math.sin(ang - .38)} L${x - h * Math.cos(ang + .38)},${y - h * Math.sin(ang + .38)}Z`, fill: col });
+    head(x2, y2); if (dbl) head(x2 - 8 * Math.cos(ang), y2 - 8 * Math.sin(ang));
+    if (lab) el(g, 'text', { x: x2 + 6 * Math.cos(ang) + 4, y: y2 + 6 * Math.sin(ang) + 4, fill: col, 'font-size': 14, 'font-style': 'italic', 'font-weight': 600 }, lab);
+  }
+
+  // closed-form solution of the example (F = 1, L = 1), local basis per Bereich
+  function cutAt(s) {
+    if (s <= 1) return { b: 1, var: 'x', v: s, P: [s, 0, 0], e1: [1, 0, 0], e2: [0, 1, 0], e3: [0, 0, 1], N: 0, Q2: 1, Q3: 0, T: -1, M2: 0, M3: 1 - s };
+    const z = s - 1; return { b: 2, var: 'z', v: z, P: [1, 0, z], e1: [0, 0, 1], e2: [0, 1, 0], e3: [-1, 0, 0], N: 0, Q2: 1, Q3: 0, T: 0, M2: 0, M3: 1 - z };
+  }
+  const fmt = (v, u) => { if (Math.abs(v) < 1e-9) return '0'; const r = Math.round(v * 100) / 100; const s = (r === 1 ? '' : r === -1 ? '−' : String(r).replace('-', '−') + ' '); return s + u; };
+
+  function drawView(s) {
+    const g = document.getElementById('view'); g.innerHTML = '';
+    const fg = css('--fg'), mu = css('--muted');
+    // basis
+    const b0 = [40, 50]; const bl = 46;
+    [[EX, 'e_x'], [EY, 'e_y'], [EZ, 'e_z']].forEach(([d, n]) => arrow(g, b0, [b0[0] + bl * d[0] / Math.hypot(...d), b0[1] + bl * d[1] / Math.hypot(...d)], mu, 1.5, n));
+    // wall at A (plane x = 0, spanned by y and z)
+    const w = [[0, -0.25, -0.3], [0, 0.45, -0.3], [0, 0.45, 0.35], [0, -0.25, 0.35]].map(P);
+    const pat = el(g, 'pattern', { id: 'h', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }); el(pat, 'line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: mu, 'stroke-width': 1 });
+    el(g, 'path', { d: 'M' + w.map(p => p.join(',')).join(' L') + 'Z', fill: 'url(#h)', stroke: fg, 'stroke-width': 1.2 });
+    const c = cutAt(s);
+    // beam: part ′ (A-side) solid, part ″ faded slightly apart
+    const A = [0, 0, 0], B = [1, 0, 0], C = [1, 0, 1];
+    const gap = 0.05;
+    const pts1 = s <= 1 ? [A, c.P] : [A, B, c.P];
+    const off = c.e1.map(v => v * gap);
+    const pts2 = (s <= 1 ? [c.P, B, C] : [c.P, C]).map(p => add(p, off));
+    el(g, 'polyline', { points: pts1.map(P).map(p => p.join(',')).join(' '), fill: 'none', stroke: fg, 'stroke-width': 5, 'stroke-linejoin': 'round' });
+    el(g, 'polyline', { points: pts2.map(P).map(p => p.join(',')).join(' '), fill: 'none', stroke: fg, 'stroke-width': 5, opacity: .25, 'stroke-linejoin': 'round' });
+    // labels
+    [['A', A, [-30, 44]], ['B', B, [-4, 26]], ['C', C, [10, 18]]].forEach(([n, p, d]) => { const q = P(p); el(g, 'text', { x: q[0] + d[0], y: q[1] + d[1], fill: fg, 'font-size': 15, 'font-style': 'italic' }, n); });
+    // external force F at C (+y)
+    const Cp = P(C); arrow(g, [Cp[0], Cp[1] - 80], [Cp[0], Cp[1] - 4], css('--c1'), 2.4, null); el(g, 'text', { x: Cp[0] + 8, y: Cp[1] - 60, fill: css('--c1'), 'font-size': 15, 'font-style': 'italic', 'font-weight': 700 }, 'F');
+    // cut face (small square) at P on part ′
+    const sq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => P(add(add(c.P, c.e2, 0.06 * a), c.e3, 0.06 * b)));
+    el(g, 'path', { d: 'M' + sq.map(p => p.join(',')).join(' L') + 'Z', fill: css('--fill'), stroke: css('--c2'), 'stroke-width': 1.2 });
+    const Pp = P(c.P), L = 0.32;
+    // local basis
+    [[c.e1, 'e₁'], [c.e2, 'e₂'], [c.e3, 'e₃']].forEach(([e, n], i) => { const q = P(add(c.P, e, 0.16)); el(g, 'line', { x1: Pp[0], y1: Pp[1], x2: q[0], y2: q[1], stroke: mu, 'stroke-width': 1, 'stroke-dasharray': '3 2' }); el(g, 'text', { x: q[0] + 3, y: q[1] - 3, fill: mu, 'font-size': 11 }, n); });
+    // forces / moments on positive cut face of part ′ (outward normal +e1)
+    const F2 = css('--c2'), M5 = css('--c5');
+    if (c.Q2) arrow(g, Pp, P(add(c.P, c.e2, L * Math.sign(c.Q2))), F2, 2.2, 'Q₂');
+    if (c.T) arrow(g, Pp, P(add(c.P, c.e1, 0.42 * Math.sign(c.T))), M5, 2.2, 'T', true);
+    if (Math.abs(c.M3) > 1e-6) arrow(g, Pp, P(add(c.P, c.e3, 0.42 * Math.sign(c.M3))), M5, 2.2, 'M₃', true);
+  }
+
+  function drawDiag(s) {
+    const g = document.getElementById('diag'); g.innerHTML = '';
+    const fg = css('--fg'), mu = css('--muted'), x0 = 70, W = 600;
+    const X = t => x0 + W * t / 2;
+    const rows = [['Q₂', 'F', t => 1, css('--c2')], ['T', 'FL', t => t < 1 ? -1 : 0, css('--c5')], ['M₃', 'FL', t => t < 1 ? 1 - t : 2 - t, css('--c5')]];
+    const Y0 = [42, 200, 290], sc = 34;
+    rows.forEach(([n, u, f, col], i) => {
+      const y0 = Y0[i];
+      el(g, 'text', { x: 10, y: y0 + 5, fill: fg, 'font-size': 15, 'font-style': 'italic', 'font-weight': 600 }, n);
+      el(g, 'text', { x: 10, y: y0 + 22, fill: mu, 'font-size': 11 }, '[' + u + ']');
+      el(g, 'line', { x1: X(0), y1: y0, x2: X(2), y2: y0, stroke: fg, 'stroke-width': 1.2 });
+      // positive nach unten
+      const N = 80, pts = [];
+      pts.push([X(0), y0]);
+      for (let k = 0; k <= N; k++) { const t = k / N * 0.9999; pts.push([X(t), y0 + sc * f(t)]); }
+      for (let k = 0; k <= N; k++) { const t = 1.0001 + k / N * 0.9999; pts.push([X(t), y0 + sc * f(t)]); }
+      pts.push([X(2), y0]);
+      el(g, 'path', { d: 'M' + pts.map(p => p.join(',')).join(' L') + 'Z', fill: col, 'fill-opacity': .15, stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+      // value labels
+      const lab = (t, txt, dy) => el(g, 'text', { x: X(t) + 4, y: y0 + sc * f(t) + dy, fill: col, 'font-size': 12, 'font-weight': 600 }, txt);
+      if (n === 'Q₂') lab(0.62, '+F', 16);
+      if (n === 'T') lab(0.62, '−FL', -8);
+      if (n === 'M₃') { lab(0.02, 'FL', 16); lab(1.02, 'FL', 16); }
+      el(g, 'text', { x: X(2) + 6, y: y0 + 4, fill: mu, 'font-size': 11 }, '');
+    });
+    // section borders and labels
+    [[0, 'A'], [1, 'B'], [2, 'C']].forEach(([t, n]) => { el(g, 'line', { x1: X(t), y1: 18, x2: X(t), y2: 380, stroke: mu, 'stroke-dasharray': '2 3' }); el(g, 'text', { x: X(t) - 4, y: 14, fill: fg, 'font-size': 13, 'font-style': 'italic' }, n); });
+    el(g, 'text', { x: X(0.5), y: 394, fill: mu, 'font-size': 11, 'text-anchor': 'middle' }, 'Bereich 1: x');
+    el(g, 'text', { x: X(1.5), y: 394, fill: mu, 'font-size': 11, 'text-anchor': 'middle' }, 'Bereich 2: z');
+    // cut marker
+    el(g, 'line', { x1: X(s), y1: 18, x2: X(s), y2: 380, stroke: css('--c4'), 'stroke-width': 2 });
+    el(g, 'text', { x: 560, y: 14, fill: mu, 'font-size': 11, 'text-anchor': 'end' }, 'N, Q₃, M₂ ≡ 0 (ausgeblendet)');
+  }
+
+  function update() {
+    const s = +document.getElementById('cut').value, c = cutAt(s);
+    const where = c.b === 1 ? `Bereich 1 (A–B), x = ${c.v.toFixed(2)} L` : `Bereich 2 (B–C), z = ${c.v.toFixed(2)} L`;
+    document.getElementById('cutv').textContent = where;
+    document.getElementById('cutname').textContent = c.b === 1 ? `x = ${c.v.toFixed(2)} L` : `z = ${c.v.toFixed(2)} L`;
+    const r = [['N', c.N, 'F'], ['Q₂', c.Q2, 'F'], ['Q₃', c.Q3, 'F'], ['T', c.T, 'FL'], ['M₂', c.M2, 'FL'], ['M₃', c.M3, 'FL']];
+    document.getElementById('res').innerHTML = r.map(([k, v, u]) => `<span><span class="k">${k}</span> = ${fmt(v, u)}</span>`).join('');
+    const st = c.b === 1
+      ? `<b>Teil ″ (Schnitt bis C) im Gleichgewicht:</b> −R + F = 0 ⇒ R = F e_y = F e₂<br>Momente um den Schnittpunkt P = (x, 0, 0): −M_P + PC × F = 0, PC = (L − x, 0, L)<br>M_P = (L − x, 0, L) × (0, F, 0) = (−FL, 0, F(L − x)) ⇒ <b>T = −FL, M₃ = F(L − x)</b>`
+      : `<b>Teil ″ (Schnitt bis C) im Gleichgewicht:</b> R = F e_y = F e₂<br>P = (L, 0, z), PC = (0, 0, L − z): M_P = PC × F = (−F(L − z), 0, 0)<br>e₃ = e₁ × e₂ = e_z × e_y = −e_x ⇒ <b>M₃ = F(L − z), T = 0</b>`;
+    document.getElementById('steps').innerHTML = st;
+    drawView(s); drawDiag(s);
+  }
+  document.getElementById('cut').addEventListener('input', update);
+  update();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+})();
+</script>
+</body>
+</html>
