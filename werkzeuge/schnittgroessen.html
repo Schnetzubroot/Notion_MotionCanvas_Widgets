@@ -36,6 +36,13 @@
   .res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 14px; font-variant-numeric: tabular-nums; font-size: 13.5px; }
   @media (max-width: 600px) { .res { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .res .k { color: var(--muted); }
+  .res [data-f] { cursor: pointer; border-radius: 5px; padding: 0 3px; margin: 0 -3px; }
+  .res [data-f]:hover { background: var(--fill, rgba(127,127,127,.12)); }
+  .res [data-f].foc { background: color-mix(in srgb, var(--c4) 22%, transparent); outline: 1px solid var(--c4); }
+  .layers .k { color: var(--muted); font-size: 13px; }
+  .layers button[data-l] { border-left: 4px solid var(--lc); }
+  .layers button[data-l].off { opacity: .45; text-decoration: line-through; border-left-color: transparent; }
+  .focus-chip { font-size: 13px; cursor: pointer; border: 1px solid var(--c4); border-radius: 999px; padding: 2px 9px; }
   .steps { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .steps b { color: var(--fg); font-weight: 600; }
   .diag { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 4px 8px 4px; margin-top: 2px; }
@@ -120,9 +127,11 @@
       </div>
       <div class="ctl" style="margin-top:0">
         <span class="seg" id="part"><button data-p="a">Teil ′ (Anfang)</button><button data-p="b">Teil ″ (Ende)</button></span>
-        <label><input type="checkbox" id="show-basis" checked> lokale Basis</label>
-        <label><input type="checkbox" id="show-reac" checked> Lagerreaktionen</label>
         <button id="reset">Ansicht zurücksetzen</button>
+      </div>
+      <div class="ctl layers" style="margin-top:0" id="layers"><span class="k">Anzeigen:</span>
+        <button data-l="load" style="--lc:var(--c1)">Lasten</button><button data-l="reac" style="--lc:var(--c3)">Lagerreaktionen</button><button data-l="cutF" style="--lc:var(--c2)">Kräfte am Schnitt</button><button data-l="cutM" style="--lc:var(--c5)">Momente am Schnitt</button><button data-l="basis" style="--lc:var(--muted)">lokale Basis</button>
+        <span class="focus-chip" id="focus-chip" hidden></span>
       </div>
 
       <div class="card">
@@ -356,58 +365,134 @@
   const scr = d => [dot(d, CV.r), -dot(d, CV.u)];
   const sdir = d => { const s = scr(d), n = Math.hypot(s[0], s[1]); return n < 0.08 * Math.hypot(...d) ? null : [s[0] / n, s[1] / n]; };
   const sumVec = vals => vals.reduce((a, b) => add(a, b), [0, 0, 0]);
+  // ---- Ebenen, Fokus und Beschriftungen ----
+  // Ebenen: load (Lasten), reac (Lagerreaktionen), cutF (Kräfte am Schnitt), cutM (Momente am Schnitt), basis.
+  // Fokus: S.ui.focus = Schlüssel einer Grösse ('c:3' = Schnittgrösse T, 'r:A_y' = Lagerreaktion, 'l:2' = Last); alles andere wird blass.
+  const layerOn = l => (l === 'reac' ? S.ui.reac : l === 'basis' ? S.ui.basis : !(S.ui.hide || {})[l]);
+  let SC = null;     // Szene der laufenden Zeichnung: Beschriftungen, Hindernisse (Strecken), belegte Richtungen pro Punkt
+  function itemAlpha(base, key) { const f = S.ui.focus; if (!f || !SC.focusExists) return base; return f === key ? 1 : Math.min(base, 0.13); }
+  function setA(a) { SC.st.ctx.globalAlpha = a; }
+  function segObs(p, q, w) { SC.segs.push([p, q, (w || 2) / 2 + 2]); }
+  function arrowS(p, q, col, w, head) { SC.st.sArrow(p, q, col, w, head); segObs(p, q, w); }
+  function lineS(p, q, col, w, dash) { SC.st.sLine(p, q, col, w, dash); segObs(p, q, w); }
+  // Beschriftung vormerken; platziert wird am Ende (placeLabels), damit nichts übereinander liegt
+  function label(anchor, text, col, dx, dy, size, o = {}) { if (!text) return; SC.labels.push({ ax: anchor[0], ay: anchor[1], text, col, dx, dy, size: size || 14, bold: o.bold !== false, prio: o.prio || 0, alpha: SC.st.ctx.globalAlpha, key: o.key || null }); }
+  // freie Strahlen an einem Punkt (Kraftschäfte), damit ein Moment auf derselben Achse nicht auf dem Kraftpfeil liegt
+  function ray(p, d, len) { SC.rays.push({ p, d, len }); }
+  function rayLen(p, d) { let L = 0; for (const r of SC.rays) if (Math.hypot(r.p[0] - p[0], r.p[1] - p[1]) < 4 && r.d[0] * d[0] + r.d[1] * d[1] > 0.93) L = Math.max(L, r.len); return L; }
+
+  function placeLabels(st) {
+    const ctx = st.ctx, placed = [], boxes = [];
+    const font = (l) => `${l.bold ? '600 ' : ''}${l.size}px ${getComputedStyle(document.body).fontFamily}`;
+    const hitSeg = (b, s) => { const [p, q, r] = s; for (let i = 0; i <= 16; i++) { const x = p[0] + (q[0] - p[0]) * i / 16, y = p[1] + (q[1] - p[1]) * i / 16;
+      if (x > b.x0 - r && x < b.x1 + r && y > b.y0 - r && y < b.y1 + r) return true; } return false; };
+    const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    // Legende und Hinweiszeile liegen über der Leinwand: dort keine Beschriftungen
+    if (st === view) { const cr = st.canvas ? st.canvas.getBoundingClientRect() : $('cv').getBoundingClientRect();
+      for (const el of [document.querySelector('.stage .legend'), $('hint')]) { if (!el || !el.offsetParent) continue; const r = el.getBoundingClientRect(); if (!r.width) continue;
+        boxes.push({ x0: r.left - cr.left - 3, y0: r.top - cr.top - 3, x1: r.right - cr.left + 3, y1: r.bottom - cr.top + 3 }); } }
+    const L = SC.labels.filter(l => l.alpha > 0.01).sort((a, b) => (b.alpha >= 0.5) - (a.alpha >= 0.5) || b.prio - a.prio);
+    for (const l of L) {
+      ctx.save(); ctx.font = font(l); const w = ctx.measureText(l.text).width; ctx.restore();
+      const h = l.size, box = (x, y) => ({ x0: x - 1, y0: y - 0.82 * h, x1: x + w + 1, y1: y + 0.22 * h });
+      const cand = [[l.ax + l.dx, l.ay + l.dy, 0]];
+      // Ring um den Ankerpunkt: Mitte der Beschriftung in 12 Richtungen, wachsender Abstand
+      for (const r of [16, 24, 34, 46, 60]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, cx = l.ax + Math.cos(a) * (r + w / 2 * Math.abs(Math.cos(a))), cy = l.ay + Math.sin(a) * (r + h / 2 * Math.abs(Math.sin(a)));
+        cand.push([cx - w / 2, cy + 0.3 * h, Math.hypot(cx - w / 2 - (l.ax + l.dx), cy + 0.3 * h - (l.ay + l.dy))]); }
+      let best = null, bs = Infinity;
+      for (const [x, y, dist] of cand) {
+        const b = box(x, y); let s = dist * 0.6;
+        if (b.x0 < 2 || b.y0 < 2 || b.x1 > st.W - 2 || b.y1 > st.H - 2) s += 400;
+        for (const o of boxes) s += over(b, o) * 6;
+        for (const sg of SC.segs) if (hitSeg(b, sg)) s += 160;
+        if (s < bs) { bs = s; best = [x, y, dist]; if (s === 0) break; }
+      }
+      const b = box(best[0], best[1]); boxes.push(b); placed.push({ l, x: best[0], y: best[1], w, b });
+    }
+    for (const p of placed) {
+      const l = p.l; ctx.save(); ctx.globalAlpha = l.alpha;
+      // Führungslinie, wenn die Beschriftung weit vom Anker weg musste
+      const cx = Math.max(p.b.x0, Math.min(l.ax, p.b.x1)), cy = Math.max(p.b.y0, Math.min(l.ay, p.b.y1));
+      if (Math.hypot(p.x - (l.ax + l.dx), p.y - (l.ay + l.dy)) > 14 && Math.hypot(cx - l.ax, cy - l.ay) > 10) st.sLine([l.ax, l.ay], [cx, cy], l.col, 0.8, [2, 2]);
+      // heller Hintergrund, damit Linien darunter die Schrift nicht stören
+      ctx.fillStyle = st.C.bg; ctx.globalAlpha = l.alpha * 0.75; ctx.fillRect(p.b.x0, p.b.y0, p.b.x1 - p.b.x0, p.b.y1 - p.b.y0); ctx.globalAlpha = l.alpha;
+      st.sText([p.x, p.y], l.text, l.col, 0, 0, l.size, l.bold); ctx.restore();
+    }
+    st.hits = placed.filter(p => p.l.key && p.l.alpha > 0.2).map(p => ({ key: p.l.key, b: p.b }));
+  }
+
   function draw(st) {
     CV = st; const C = st.C, ctx = st.ctx; if (!R || !R.members.length) return;
-    $('hint').textContent = S.m.mode === '2d' ? 'Shift-Ziehen: verschieben · Mausrad: zoomen · Diagramm ziehen: Schnitt' : 'Ziehen: drehen · Shift-Ziehen: verschieben · Mausrad: zoomen';
+    $('hint').textContent = S.m.mode === '2d' ? 'Shift-Ziehen: verschieben · Mausrad: zoomen · Antippen: Grösse hervorheben' : 'Ziehen: drehen · Shift-Ziehen: verschieben · Mausrad: zoomen · Beschriftung antippen: hervorheben';
     const T = p => st.toS(p);
     const ok = !R.fatal, cut = ok ? cutAt() : null, showB = S.ui.part === 'b';
-    const alphaOf = inB => (!cut ? 1 : (inB === showB ? 1 : 0.22));
+    const alphaOf = inB => (!cut ? 1 : (inB === showB ? 1 : 0.15));
     const inB = n => !!cut && cut.m.down.has(n);
+    SC = { st, labels: [], segs: [], rays: [], focusExists: false };
+    // Fokus nur, wenn die Grösse gerade sichtbar ist
+    { const f = S.ui.focus || ''; SC.focusExists = !!f && (f.startsWith('c:') ? !!cut : f.startsWith('r:') ? R.reactions.some(u => 'r:' + u.name === f) : (f.startsWith('l:') || f.startsWith('q:'))); }
     // Basis unten links
     { const o = [34, 40]; [[[1, 0, 0], 'x'], [[0, 1, 0], 'y'], [[0, 0, 1], 'z']].forEach(([e, n]) => { if (R.dim === 2 && n === 'z') return; const d = sdir(e); if (!d) return;
-      const q = [o[0] + 26 * d[0], o[1] + 26 * d[1]]; st.sArrow(o, q, C.muted, 1.3, 7); st.sText(q, 'e' + n, C.muted, d[0] >= 0 ? 3 : -18, d[1] > 0.3 ? 12 : -3, 12, false); });
+      const q = [o[0] + 26 * d[0], o[1] + 26 * d[1]]; st.sArrow(o, q, C.muted, 1.3, 7); st.sText(q, 'e' + n, C.muted, d[0] >= 0 ? 3 : -18, d[1] > 0.3 ? 12 : -3, 12, false); segObs(o, [o[0] + 50 * d[0], o[1] + 50 * d[1]], 16); });
       if (R.dim === 2) st.sText(o, '⊗ ez', C.muted, -24, -12, 11, false); }
     if (!R.members[0].A.every(isFinite)) return;
+    const dim = SC.focusExists ? 0.13 : 1;
     // Träger
     const gap = 5 / st.S;
-    const beam = (a, b, alpha) => { ctx.save(); ctx.globalAlpha = alpha; st.sLine(T(a), T(b), C.fg, 5); ctx.restore(); };
+    const beam = (a, b, alpha) => { ctx.save(); ctx.globalAlpha = alpha * (SC.focusExists ? 0.45 : 1); lineS(T(a), T(b), C.fg, 5); ctx.restore(); };
     for (const m of R.members) {
       if (cut && m === cut.m) { beam(m.A, m.pos(Math.max(0, cut.t - gap)), alphaOf(false)); beam(m.pos(Math.min(m.len, cut.t + gap)), m.B, alphaOf(true)); }
       else beam(m.A, m.B, alphaOf(!!cut && cut.m.downMembers.has(m)));
     }
-    for (const s of S.m.supports) { const n = R.nodes[(s.node || '').trim()]; if (!n || !n.members.length) continue; ctx.save(); ctx.globalAlpha = alphaOf(inB(n.name)); drawSupport(st, n, s); ctx.restore(); }
-    for (const n of R.nodeList) if (n.members.length) { const d = labelDir(n); st.sText(T(n.p), n.name, C.fg, d[0] * 16 - 5, d[1] * 16 + 5, 15, false); }
-    for (const pl of R.pointLoads || []) { ctx.save(); ctx.globalAlpha = alphaOf(pl.node ? inB(pl.node) : (cut && pl.mem === cut.m ? pl.t > cut.t : !!cut && cut.m.downMembers.has(pl.mem)));
-      drawPoint(st, pl.r, sumVec(pl.vals), pl.type, C.c1, B.pretty(pl.label)); ctx.restore(); }
-    for (const ll of R.lineLoads || []) { ctx.save(); ctx.globalAlpha = alphaOf(!!cut && (ll.mem === cut.m ? ll.t2 > cut.t : cut.m.downMembers.has(ll.mem))); drawLine(st, ll); ctx.restore(); }
-    if (ok && S.ui.reac) for (const u of R.reactions) { const v = sumv(u.vals); if (Math.abs(v) < 1e-10) continue; ctx.save(); ctx.globalAlpha = alphaOf(inB(u.node)); drawPoint(st, u.r, mul(u.d, v), u.kind, C.c3, B.pretty(u.name)); ctx.restore(); }
-    if (!cut) return;
-    // Schnitt mit Schnittfläche, lokaler Basis und Schnittgrössen
-    const m = cut.m, Pc = m.pos(cut.t), E = m.basis(), sg = showB ? -1 : 1, ps = T(Pc);
-    const k = 11 / st.S, face = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => T(add(add(Pc, mul(E[1], a * k)), mul(E[2], b * k))));
-    if (R.dim === 3) st.sPoly(face, C.c2, 1.2, null, true, C.fill); else { const d = sdir(E[1]); st.sLine([ps[0] - 13 * d[0], ps[1] - 13 * d[1]], [ps[0] + 13 * d[0], ps[1] + 13 * d[1]], C.c2, 2); }
-    if (S.ui.basis) E.forEach((e, i) => { if (R.dim === 2 && i === 2) return; const d = sdir(e); if (!d) return; const q = [ps[0] + 30 * d[0], ps[1] + 30 * d[1]];
-      st.sLine(ps, q, C.muted, 1, [3, 2]); st.sText(q, 'e' + '₁₂₃'[i], C.muted, 2, -2, 11, false); });
-    const vals = [0, 1, 2, 3, 4, 5].map(c => sumv(evalLoc(cut.rg, c, cut.t)));
-    comps().forEach(c => { const v = vals[c]; if (Math.abs(v) < 1e-10) return; const e = mul(E[c % 3], Math.sign(v) * sg);
-      if (c < 3) { const d = sdir(e); if (!d) { st.sDot(ps, C.c2, 4); return; } const q = [ps[0] + 52 * d[0], ps[1] + 52 * d[1]]; st.sArrow(ps, q, C.c2, 2.4); st.sText(q, cname(c), C.c2, d[0] >= 0 ? 4 : -22, d[1] > 0 ? 14 : -4, 14); }
-      else drawMoment(st, ps, e, C.c5, cname(c), 50); });
+    for (const s of S.m.supports) { const n = R.nodes[(s.node || '').trim()]; if (!n || !n.members.length) continue; ctx.save(); ctx.globalAlpha = alphaOf(inB(n.name)) * (SC.focusExists ? 0.45 : 1); drawSupport(st, n, s); ctx.restore(); }
+    for (const n of R.nodeList) if (n.members.length) { const d = labelDir(n); ctx.save(); setA(SC.focusExists ? 0.5 : 1); label(T(n.p), n.name, C.fg, d[0] * 16 - 5, d[1] * 16 + 5, 15, { bold: false, prio: 1 }); ctx.restore(); }
+    // Kräfte zuerst, dann Momente (die Momente weichen belegten Kraftachsen aus)
+    const byKind = (a, b) => (a === 'M') - (b === 'M');
+    if (layerOn('load')) {
+      const pls = (R.pointLoads || []).map((pl, i) => ({ pl, i })).sort((a, b) => byKind(a.pl.type, b.pl.type));
+      for (const { pl, i } of pls) { const key = 'l:' + i; ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(pl.node ? inB(pl.node) : (cut && pl.mem === cut.m ? pl.t > cut.t : !!cut && cut.m.downMembers.has(pl.mem))), key);
+        drawPoint(st, pl.r, sumVec(pl.vals), pl.type, C.c1, B.pretty(pl.label), key, 2); ctx.restore(); }
+      (R.lineLoads || []).forEach((ll, i) => { const key = 'q:' + i; ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(!!cut && (ll.mem === cut.m ? ll.t2 > cut.t : cut.m.downMembers.has(ll.mem))), key); drawLine(st, ll, key); ctx.restore(); });
+    }
+    if (ok && layerOn('reac')) for (const u of [...R.reactions].sort((a, b) => byKind(a.kind, b.kind))) { const v = sumv(u.vals); if (Math.abs(v) < 1e-10) continue; const key = 'r:' + u.name;
+      ctx.save(); ctx.globalAlpha = itemAlpha(alphaOf(inB(u.node)), key); drawPoint(st, u.r, mul(u.d, v), u.kind, C.c3, B.pretty(u.name), key, 3); ctx.restore(); }
+    if (cut) {
+      // Schnitt mit Schnittfläche, lokaler Basis und Schnittgrössen
+      const m = cut.m, Pc = m.pos(cut.t), E = m.basis(), sg = showB ? -1 : 1, ps = T(Pc);
+      const k = 11 / st.S, face = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => T(add(add(Pc, mul(E[1], a * k)), mul(E[2], b * k))));
+      ctx.save(); setA(SC.focusExists ? 0.45 : 1);
+      if (R.dim === 3) st.sPoly(face, C.c2, 1.2, null, true, C.fill); else { const d = sdir(E[1]); st.sLine([ps[0] - 13 * d[0], ps[1] - 13 * d[1]], [ps[0] + 13 * d[0], ps[1] + 13 * d[1]], C.c2, 2); }
+      ctx.restore();
+      if (layerOn('basis')) E.forEach((e, i) => { if (R.dim === 2 && i === 2) return; const d = sdir(e); if (!d) return; const q = [ps[0] + 30 * d[0], ps[1] + 30 * d[1]];
+        ctx.save(); setA(SC.focusExists ? 0.35 : 1); st.sLine(ps, q, C.muted, 1, [3, 2]); label(q, 'e' + '₁₂₃'[i], C.muted, 2, -2, 11, { bold: false, prio: 0 }); ctx.restore(); });
+      const vals = [0, 1, 2, 3, 4, 5].map(c => sumv(evalLoc(cut.rg, c, cut.t)));
+      const cs = comps().filter(c => Math.abs(vals[c]) >= 1e-10 && layerOn(c < 3 ? 'cutF' : 'cutM'));
+      for (const c of cs) { const e = mul(E[c % 3], Math.sign(vals[c]) * sg), key = 'c:' + c; ctx.save(); setA(itemAlpha(1, key));
+        if (c < 3) { const d = sdir(e); if (!d) { st.sDot(ps, C.c2, 4); label(ps, cname(c) + ' ⊙', C.c2, 6, -6, 14, { prio: 5, key }); }
+          else { const q = [ps[0] + 52 * d[0], ps[1] + 52 * d[1]]; arrowS(ps, q, C.c2, 2.4); ray(ps, d, 52); label(q, cname(c), C.c2, d[0] >= 0 ? 4 : -22, d[1] > 0 ? 14 : -4, 14, { prio: 5, key }); } }
+        else drawMoment(st, ps, e, C.c5, cname(c), 50, key, 5);
+        ctx.restore(); }
+    }
+    placeLabels(st);
   }
   function labelDir(n) {
     let d = [0, 0]; for (const m of n.members) { const o = m.a === n.name ? m.e1 : mul(m.e1, -1); const s = sdir(o); if (s) d = add(d, s); }
     const l = Math.hypot(d[0], d[1]); return l < 1e-6 ? [-0.7, 0.7] : [-d[0] / l, -d[1] / l];
   }
-  function drawPoint(st, r, v, type, col, label) {
+  function drawPoint(st, r, v, type, col, lab, key, prio) {
     const p = st.toS(r);
-    if (type === 'F') { const d = sdir(v); if (!d) { st.sDot(p, col, 5, true); st.sText(p, label, col, 8, -8, 14); return; }
-      const tail = [p[0] - 58 * d[0], p[1] - 58 * d[1]]; st.sArrow(tail, [p[0] - 3 * d[0], p[1] - 3 * d[1]], col, 2.4);
-      st.sText(tail, label, col, d[0] > 0.3 ? -16 : 6, d[1] > 0.3 ? -4 : 14, 14); }
-    else drawMoment(st, p, v, col, label, 46);
+    if (type === 'F') { const d = sdir(v); if (!d) { st.sDot(p, col, 5, true); label(p, lab, col, 8, -8, 14, { key, prio }); return; }
+      const tail = [p[0] - 58 * d[0], p[1] - 58 * d[1]]; arrowS(tail, [p[0] - 3 * d[0], p[1] - 3 * d[1]], col, 2.4); ray(p, [-d[0], -d[1]], 58);
+      label(tail, lab, col, d[0] > 0.3 ? -16 : 6, d[1] > 0.3 ? -4 : 14, 14, { key, prio }); }
+    else drawMoment(st, p, v, col, lab, 46, key, prio);
   }
-  function drawMoment(st, p, v, col, label, len) {
+  // Moment als Doppelpfeil; liegt auf derselben Bildschirmachse schon ein Kraftpfeil, beginnt er an dessen Ende (gestrichelte Verlängerung)
+  function drawMoment(st, p, v, col, lab, len, key, prio) {
     const d = sdir(v), ctx = st.ctx;
-    if (d) { const q = [p[0] + len * d[0], p[1] + len * d[1]]; st.sArrow(p, q, col, 2.2); st.sArrow(p, [q[0] - 9 * d[0], q[1] - 9 * d[1]], col, 2.2);
-      st.sText(q, label, col, d[0] >= 0 ? 4 : -24, d[1] > 0 ? 14 : -4, 14); return; }
+    if (d) { const s0 = rayLen(p, d), a = s0 ? [p[0] + (s0 + 8) * d[0], p[1] + (s0 + 8) * d[1]] : p, q = [a[0] + (s0 ? 40 : len) * d[0], a[1] + (s0 ? 40 : len) * d[1]];
+      if (s0) st.sLine(p, a, col, 1.2, [3, 3]);
+      arrowS(a, q, col, 2.2); st.sArrow(a, [q[0] - 9 * d[0], q[1] - 9 * d[1]], col, 2.2); ray(p, d, Math.hypot(q[0] - p[0], q[1] - p[1]));
+      label(q, lab, col, d[0] >= 0 ? 4 : -24, d[1] > 0 ? 14 : -4, 14, { key, prio }); return; }
     // Momentvektor zeigt zum Betrachter (r × u) oder weg: Drehpfeil, Rechtsschraube
     const ccw = dot(v, cross(CV.r, CV.u)) > 0, R0 = 17, a0 = -0.15 * Math.PI, a1 = 1.15 * Math.PI;
     ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(p[0], p[1], R0, a0, a1, false); ctx.stroke();
@@ -416,7 +501,8 @@
     const tx = (ccw ? 1 : -1) * -Math.sin(ae), ty = (ccw ? 1 : -1) * Math.cos(ae);   // Pfeilrichtung (tangential)
     const tip = [hx - tx * 1, hy - ty * 1];
     ctx.beginPath(); ctx.moveTo(tip[0] - tx * 9 + ty * 5, tip[1] - ty * 9 - tx * 5); ctx.lineTo(tip[0] - tx * 9 - ty * 5, tip[1] - ty * 9 + tx * 5); ctx.lineTo(tip[0] + tx * 2, tip[1] + ty * 2); ctx.closePath(); ctx.fill(); ctx.restore();
-    st.sText(p, label, col, R0 + 4, -R0 + 2, 14);
+    for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * i / 6, b = a0 + (a1 - a0) * (i + 1) / 6; segObs([p[0] + R0 * Math.cos(a), p[1] + R0 * Math.sin(a)], [p[0] + R0 * Math.cos(b), p[1] + R0 * Math.sin(b)], 2.2); }
+    label(p, lab, col, R0 + 4, -R0 + 2, 14, { key, prio });
   }
   function drawSupport(st, n, s) {
     const C = st.C, ctx = st.ctx, p = st.toS(n.p), m = n.members[0], o = m.a === n.name ? m.e1 : mul(m.e1, -1);
@@ -442,27 +528,27 @@
     for (let i = 0; i <= 5; i++) { const q = [g1[0] + (g2[0] - g1[0]) * i / 5, g1[1] + (g2[1] - g1[1]) * i / 5]; st.sLine(q, [q[0] + 6 * d[0] - 4 * nx, q[1] + 6 * d[1] - 4 * ny], C.muted, 1); }
     st.sDot(p, C.fg, s.type === 'kugel' ? 5 : 3.5, true);
   }
-  function drawLine(st, ll) {
+  function drawLine(st, ll, key) {
     const C = st.C, m = ll.mem, d = sdir(ll.u); if (!d) return;
     const q = t => ll.qs.reduce((a, p) => a + P.ev(p, t), 0);
     let qmax = 0; for (let i = 0; i <= 40; i++) qmax = Math.max(qmax, Math.abs(q(ll.t1 + (ll.t2 - ll.t1) * i / 40))); if (qmax < 1e-12) return;
     const env = [];
     for (let i = 0; i <= 40; i++) { const t = ll.t1 + (ll.t2 - ll.t1) * i / 40, p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; env.push([p[0] - d[0] * L, p[1] - d[1] * L]); }
     st.sPoly([st.toS(m.pos(ll.t1)), ...env, st.toS(m.pos(ll.t2))], C.c1, 1.3);
+    for (let i = 0; i < env.length - 1; i += 4) segObs(env[i], env[Math.min(env.length - 1, i + 4)], 1.3);
     const n = Math.max(4, Math.round(Math.hypot(...scr(mul(m.e1, ll.t2 - ll.t1))) * st.S / 26));
     for (let i = 0; i <= n; i++) { const t = ll.t1 + (ll.t2 - ll.t1) * i / n, p = st.toS(m.pos(t)), L = 34 * q(t) / qmax; if (Math.abs(L) < 5) continue;
-      st.sArrow([p[0] - d[0] * L, p[1] - d[1] * L], [p[0] - d[0] * 2 * Math.sign(L), p[1] - d[1] * 2 * Math.sign(L)], C.c1, 1.3, 7); }
-    let top = env[0]; env.forEach(e => { if (Math.hypot(e[0] - st.toS(m.pos(ll.t1))[0], e[1] - st.toS(m.pos(ll.t1))[1]) > 0) {} });
-    const mid = env[Math.round(env.length * 0.5)]; top = mid; st.sText(top, B.pretty(ll.label), C.c1, 6, d[1] > 0 ? -6 : 14, 14);
+      arrowS([p[0] - d[0] * L, p[1] - d[1] * L], [p[0] - d[0] * 2 * Math.sign(L), p[1] - d[1] * 2 * Math.sign(L)], C.c1, 1.3, 7); }
+    const mid = env[Math.round((env.length - 1) * 0.5)]; label(mid, B.pretty(ll.label), C.c1, 6, d[1] > 0 ? -6 : 14, 14, { key, prio: 2 });
   }
 
   // ---------------- Ergebnisse als Text ----------------
-  function showAll() { view.redraw(); drawDiag(); showCut(); showReactions(); showRanges(); }
+  function showAll() { view.redraw(); drawDiag(); showCut(); showReactions(); showRanges(); syncLayers(); }
   const rangeTxt = (m, rg) => B.fmtLen(R, m.off + rg.t0) + ' < ' + B.pretty(m.v) + ' < ' + B.fmtLen(R, m.off + rg.t1);
   function showReactions() {
     const box = $('reac'), tags = $('reac-tags');
     if (!R.status || R.status.kind === 'unbestimmt' || R.status.kind === 'beweglich') { box.innerHTML = '<span class="k">–</span>'; }
-    else box.innerHTML = R.reactions.length ? R.reactions.map(u => `<span><span class="k">${esc(B.pretty(u.name))}</span> = ${esc(B.fmtVal(R, u.vals, u.kind === 'M'))}</span>`).join('') : '<span class="k">keine Lager</span>';
+    else box.innerHTML = R.reactions.length ? R.reactions.map(u => `<span data-f="r:${esc(u.name)}"><span class="k">${esc(B.pretty(u.name))}</span> = ${esc(B.fmtVal(R, u.vals, u.kind === 'M'))}</span>`).join('') : '<span class="k">keine Lager</span>';
     const st = R.status, t = [];
     if (st) {
       if (st.kind === 'bestimmt') t.push(`<span class="tag on">statisch bestimmt: ${st.unknowns} Unbekannte, ${st.equations} Gleichungen</span>`);
@@ -480,7 +566,7 @@
     const cut = cutAt(), m = cut.m, rg = cut.rg, xd = approxLen(m.off + cut.t);
     $('cutv').textContent = `${m.a}–${m.b}: ${B.pretty(m.v)} = ${xd}`;
     $('cut-title').textContent = `Schnitt bei ${B.pretty(m.v)} = ${xd} (${m.a}–${m.b})`;
-    res.innerHTML = comps().map(c => `<span><span class="k">${cname(c)}</span> = ${esc(B.fmtVal(R, evalLoc(rg, c, cut.t), c >= 3))}</span>`).join('');
+    res.innerHTML = comps().map(c => `<span data-f="c:${c}"><span class="k">${cname(c)}</span> = ${esc(B.fmtVal(R, evalLoc(rg, c, cut.t), c >= 3))}</span>`).join('');
     // Rechenweg
     const showB = S.ui.part === 'b', v = m.v, E = m.basis();
     const fv = (polys, mom) => '(' + polys.map(p => B.fmtPoly(R, p, mom, v, m.off)).join(', ') + ')';
@@ -608,15 +694,34 @@
   $('cut').addEventListener('change', () => { save(); updateHash(); });
   $('part').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ui.part = b.dataset.p; syncUi(); onCut(); save(); };
   $('sign').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ui.sign = b.dataset.s; syncUi(); drawDiag(); save(); };
-  $('show-basis').onchange = e => { S.ui.basis = e.target.checked; view.redraw(); save(); };
-  $('show-reac').onchange = e => { S.ui.reac = e.target.checked; view.redraw(); save(); };
+  // Ebenen ein-/ausblenden
+  document.querySelectorAll('#layers [data-l]').forEach(b => b.onclick = () => { const l = b.dataset.l;
+    if (l === 'reac') S.ui.reac = !S.ui.reac; else if (l === 'basis') S.ui.basis = !S.ui.basis; else S.ui.hide = { ...(S.ui.hide || {}), [l]: !(S.ui.hide || {})[l] };
+    syncLayers(); view.redraw(); save(); });
+  function syncLayers() { document.querySelectorAll('#layers [data-l]').forEach(b => b.classList.toggle('off', !layerOn(b.dataset.l)));
+    const f = S.ui.focus, chip = $('focus-chip'); chip.hidden = !f; if (f) chip.textContent = 'Hervorgehoben: ' + focusName(f) + '  ✕';
+    document.querySelectorAll('.res [data-f]').forEach(e => e.classList.toggle('foc', e.dataset.f === f)); }
+  function focusName(f) { const [t, v] = [f.slice(0, 1), f.slice(2)];
+    if (t === 'c') return cname(+v); if (t === 'r') return B.pretty(v);
+    if (t === 'l') { const pl = (R.pointLoads || [])[+v]; return pl ? B.pretty(pl.label) : 'Last'; } if (t === 'q') { const ll = (R.lineLoads || [])[+v]; return ll ? B.pretty(ll.label) : 'Streckenlast'; } return f; }
+  function setFocus(f) { S.ui.focus = f && f !== S.ui.focus ? f : null; syncLayers(); view.redraw(); }
+  $('focus-chip').onclick = () => setFocus(null);
+  // Fokus: Grösse in den Ergebnissen antippen
+  ['res', 'reac'].forEach(id => $(id).addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) setFocus(t.dataset.f); }));
+  // Fokus: Beschriftung in der Ansicht antippen (ohne Ziehen); Antippen ins Leere hebt ihn auf
+  { let down = null; const cv = $('cv');
+    cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; down = null;
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const h = (view.hits || []).find(h => x >= h.b.x0 - 4 && x <= h.b.x1 + 4 && y >= h.b.y0 - 4 && y <= h.b.y1 + 4);
+      if (h) setFocus(h.key); else if (S.ui.focus) setFocus(null); }); }
   $('show-all').onchange = e => { S.ui.all = e.target.checked; drawDiag(); showRanges(); save(); };
   $('steps-btn').onclick = () => { S.ui.steps = !S.ui.steps; showCut(); save(); };
   function syncUi() {
     $('cut').value = Math.round(S.ui.cut * 1000);
     document.querySelectorAll('#part button').forEach(b => b.classList.toggle('on', b.dataset.p === S.ui.part));
     document.querySelectorAll('#sign button').forEach(b => b.classList.toggle('on', b.dataset.s === S.ui.sign));
-    $('show-basis').checked = S.ui.basis; $('show-reac').checked = S.ui.reac; $('show-all').checked = S.ui.all; $('preset').value = S.ui.preset || '';
+    syncLayers(); $('show-all').checked = S.ui.all; $('preset').value = S.ui.preset || '';
   }
   const code = () => enc({ m: S.m, ui: { cut: S.ui.cut, part: S.ui.part, sign: S.ui.sign, preset: S.ui.preset, view: S.ui.view, play: S.ui.play || undefined } });
   function updateHash() { try { history.replaceState(null, '', location.pathname + location.search + '#m=' + code()); } catch (e) {} }
