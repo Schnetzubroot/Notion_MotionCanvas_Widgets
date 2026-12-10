@@ -36,9 +36,10 @@
     ['3d', '3D-Plotter', 'Vektoren, Flächen, Körper', 'rechenblatt.html'],
     ['vektoren', 'Vektorrechner', 'Rechenwege', 'vektorrechner.html'],
     ['koordinaten', 'Koordinaten', 'kart. / zyl. / sph.', 'koordinaten-spielplatz.html'],
+    ['schnitt', 'Schnittgrössen', 'N, Q, T, M', 'schnittgroessen.html'],
     ['skizzen', 'Skizzen', 'MechSkizze', '../mechskizze/index.html'],
   ];
-  const ALIAS = { plotter: '2d', funktionsplotter: '2d', rechenblatt: '3d', skizze: 'skizzen', mechskizze: 'skizzen' };
+  const ALIAS = { plotter: '2d', funktionsplotter: '2d', rechenblatt: '3d', skizze: 'skizzen', mechskizze: 'skizzen', schnittgroessen: 'schnitt', beanspruchung: 'schnitt' };
   const norm = id => ALIAS[id] || id;
   const nav = document.getElementById('tabs'), main = document.getElementById('panes'), panes = {}, buttons = {};
   TOOLS.forEach(([id, name, hint]) => {
