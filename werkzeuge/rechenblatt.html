@@ -159,6 +159,7 @@
             <tr><td><code>koerper(x^2 + y^2 ≤ 1, 0 ≤ z ≤ 2 − x)</code></td><td>Körper aus Ungleichungen in x, y, z, mit Volumen (numerisch)</td></tr>
             <tr><td><code>schnitt(K, x = 0.5)</code></td><td>Querschnitt des Körpers K mit der Ebene x = 0.5 (auch y, z), mit Fläche F</td></tr>
             <tr><td><code>z = x^2 − y^2</code>, <code>f(x, y) = …</code></td><td>Fläche als Graph über −2…2; Bereich: <code>f(x, y) = …, 0 ≤ x ≤ 1, 0 ≤ y ≤ 2</code> oder <code>z = …, x^2 + y^2 ≤ 1</code></td></tr>
+            <tr><td><code>x = y^2 + z^2</code>, <code>y = sin(x) + z</code></td><td>Graph über der yz- bzw. xz-Ebene, genauso mit Bereich (<code>x = …, 0 ≤ z ≤ 1</code>). Als Funktion: <code>g(y, z) = …</code> wird zu x = g(y, z), <code>h(x, z) = …</code> zu y = h(x, z); Tangentialebene mit <code>tangentialebene(g, (y0, z0))</code></td></tr>
             <tr><td><code>S(u, v) = (…, …, …), 0 ≤ u ≤ 2pi, 0 ≤ v ≤ pi</code></td><td>Parameterfläche</td></tr>
             <tr><td><code>x^2 + y^2 + z^2 = 4</code>, <code>flaeche(…)</code></td><td>Fläche als Gleichung (in −3…3; begrenzen mit <code>, 0 ≤ z ≤ 2</code>); mit Namen: <code>K = flaeche(x^2 + y^2 = 1)</code></td></tr>
             <tr><td><code>schnittkurve(S1, S2)</code></td><td>Schnittkurve zweier Flächen (eine davon als Gleichung, Ebene oder Körper), mit Länge</td></tr>
@@ -415,7 +416,9 @@
     const prog = [];
     UF = new Set(); UFN = {};
     src.split('\n').forEach(raw => { const m = raw.replace(/#.*$/, '').trim().match(FN_RE); if (m && !FUN[m[1]] && !(m[1] in CONST)) UF.add(m[1]); });
-    const DEF = new Set(); src.split('\n').forEach(raw => { const m = raw.replace(/#.*$/, '').trim().match(NAME_RE); if (m) DEF.add(m[1]); });
+    // names defined by some line; graph lines x = f(y, z), y = …, z = … do not define their axis variable
+    const DEF = new Set(); src.split('\n').forEach(raw => { const m = raw.replace(/#.*$/, '').trim().match(NAME_RE);
+      if (m && !(AX[m[1]] !== undefined && usesFree(splitArgs(m[2])[0], OTHER[AX[m[1]]].map(i => AXN[i])))) DEF.add(m[1]); });
     src.split('\n').forEach((raw, i) => {
       const line = raw.replace(/#.*$/, '').trim(); if (!line) return;
       const L = { line: i + 1, src: line };
@@ -434,7 +437,7 @@
           Object.assign(L, { kind: 'fn', name: fm[1], params, t0, t1 }); prog.push(L); return; }
         let name = null, rhs = line; const m = line.match(NAME_RE);
         // surfaces written as equations: z = x^2 − y^2 or x^2 + y^2 + z^2 = 1 (optionally with conditions after commas)
-        if ((!m && splitEq(splitArgs(line)[0])) || (m && m[1] === 'z' && !DEF.has('x') && !DEF.has('y') && usesVar(splitArgs(m[2])[0], ['x', 'y']))) {
+        if ((!m && splitEq(splitArgs(line)[0])) || (m && m[1] === 'z' && !DEF.has('x') && !DEF.has('y') && usesVar(splitArgs(m[2])[0], ['x', 'y'])) || graphLine(m, DEF)) {
           Object.assign(L, { kind: 'obj', fn: 'flaeche', name: null, args: splitArgs(line) }); prog.push(L); return; }
         if (m) { name = m[1]; rhs = m[2]; if (!rhs.trim()) throw new E('rechte Seite fehlt'); if (FUN[name]) throw new E('„' + name + '“ ist ein Funktionsname'); if (name in CONST && name !== 'e') throw new E('„' + name + '“ ist eine Konstante'); }
         L.name = name;
@@ -568,6 +571,12 @@
   const safe = f => p => { try { const v = f(p); return isFinite(v) ? v : NaN; } catch (e) { return NaN; } };
   const compileXYZ = (s, env) => safe(cmp(parse(lex(s)), env, ['x', 'y', 'z']));
   const usesVar = (s, names) => { try { return lex(s).some(t => t.k === 'id' && names.includes(t.v)); } catch (e) { return false; } };
+  // like usesVar, but x(a), y(a), z(a) (components) do not count as the variable
+  const usesFree = (s, names) => { try { const t = lex(s); return t.some((q, i) => q.k === 'id' && names.includes(q.v) && !(t[i + 1] && t[i + 1].k === 'op' && t[i + 1].v === '(')); } catch (e) { return false; } };
+  // graph over the yz- or xz-plane: x = f(y, z), y = f(x, z) (z = f(x, y) is handled as before)
+  const OTHER = [[1, 2], [2, 0], [0, 1]]; // the two other axes, cyclic so that the mesh normal points along +axis
+  const graphLine = (m, DEF) => { if (!m || (m[1] !== 'x' && m[1] !== 'y')) return false; const d = AX[m[1]], o = OTHER[d].map(i => AXN[i]), rhs = splitArgs(m[2])[0];
+    return !o.some(n => DEF.has(n)) && usesFree(rhs, o) && !/^\s*(regler|slider|bahn|kurve|curve|rotation|scheiben|schalen|koerper|körper|flaeche|fläche|schnitt|schnittkurve|tangentialebene)\s*\(/.test(rhs); };
   // "a ≤ x ≤ b", "x^2 + y^2 ≥ 1": list of g(p) ≤ 0, plus simple bounds {var: [lo, hi]}
   function conds(list, env) {
     const gs = [], bounds = {};
@@ -859,16 +868,18 @@
     for (let i = 0; i < s.length; i++) { const c = s[i]; if ('(['.includes(c)) d++; else if (')]'.includes(c)) d--;
       else if (c === '=' && d === 0 && s[i + 1] !== '=' && !'<>=!'.includes(s[i - 1] || '')) at.push(i); }
     return at.length === 1 ? [s.slice(0, at[0]).trim(), s.slice(at[0] + 1).trim()] : null; }
-  function graphSurf(g, C, src, env) {
-    const D = boxFrom(C.bounds, 2), keep = C.gs.length ? (c => C.ok([c[0], c[1], c[2]])) : null;
-    const faces = paramMesh((x, y) => { const z = g([x, y, 0]); return isFinite(z) ? [x, y, z] : null; }, D[0][0], D[0][1], D[1][0], D[1][1], 48, 48, keep);
+  // graph over the plane of the two other axes: d = 2 → z = g(x, y), d = 0 → x = g(y, z), d = 1 → y = g(x, z)
+  function graphSurf(g, C, src, env, d = 2) {
+    const D = boxFrom(C.bounds, 2), keep = C.gs.length ? (c => C.ok([c[0], c[1], c[2]])) : null, [i, j] = OTHER[d], [a, b] = [i, j].sort();
+    const faces = paramMesh((u, v) => { const p = [0, 0, 0]; p[i] = u; p[j] = v; const w = g(p); if (!isFinite(w)) return null; p[d] = w; return p; }, D[i][0], D[i][1], D[j][0], D[j][1], 48, 48, keep);
     if (!faces.length) throw new E('Fläche ist im Bereich nicht definiert'); const bb = bbox(facePts(faces));
-    return { draw: 'surf', kind: 'graph', faces, pts: corners(bb), box: bb, g, s: p => p[2] - g(p), desc: 'Fläche z = ' + src + ` über ${fmt(D[0][0])} ≤ x ≤ ${fmt(D[0][1])}, ${fmt(D[1][0])} ≤ y ≤ ${fmt(D[1][1])}` };
+    return { draw: 'surf', kind: 'graph', axis: d, faces, pts: corners(bb), box: bb, g, s: p => p[d] - g(p), desc: `Fläche ${AXN[d]} = ` + src + ` über ${fmt(D[a][0])} ≤ ${AXN[a]} ≤ ${fmt(D[a][1])}, ${fmt(D[b][0])} ≤ ${AXN[b]} ≤ ${fmt(D[b][1])}` };
   }
   function surface(L, env) {
     const eq = splitEq(L.args[0] || ''); if (!eq) throw new E('Fläche als Gleichung: z = x^2 − y^2 oder x^2 + y^2 + z^2 = 1');
     const C = conds(L.args.slice(1), env);
     if (eq[0] === 'z' && !usesVar(eq[1], ['z'])) return graphSurf(compileXYZ(eq[1], env), C, eq[1], env);
+    if ((eq[0] === 'x' || eq[0] === 'y') && !usesFree(eq[1], [eq[0]])) return graphSurf(compileXYZ(eq[1], env), C, eq[1], env, AX[eq[0]]);
     const fl = compileXYZ(eq[0], env), fr = compileXYZ(eq[1], env), F = p => fl(p) - fr(p), box = boxFrom(C.bounds, 3);
     const m = box.map(([a, b]) => (b - a) * 0.002), big = box.map(([a, b], i) => [a - m[i], b + m[i]]);
     const res = nets(F, big, 52), faces = C.gs.length ? res.faces.filter(f => C.ok(f.c)) : res.faces;
@@ -881,6 +892,11 @@
     const [u, v] = L.params, R = UFN[L.name].ranges, call = (a, b) => callU(L.name, 0, [a, b], env);
     const rg = (p, d) => R[p] ? [ev(R[p][0], env), ev(R[p][1], env)] : d;
     let probe; const r0 = rg(u, [0, 0]), r1 = rg(v, [0, 0]); try { probe = call((r0[0] + r0[1]) / 2 || 0.1, (r1[0] + r1[1]) / 2 || 0.1); } catch (e) { return null; }
+    const pl = [u, v].sort().join(), d = pl === 'y,z' ? 0 : pl === 'x,z' ? 1 : 2;
+    if (isN(probe) && d < 2) { // f(y, z) → x = f(y, z) over the yz-plane, f(x, z) → y = f(x, z) over the xz-plane
+      const gf = p => { try { const w = call(p[AX[u]], p[AX[v]]); return isN(w) ? w : NaN; } catch (e) { return NaN; } };
+      const o = graphSurf(gf, { gs: [], bounds: { [u]: rg(u, [-2, 2]), [v]: rg(v, [-2, 2]) } }, L.name + '(' + u + ', ' + v + ')', env, d);
+      o.desc = `Graph ${AXN[d]} = ${L.name}(${u}, ${v}) ` + o.desc.slice(o.desc.indexOf('über')); o.fname = L.name; return o; }
     if (isN(probe)) { const [x0, x1] = rg(u, [-2, 2]), [y0, y1] = rg(v, [-2, 2]); const gf = p => { try { const z = call(p[0], p[1]); return isN(z) ? z : NaN; } catch (e) { return NaN; } };
       const o = graphSurf(gf, { gs: [], bounds: { x: [x0, x1], y: [y0, y1] } }, L.name + '(x, y)', env); o.desc = `Graph z = ${L.name}(${u}, ${v}) über ${fmt(x0)} ≤ ${u} ≤ ${fmt(x1)}, ${fmt(y0)} ≤ ${v} ≤ ${fmt(y1)}`; o.fname = L.name; return o; }
     if (!isV(probe)) return null;
@@ -953,12 +969,19 @@
       return plane3(P, V.cross(Su, Sv), `Tangentialebene an ${n0} in (${P.map(fmt).join(', ')}), Normale S_u × S_v`); }
     const Pv = ev(parse(lex(A[1])), env); if (!isV(Pv)) throw new E('Punkt als Vektor angeben, z. B. (1, 2) oder (1, 2, 4)');
     const g = o && o.kind === 'graph' ? o.g : U && U.params.length === 2 ? (p => callU(n0, 0, [p[0], p[1]], env)) : null;
+    if (g && o && o.axis !== undefined && o.axis !== 2) { // x = g(y, z) or y = g(x, z): point (y0, z0) / (x0, z0), or a full 3D point
+      const d = o.axis, [i, j] = [0, 1, 2].filter(q => q !== d), two = splitArgs(A[1].trim().replace(/^[([]|[)\]]$/g, '')).length === 2;
+      const p0 = [0, 0, 0]; p0[i] = two ? Pv[0] : Pv[i]; p0[j] = two ? Pv[1] : Pv[j];
+      const at = (k, e) => { const q = [...p0]; q[k] += e; return g(q); }, w0 = g(p0), gi = (at(i, h) - at(i, -h)) / (2 * h), gj = (at(j, h) - at(j, -h)) / (2 * h);
+      if (!isFinite(w0) || !isFinite(gi) || !isFinite(gj)) throw new E('Fläche ist bei (' + fmt(p0[i]) + ', ' + fmt(p0[j]) + ') nicht differenzierbar');
+      const P = [...p0]; P[d] = w0; const n = [0, 0, 0]; n[d] = 1; n[i] = -gi; n[j] = -gj; const X = AXN;
+      return plane3(P, n, `Tangentialebene in (${P.map(fmt).join(', ')}): ${X[d]} = ${fmt(w0)} + ${fmt(gi)}(${X[i]} − ${fmt(p0[i])}) + ${fmt(gj)}(${X[j]} − ${fmt(p0[j])})`.replace(/\+ -/g, '− ').replace(/− -/g, '+ ')); }
     if (g) { const [x0, y0] = Pv, z0 = g([x0, y0, 0]), gx = (g([x0 + h, y0, 0]) - g([x0 - h, y0, 0])) / (2 * h), gy = (g([x0, y0 + h, 0]) - g([x0, y0 - h, 0])) / (2 * h);
       if (!isFinite(z0) || !isFinite(gx) || !isFinite(gy)) throw new E('Fläche ist bei (' + fmt(x0) + ', ' + fmt(y0) + ') nicht differenzierbar');
       return plane3([x0, y0, z0], [-gx, -gy, 1], `Tangentialebene in (${fmt(x0)}, ${fmt(y0)}, ${fmt(z0)}): z = ${fmt(z0)} + ${fmt(gx)}(x − ${fmt(x0)}) + ${fmt(gy)}(y − ${fmt(y0)})`.replace(/\+ -/g, '− ').replace(/− -/g, '+ ')); }
     if (o && o.F) { const F = o.F, d = i => { const a = [...Pv], b = [...Pv]; a[i] += h; b[i] -= h; return (F(a) - F(b)) / (2 * h); }, n = [d(0), d(1), d(2)], off = F(Pv);
       return plane3(Pv, n, `Tangentialebene in (${Pv.map(fmt).join(', ')}), Normale ∇F = (${n.map(fmt).join(', ')})` + (Math.abs(off) > 1e-6 ? ` ⚠ Punkt liegt nicht auf der Fläche (Abweichung ${fmt(off)})` : '')); }
-    throw new E('tangentialebene: „' + n0 + '“ ist keine Fläche z = f(x, y), … = … oder S(u, v)');
+    throw new E('tangentialebene: „' + n0 + '“ ist keine Fläche z = f(x, y) (bzw. x = f(y, z), y = f(x, z)), … = … oder S(u, v)');
   }
   // grids are expensive: reuse a result while its line, the numbers before it and the user functions stay the same (e.g. while a later slider moves)
   const memo = new Map();
@@ -1403,9 +1426,9 @@
         f: [['nm', 'name', 'Name'], ['list', 'cs', 'Bedingungen']],
         gen: b => `${b.name} = koerper(${b.cs.join(', ')})`, def: () => ({ name: free('K'), cs: ['x^2 + y^2 + z^2 ≤ 1'] }),
         rx: new RegExp(`^(${NAME})\\s*=\\s*(?:koerper|körper)\\((.*)\\)$`, 'u'), from: m => ({ name: m[1], cs: splitArgs(m[2]) }) },
-      flaeche:  { g: 'Flächen', ic: '◩', l: 'Fläche z = f(x, y)', d: 'Graph über x, y', c: 'c5',
-        f: [['f', 'expr', 'z =']], gen: b => `z = ${b.expr}`, def: () => ({ expr: 'x^2 - y^2' }),
-        rx: /^z\s*=\s*(.+)$/u, from: m => ({ expr: m[1] }) },
+      flaeche:  { g: 'Flächen', ic: '◩', l: 'Fläche als Graph', d: 'z = f(x, y), x = f(y, z) oder y = f(x, z)', c: 'c5',
+        f: [['ch', 'v', 'Graph', ['z', 'x', 'y']], ['f', 'expr', '=']], gen: b => `${b.v || 'z'} = ${b.expr}`, def: () => ({ v: 'z', expr: 'x^2 - y^2' }),
+        rx: /^([xyz])\s*=\s*(.+)$/u, from: m => m[1] === 'z' || usesFree(splitArgs(m[2])[0], m[1] === 'x' ? ['y', 'z'] : ['x', 'z']) ? { v: m[1], expr: m[2] } : null },
       gleichung: { g: 'Flächen', ic: '◯', l: 'Fläche aus Gleichung', d: 'z. B. Kugel x² + y² + z² = 4', c: 'c5',
         f: [['nm', 'name', 'Name'], ['f', 'eq', 'Gleichung']], gen: b => `${b.name} = flaeche(${b.eq})`, def: () => ({ name: free('S'), eq: 'x^2 + y^2 + z^2 = 4' }),
         rx: new RegExp(`^(${NAME})\\s*=\\s*(?:flaeche|fläche)\\((.*)\\)$`, 'u'), from: m => ({ name: m[1], eq: m[2] }) },
@@ -1413,7 +1436,7 @@
         f: [['nm', 'name', 'Name'], ['ref', 'k', 'Körper', 'koerper'], ['ch', 'e', 'Ebene', ['x', 'y', 'z']], ['ref', 'v', '=', 'zahl']],
         gen: b => `${b.name} = schnitt(${b.k}, ${b.e} = ${b.v})`, def: () => ({ name: free('Q'), k: lastOf('koerper') || 'K', e: 'x', v: lastOf('zahl') || '0' }),
         rx: new RegExp(`^(${NAME})\\s*=\\s*schnitt\\((${NAME}),\\s*([xyz])\\s*=\\s*(.+)\\)$`, 'u'), from: m => ({ name: m[1], k: m[2], e: m[3], v: m[4] }) },
-      tangente: { g: 'Flächen', ic: '⧄', l: 'Tangentialebene', d: 'an z = f(x, y) in (x0, y0)', c: 'c3',
+      tangente: { g: 'Flächen', ic: '⧄', l: 'Tangentialebene', d: 'an einen Graphen, z. B. z = f(x, y) in (x0, y0)', c: 'c3',
         f: [['nm', 'name', 'Name'], ['ref', 'g', 'Fläche', 'flaeche'], ['n', 'x0', 'x0'], ['n', 'y0', 'y0']],
         gen: b => `${b.name} = tangentialebene(${b.g}, (${b.x0}, ${b.y0}))`, def: () => ({ name: free('T'), g: lastOf('flaeche') || 'g', x0: '1', y0: '1' }),
         rx: new RegExp(`^(${NAME})\\s*=\\s*tangentialebene\\((${NAME}),\\s*\\((.*)\\)\\)$`, 'u'), from: m => { const a = splitArgs(m[3]); return a.length === 2 ? { name: m[1], g: m[2], x0: a[0], y0: a[1] } : null; } },
@@ -1791,6 +1814,13 @@ S(u, v) = (cos(u) * sin(v), sin(u) * sin(v), cos(v)) + (0, 0, 3), 0 ≤ u ≤ 2p
 x^2/4 + y^2 = 1, -1 ≤ z ≤ 1
 P = (1, 1)
 T = tangentialebene(f, P)`],
+    ['Flächen über allen drei Ebenen: x = f(y, z), y = f(x, z)', `# Paraboloid um die x-Achse: Graph über der yz-Ebene
+x = y^2 + z^2, -1.2 ≤ y ≤ 1.2, -1.2 ≤ z ≤ 1.2
+# Wand über der xz-Ebene
+y = sin(2x) / 2 - 2, 0 ≤ x ≤ 2, -1 ≤ z ≤ 1
+# als Funktion: h(x, z) wird zu y = h(x, z), mit Tangentialebene in (x0, z0)
+h(x, z) = 2 + x * z / 4, -1.5 ≤ x ≤ 1.5, -1.5 ≤ z ≤ 1.5
+T = tangentialebene(h, (1, 1))`],
   ];
   const NOLD = EX.length; EX.push(...EX2);
   const exSel = document.getElementById('ex');
