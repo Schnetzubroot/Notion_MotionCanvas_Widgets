@@ -159,6 +159,8 @@
             <tr><td><code>koerper(x^2 + y^2 ≤ 1, 0 ≤ z ≤ 2 − x)</code></td><td>Körper aus Ungleichungen in x, y, z, mit Volumen (numerisch)</td></tr>
             <tr><td><code>schnitt(K, x = 0.5)</code></td><td>Querschnitt des Körpers K mit der Ebene x = 0.5 (auch y, z), mit Fläche F</td></tr>
             <tr><td><code>z = x^2 − y^2</code>, <code>f(x, y) = …</code></td><td>Fläche als Graph über −2…2; Bereich: <code>f(x, y) = …, 0 ≤ x ≤ 1, 0 ≤ y ≤ 2</code> oder <code>z = …, x^2 + y^2 ≤ 1</code></td></tr>
+            <tr><td><code>f(x) = sin(x), ebene</code>, <code>f(x) = …, raum</code></td><td>Ebene (R²) oder Raum (R³): mit <code>ebene</code> wird f als Kurve y = f(x) in der xy-Ebene gezeichnet, mit <code>raum</code> als Fläche y = f(x) für alle z. Andere Ebene: <code>ebene xz</code> heisst z = f(x) (erste Achse = Argument, zweite = Wert); <code>f(z) = …, ebene</code> gibt x = f(z). Ohne Option bleibt f nur Profil für <code>rotation</code></td></tr>
+            <tr><td><code>x^2 + z^2 = 1, ebene</code>, <code>z = sin(x), y = 0</code></td><td>Gleichung als Kurve in einer Ebene statt als Fläche: <code>ebene</code> nimmt die Ebene der beiden vorkommenden Variablen, <code>y = 2</code> legt sie in die Ebene y = 2, <code>ebene xz</code> nennt sie direkt. Ohne Option (oder mit <code>raum</code>) bleibt es eine Fläche, z. B. der Zylinder x² + z² = 1</td></tr>
             <tr><td><code>x = y^2 + z^2</code>, <code>y = sin(x) + z</code></td><td>Graph über der yz- bzw. xz-Ebene, genauso mit Bereich (<code>x = …, 0 ≤ z ≤ 1</code>). Als Funktion: <code>g(y, z) = …</code> wird zu x = g(y, z), <code>h(x, z) = …</code> zu y = h(x, z); Tangentialebene mit <code>tangentialebene(g, (y0, z0))</code></td></tr>
             <tr><td><code>S(u, v) = (…, …, …), 0 ≤ u ≤ 2pi, 0 ≤ v ≤ pi</code></td><td>Parameterfläche</td></tr>
             <tr><td><code>x^2 + y^2 + z^2 = 4</code>, <code>flaeche(…)</code></td><td>Fläche als Gleichung (in −3…3; begrenzen mit <code>, 0 ≤ z ≤ 2</code>); mit Namen: <code>K = flaeche(x^2 + y^2 = 1)</code></td></tr>
@@ -209,6 +211,7 @@
   <div class="keys" id="bkKbKeys"></div>
 </div></div>
 <script src="../lib/core.js"></script>
+<script src="../lib/version.js"></script>
 <script>
 (() => {
   const { V } = MW, PI = Math.PI;
@@ -427,14 +430,22 @@
         if (fm && UF.has(fm[1])) { // f(x) = …  or  r(t) = (x, y, z), a ≤ t ≤ b
           const params = fm[2].split(',').map(x => x.trim()).filter(Boolean); if (!params.length) throw new E('Parameter fehlt: ' + fm[1] + '(t) = …');
           if (UFN[fm[1]]) throw new E(fm[1] + ' ist schon definiert');
-          const g = splitArgs(fm[3]), ranges = {};
+          const g = splitArgs(fm[3]), ranges = {}; let show = null;
+          // option at the end: „ebene“ (curve in a coordinate plane, R²) or „raum“ (surface in R³), optionally with the plane: „ebene xz“
+          const optAt = () => g.length > 1 && /^(ebene|raum)(\s+[xyz]{2})?$/i.test(g[g.length - 1]);
+          if (optAt()) show = g.pop();
           while (g.length > 1 && /[<>≤≥]/.test(g[g.length - 1])) { const c = g.pop().replace(/<=/g, '≤').replace(/>=/g, '≥').split(/[<>≤≥]/).map(x => x.trim());
             if (c.length !== 3 || !params.includes(c[1])) throw new E('Bereich so angeben: ' + fm[1] + '(' + params.join(', ') + ') = …, 0 ≤ ' + params[0] + ' ≤ 2pi');
             ranges[c[1]] = [parse(lex(c[0])), parse(lex(c[2]))]; }
+          if (!show && optAt()) show = g.pop();
+          if (show) { if (params.length !== 1) throw new E('„ebene“ und „raum“ gehen für Funktionen einer Variablen, z. B. f(x) = sin(x), ebene');
+            const sm = show.toLowerCase().split(/\s+/), pa = params[0], a = AX[pa] !== undefined ? pa : 'x', pl = sm[1] || (a === 'x' ? 'xy' : a === 'y' ? 'yx' : 'zx');
+            if (pl[0] === pl[1]) throw new E('Ebene aus zwei verschiedenen Achsen, z. B. ebene xz');
+            show = { mode: sm[0], a: AX[pl[0]], v: AX[pl[1]] }; }
           const t0 = ranges[params[0]] ? ranges[params[0]][0] : { t: 'num', v: 0 }, t1 = ranges[params[0]] ? ranges[params[0]][1] : { t: 'num', v: 2 * PI };
           const body = g.join(', '); if (!body.trim()) throw new E('rechte Seite fehlt');
           UFN[fm[1]] = { params, ast: parse(lex(body)), ranges, src: body };
-          Object.assign(L, { kind: 'fn', name: fm[1], params, t0, t1 }); prog.push(L); return; }
+          Object.assign(L, { kind: 'fn', name: fm[1], params, t0, t1, show, ranged: !!ranges[params[0]] }); prog.push(L); return; }
         let name = null, rhs = line; const m = line.match(NAME_RE);
         // surfaces written as equations: z = x^2 − y^2 or x^2 + y^2 + z^2 = 1 (optionally with conditions after commas)
         if ((!m && splitEq(splitArgs(line)[0])) || (m && m[1] === 'z' && !DEF.has('x') && !DEF.has('y') && usesVar(splitArgs(m[2])[0], ['x', 'y'])) || graphLine(m, DEF)) {
@@ -505,7 +516,7 @@
         const N = 400, pts = []; let vec = false, firstErr = '';
         for (let k = 0; k <= N; k++) { try { const P = callU(L.name, 0, [t0 + (t1 - t0) * k / N], env); if (isV(P)) { vec = true; if (P.every(isFinite)) pts.push(P); } else if (!isN(P)) break; }
           catch (e) { firstErr = firstErr || e.message; } }
-        if (!vec) { if (firstErr) throw new E(firstErr); return; }
+        if (!vec) { if (L.show) { r.val = fnShow(L, env); return; } if (firstErr) throw new E(firstErr); return; }
         if (pts.length < 2) throw new E(firstErr || 'Kurve konnte nicht berechnet werden');
         let len = 0; for (let k = 1; k < pts.length; k++) len += V.norm(V.sub(pts[k], pts[k - 1]));
         r.val = { draw: 'path', pts, desc: `Kurve ${L.name}(${L.params[0]}) für ${L.params[0]} von ${fmt(t0)} bis ${fmt(t1)}, Bogenlänge ≈ ${fmt(len)}` };
@@ -868,6 +879,50 @@
     for (let i = 0; i < s.length; i++) { const c = s[i]; if ('(['.includes(c)) d++; else if (')]'.includes(c)) d--;
       else if (c === '=' && d === 0 && s[i + 1] !== '=' && !'<>=!'.includes(s[i - 1] || '')) at.push(i); }
     return at.length === 1 ? [s.slice(0, at[0]).trim(), s.slice(at[0] + 1).trim()] : null; }
+  // ---------- curves in a coordinate plane (R²) ----------
+  const third = (a, b) => 3 - a - b;
+  // polyline pieces from samples (breaks at gaps and jumps), as segments
+  function segsOf(pts) { const segs = []; let len = 0;
+    for (let k = 1; k < pts.length; k++) { const p = pts[k - 1], q = pts[k]; if (!p || !q) continue; const l = V.norm(V.sub(q, p)); if (l > 1.5) continue; segs.push([p, q]); len += l; }
+    return { segs, len }; }
+  const curveObj = (segs, len, desc) => { if (!segs.length) throw new E('Kurve ist im Bereich nicht definiert'); const P = segs.map(q => q[0]);
+    return { draw: 'segs', segs, pts: P, desc: desc + `, Länge ≈ ${fmt(len)}`, labelAt: P[Math.floor(P.length / 3)] }; };
+  // f(x) = …, ebene → curve v = f(a) in the plane of the axes a, v;  raum → surface v = f(a) for every value of the third axis
+  function fnShow(L, env) { const { mode, a, v } = L.show, w = third(a, v), f = t => { try { const y = callU(L.name, 0, [t], env); return isN(y) ? y : NaN; } catch (e) { return NaN; } };
+    const t0 = L.ranged ? ev(L.t0, env) : -3, t1 = L.ranged ? ev(L.t1, env) : 3; if (!isN(t0) || !isN(t1) || !(t1 > t0)) throw new E('Bereich: Anfang < Ende');
+    const lab = `${AXN[v]} = ${L.name}(${AXN[a]})`;
+    if (mode === 'raum') { const o = graphSurf(p => f(p[a]), { gs: [], bounds: { [AXN[a]]: [t0, t1] } }, L.name + '(' + AXN[a] + ')', env, v);
+      o.desc = `Fläche ${lab} im Raum (für alle ${AXN[w]}) ` + o.desc.slice(o.desc.indexOf('über')); o.fname = L.name; return o; }
+    const N = 600, pts = []; for (let k = 0; k <= N; k++) { const t = t0 + (t1 - t0) * k / N, y = f(t); if (!isFinite(y)) { pts.push(null); continue; } const p = [0, 0, 0]; p[a] = t; p[v] = y; pts.push(p); }
+    const { segs, len } = segsOf(pts); return curveObj(segs, len, `Kurve ${lab} in der ${AXN[Math.min(a, v)]}${AXN[Math.max(a, v)]}-Ebene für ${fmt(t0)} ≤ ${AXN[a]} ≤ ${fmt(t1)}`); }
+  // options of an equation line: „ebene“, „ebene xz“, „y = 2“ (curve in that plane) or „raum“ (surface, as before)
+  function planeOpt(args, eq) { let plane = null; const rest = [];
+    args.forEach(s => { const t = s.trim(), m = t.match(/^(ebene|raum)(?:\s+([xyz])([xyz]))?$/i), q = splitEq(t);
+      if (m) { if (m[1].toLowerCase() === 'raum') return; if (m[2]) { if (m[2] === m[3]) throw new E('Ebene aus zwei verschiedenen Achsen, z. B. ebene xz'); plane = { d: third(AX[m[2]], AX[m[3]]), c: null }; }
+        else { const un = AXN.filter(n => !usesFree(eq[0], [n]) && !usesFree(eq[1], [n])); if (un.length !== 1) throw new E('„ebene“: die Gleichung muss genau zwei der Variablen x, y, z enthalten, sonst die Ebene angeben, z. B. „ebene xz“ oder „y = 0“'); plane = { d: AX[un[0]], c: null }; } }
+      else if (q && /^[xyz]$/.test(q[0]) && !usesVar(q[1], AXN)) plane = { d: AX[q[0]], c: q[1] };
+      else rest.push(s); });
+    return { plane, rest }; }
+  // the curve where an equation meets the plane p[d] = c: explicit graph if possible, otherwise marching squares
+  function planeCurve(eq, C, plane, env) {
+    const d = plane.d, c = plane.c === null ? 0 : numArg(plane.c, env, 'Lage der Ebene'), [i, j] = [0, 1, 2].filter(q => q !== d), keep = p => C.ok(p);
+    const pn = `${AXN[i]}${AXN[j]}-Ebene` + (c ? ` (${AXN[d]} = ${fmt(c)})` : '');
+    const P3 = (u, w) => { const p = [0, 0, 0]; p[d] = c; p[i] = u; p[j] = w; return p; };
+    const w0 = /^[xyz]$/.test(eq[0]) && AX[eq[0]] !== d ? AX[eq[0]] : null;
+    if (w0 !== null && !usesFree(eq[1], [eq[0]])) { // y = f(x) etc.: sample along the other axis of the plane
+      const a = w0 === i ? j : i, D = boxFrom(C.bounds, 2), g = compileXYZ(eq[1], env), N = 600, pts = [];
+      for (let k = 0; k <= N; k++) { const p = [0, 0, 0]; p[d] = c; p[a] = D[a][0] + (D[a][1] - D[a][0]) * k / N; const y = g(p); p[w0] = y; pts.push(isFinite(y) && keep(p) ? p : null); }
+      const { segs, len } = segsOf(pts); return curveObj(segs, len, `Kurve ${eq[0]} = ${eq[1]} in der ${pn}, ${fmt(D[a][0])} ≤ ${AXN[a]} ≤ ${fmt(D[a][1])}`); }
+    const fl = compileXYZ(eq[0], env), fr = compileXYZ(eq[1], env), F = p => fl(p) - fr(p), B = boxFrom(C.bounds, 3), N = 240;
+    const ha = (B[i][1] - B[i][0]) / N, hb = (B[j][1] - B[j][0]) / N, val = [];
+    for (let k = 0; k <= N; k++) { const row = []; for (let l = 0; l <= N; l++) { const v = F(P3(B[i][0] + k * ha, B[j][0] + l * hb)); row.push(isFinite(v) ? v : NaN); } val.push(row); }
+    const segs = []; let len = 0;
+    for (let k = 0; k < N; k++) for (let l = 0; l < N; l++) { const q = [[k, l], [k + 1, l], [k + 1, l + 1], [k, l + 1]], vs = q.map(([x, y]) => val[x][y]); if (vs.some(isNaN)) continue;
+      const cr = []; for (let e = 0; e < 4; e++) { const va = vs[e], vb = vs[(e + 1) % 4]; if ((va <= 0) === (vb <= 0)) continue; const t = va / (va - vb), [x, y] = q[e], [x2, y2] = q[(e + 1) % 4];
+        cr.push(P3(B[i][0] + (x + t * (x2 - x)) * ha, B[j][0] + (y + t * (y2 - y)) * hb)); }
+      for (let e = 0; e + 1 < cr.length; e += 2) { const m = V.mul(V.add(cr[e], cr[e + 1]), 0.5); if (!keep(m)) continue; segs.push([cr[e], cr[e + 1]]); len += V.norm(V.sub(cr[e + 1], cr[e])); } }
+    if (!segs.length) throw new E('keine Punkte mit ' + eq[0] + ' = ' + eq[1] + ' in der ' + pn);
+    return curveObj(segs, len, `Kurve ${eq[0]} = ${eq[1]} in der ${pn}`); }
   // graph over the plane of the two other axes: d = 2 → z = g(x, y), d = 0 → x = g(y, z), d = 1 → y = g(x, z)
   function graphSurf(g, C, src, env, d = 2) {
     const D = boxFrom(C.bounds, 2), keep = C.gs.length ? (c => C.ok([c[0], c[1], c[2]])) : null, [i, j] = OTHER[d], [a, b] = [i, j].sort();
@@ -877,7 +932,8 @@
   }
   function surface(L, env) {
     const eq = splitEq(L.args[0] || ''); if (!eq) throw new E('Fläche als Gleichung: z = x^2 − y^2 oder x^2 + y^2 + z^2 = 1');
-    const C = conds(L.args.slice(1), env);
+    const po = planeOpt(L.args.slice(1), eq), C = conds(po.rest, env);
+    if (po.plane) return planeCurve(eq, C, po.plane, env);
     if (eq[0] === 'z' && !usesVar(eq[1], ['z'])) return graphSurf(compileXYZ(eq[1], env), C, eq[1], env);
     if ((eq[0] === 'x' || eq[0] === 'y') && !usesFree(eq[1], [eq[0]])) return graphSurf(compileXYZ(eq[1], env), C, eq[1], env, AX[eq[0]]);
     const fl = compileXYZ(eq[0], env), fr = compileXYZ(eq[1], env), F = p => fl(p) - fr(p), box = boxFrom(C.bounds, 3);
@@ -1396,10 +1452,10 @@
         f: [['nm', 'name', 'Name'], ['f', 'expr', '=']],
         gen: b => `${b.name} = ${b.expr}`, def: () => ({ name: free('a'), expr: '2' }),
         rx: new RegExp(`^(${NAME})\\s*=\\s*(.+)$`, 'u'), from: m => /^(regler|slider|rotation|scheiben|schalen|koerper|körper|flaeche|fläche|schnitt|schnittkurve|tangentialebene)\s*\(/.test(m[2]) ? null : { name: m[1], expr: m[2] } },
-      funktion: { g: 'Kurven und Profile', ic: 'ƒ', l: 'Funktion f(x)', d: 'Profil für Rotationen', c: 'c2',
-        f: [['nm', 'name', 'Name'], ['f', 'expr', '(x) ='], ['n', 'a', 'für x von'], ['n', 'b', 'bis']],
-        gen: b => `${b.name}(x) = ${b.expr}, ${b.a} ≤ x ≤ ${b.b}`, def: () => ({ name: free('f'), expr: 'sqrt(x)', a: '0', b: '4' }),
-        rx: new RegExp(`^(${NAME})\\(x\\)\\s*=\\s*(.+?),\\s*([^,≤]+?)\\s*≤\\s*x\\s*≤\\s*([^,]+)$`, 'u'), from: m => ({ name: m[1], expr: m[2], a: m[3], b: m[4] }) },
+      funktion: { g: 'Kurven und Profile', ic: 'ƒ', l: 'Funktion f(x)', d: 'Profil für Rotationen, Kurve in der Ebene (R²) oder Fläche im Raum (R³)', c: 'c2',
+        f: [['nm', 'name', 'Name'], ['f', 'expr', '(x) ='], ['n', 'a', 'für x von'], ['n', 'b', 'bis'], ['ch', 'show', 'zeigen', ['nur Profil', 'ebene', 'raum']]],
+        gen: b => `${b.name}(x) = ${b.expr}, ${b.a} ≤ x ≤ ${b.b}` + (b.show === 'ebene' || b.show === 'raum' ? ', ' + b.show : ''), def: () => ({ name: free('f'), expr: 'sqrt(x)', a: '0', b: '4', show: 'nur Profil' }),
+        rx: new RegExp(`^(${NAME})\\(x\\)\\s*=\\s*(.+?),\\s*([^,≤]+?)\\s*≤\\s*x\\s*≤\\s*([^,]+?)(?:,\\s*(ebene|raum))?$`, 'u'), from: m => ({ name: m[1], expr: m[2], a: m[3], b: m[4], show: m[5] || 'nur Profil' }) },
       kurve:    { g: 'Kurven und Profile', ic: '∿', l: 'Kurve r(t) in der Ebene', d: 'Profil als Parameterkurve', c: 'c5',
         f: [['nm', 'name', 'Name'], ['f', 'x', '(t) = ( x:'], ['f', 'y', 'y:'], ['n', 'a', ') für t von'], ['n', 'b', 'bis']],
         gen: b => `${b.name}(t) = (${b.x}, ${b.y}), ${b.a} ≤ t ≤ ${b.b}`, def: () => ({ name: free('k'), x: 'cos(t)', y: '2 + sin(t)', a: '0', b: '2pi' }),
@@ -1821,6 +1877,16 @@ y = sin(2x) / 2 - 2, 0 ≤ x ≤ 2, -1 ≤ z ≤ 1
 # als Funktion: h(x, z) wird zu y = h(x, z), mit Tangentialebene in (x0, z0)
 h(x, z) = 2 + x * z / 4, -1.5 ≤ x ≤ 1.5, -1.5 ≤ z ≤ 1.5
 T = tangentialebene(h, (1, 1))`],
+    ['Ebene (R²) oder Raum (R³): Kurven in xy, xz, yz', `# Kreis in der xz-Ebene (ohne „ebene“ wäre es ein Zylinder)
+x^2 + z^2 = 1, ebene
+# Gerade in der yz-Ebene, bei x = 1
+z = 2y, x = 1, -1 ≤ y ≤ 1
+# Funktion als Kurve in der xy-Ebene (R²) …
+f(x) = sin(2x) / 2 + 2, -2 ≤ x ≤ 2, ebene
+# … und dieselbe Funktion als Fläche im Raum (R³), um 4 verschoben
+g(x) = sin(2x) / 2 - 2, -2 ≤ x ≤ 2, raum
+# f(z) = x: Wert auf der x-Achse
+h(z) = z^2 / 2, -1.5 ≤ z ≤ 1.5, ebene`],
   ];
   const NOLD = EX.length; EX.push(...EX2);
   const exSel = document.getElementById('ex');
